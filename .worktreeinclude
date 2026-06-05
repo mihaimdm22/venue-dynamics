@@ -1,0 +1,7 @@
+# Conductor: gitignored files to copy into every new workspace.
+# (Tracked files come from git automatically; these don't, so list them here.)
+#
+# Local environment — Neon DATABASE_URL(_UNPOOLED), AI provider keys, APP_PASSWORD.
+# Without this, db:migrate and `pnpm dev` have no DB credentials in a fresh workspace.
+.env.local
+.env

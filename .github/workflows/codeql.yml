@@ -1,5 +1,17 @@
 name: CodeQL
 
+# This repo is PRIVATE. GitHub "code scanning" — the destination CodeQL uploads to —
+# requires GitHub Advanced Security on private repos, which is not enabled here. So the
+# scan runs but the upload step fails ("Code scanning is not enabled for this repository").
+#
+# Fix: run CodeQL but DON'T upload to code scanning (`upload: never`); save the SARIF as a
+# build artifact instead. The job stays green and the scan still runs.
+#
+# To get native alerts in the Security tab instead, either make the repo public (code
+# scanning is free for public repos) or enable GitHub Advanced Security, then on the
+# analyze step set `upload: always`, drop the artifact step, and add back to permissions:
+#   security-events: write
+
 on:
   push:
     branches: [main]
@@ -11,7 +23,6 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  security-events: write
   actions: read
   contents: read
 
@@ -26,3 +37,12 @@ jobs:
           languages: javascript-typescript
           queries: security-extended
       - uses: github/codeql-action/analyze@v3
+        with:
+          output: sarif-results
+          upload: never
+      - name: Upload CodeQL SARIF as artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: codeql-sarif
+          path: sarif-results
+          if-no-files-found: error
