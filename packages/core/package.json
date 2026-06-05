@@ -6,8 +6,8 @@
     "@venue/contracts": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
   },
   "exports": {
     ".": "./src/index.ts"

@@ -4,12 +4,12 @@
   "dependencies": {
     "@venue/contracts": "workspace:*",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^2.6.0"
+    "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
-    "@types/react": "^19.0.2",
+    "@types/react": "^19.2.16",
     "react": "^19",
-    "typescript": "^5.7.2"
+    "typescript": "^6.0.3"
   },
   "exports": {
     ".": "./src/index.ts"
