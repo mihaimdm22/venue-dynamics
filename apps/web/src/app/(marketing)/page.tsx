@@ -1,24 +1,51 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+
+import { About } from "./components/about";
+import { Everything } from "./components/everything";
+import { Hero } from "./components/hero";
+import { Market } from "./components/market";
+import { SiteFooter } from "./components/site-footer";
+import { SiteHeader } from "./components/site-header";
+import { Story } from "./components/story";
+import { Team } from "./components/team";
+import { defaultLocale, marketingContent } from "./content";
+
+const { meta } = marketingContent[defaultLocale];
+
+export const metadata: Metadata = {
+  // Placeholder canonical origin (see brand/media-kit/fact-sheet.md) so OG/Twitter
+  // image URLs resolve absolutely. Swap to the real domain at launch.
+  metadataBase: new URL("https://apogee.events"),
+  title: meta.title,
+  description: meta.description,
+  openGraph: {
+    title: meta.title,
+    description: meta.description,
+    siteName: "Apogee",
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: meta.title,
+    description: meta.description,
+  },
+};
 
 export default function Landing() {
+  const locale = defaultLocale;
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-6 px-6 text-center">
-      <p className="text-sm font-medium uppercase tracking-widest text-zinc-500">
-        Star Global Academic
-      </p>
-      <h1 className="text-4xl font-bold">Keep Calm &amp; Graduate Like a Star</h1>
-      <p className="max-w-xl text-zinc-600">
-        The conversational booking concierge for academic celebrations. Build your whole
-        promotion&apos;s package by chatting — every price traceable to the catalog.
-      </p>
-      <div className="flex gap-3">
-        <Link href="/concierge" className="rounded-lg bg-zinc-900 px-5 py-3 text-white">
-          Start planning
-        </Link>
-        <Link href="/admin" className="rounded-lg border border-zinc-300 px-5 py-3">
-          Star Global admin
-        </Link>
-      </div>
-    </main>
+    <>
+      <SiteHeader locale={locale} />
+      <main>
+        <Hero locale={locale} />
+        <About locale={locale} />
+        <Story locale={locale} />
+        <Market locale={locale} />
+        <Everything locale={locale} />
+        <Team locale={locale} />
+      </main>
+      <SiteFooter locale={locale} />
+    </>
   );
 }
