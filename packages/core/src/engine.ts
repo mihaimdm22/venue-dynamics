@@ -2,6 +2,7 @@ import { findItem } from "@venue/catalog";
 import {
   type BookingSummary,
   type Cart,
+  type GownSize,
   type MutationResult,
   type SummaryLine,
   VAT_RATE,
@@ -10,7 +11,7 @@ import {
 
 import { findFixtureItem, FIXTURE_BUNDLES, FIXTURE_ITEMS } from "./catalog.fixtures";
 import { money, roundBani } from "./money";
-import type { BookingCart, BundleSpec, EngineOptions, FixtureItem } from "./types";
+import type { BookingCart, BundleSpec, EngineOptions, FixtureItem, Mutation } from "./types";
 
 /**
  * LLM proposes, deterministic code disposes. The model never computes a price.
@@ -341,6 +342,190 @@ function validateIndividual(cart: BookingCart, opts: EngineOptions): Violation[]
   return v;
 }
 
-export function applyMutation(cart: Cart): MutationResult {
-  return { cart, summary: computeSummary(cart), violations: validate(cart), why: [] };
+// ---------------------------------------------------------------------------
+// applyMutation — back-compatible recompute (no mutation arg) + the individual
+// mutation algebra (R1 auto-add, R2/R3 cascade, R8 hard-block, R11 swap, R13 confirm).
+// Existing class-scale callers (apps/web, packages/ai) call applyMutation(cart):
+// both new args are optional and the class path is byte-for-byte the old behaviour.
+// ---------------------------------------------------------------------------
+const GUEST_SKUS = ["EXTRA_GUEST", "GUEST_FRONT_ROW"];
+const GUEST_CAP = 10;
+
+export function applyMutation(
+  cart: BookingCart,
+  mutation: Mutation = { type: "recompute" },
+  opts: EngineOptions = {},
+): MutationResult {
+  if (cart.persona !== "individual") {
+    return { cart, summary: computeSummary(cart, opts), violations: validate(cart, opts), why: [] };
+  }
+  return applyIndividualMutation(cart, mutation, opts);
+}
+
+function recomputed(cart: BookingCart, opts: EngineOptions, why: string[]): MutationResult {
+  return { cart, summary: computeSummary(cart, opts), violations: validate(cart, opts), why };
+}
+
+/** R8 reject: the cart is returned UNCHANGED with a GUEST_CAP violation (never silently dropped). */
+function rejectCap(cart: BookingCart, opts: EngineOptions): MutationResult {
+  return {
+    cart,
+    summary: computeSummary(cart, opts),
+    violations: [
+      mk(
+        "GUEST_CAP",
+        undefined,
+        "Maximum 10 guests per graduate.",
+        "Maxim 10 invitați per absolvent.",
+      ),
+      ...validate(cart, opts).filter((v) => v.rule !== "GUEST_CAP"),
+    ],
+    why: ["Guest cap is 10 per graduate — the change was not applied (R8)."],
+  };
+}
+
+function applyIndividualMutation(
+  cart: BookingCart,
+  mutation: Mutation,
+  opts: EngineOptions,
+): MutationResult {
+  const ctx = resolveCtx(opts);
+  const why: string[] = [];
+  const next: BookingCart = { ...cart, items: cart.items.map((i) => ({ ...i })) };
+
+  switch (mutation.type) {
+    case "add": {
+      if (ctx.bundles[mutation.sku] !== undefined) {
+        setBundle(next, mutation.sku, ctx.bundles, why);
+        ensureCeremony(next, ctx.bundles, why);
+        break;
+      }
+      const item = findFixtureItem(mutation.sku, ctx.items);
+      if (!item) break; // unknown SKU → no-op
+      const qty = mutation.qty ?? 1;
+      if (GUEST_SKUS.includes(mutation.sku) && guestCount(next, ctx.bundles) + qty > GUEST_CAP) {
+        return rejectCap(cart, opts); // R8 — original cart unchanged
+      }
+      if (item.tierGroup === "photo" || item.tierGroup === "video") {
+        // R11 tier exclusivity — drop the existing tier of the same group, then add.
+        next.items = next.items.filter(
+          (ci) => findFixtureItem(ci.sku, ctx.items)?.tierGroup !== item.tierGroup,
+        );
+      }
+      addItem(next, mutation.sku, qty, mutation.size);
+      ensureCeremony(next, ctx.bundles, why); // R1
+      break;
+    }
+    case "remove": {
+      next.items = next.items.filter((ci) => ci.sku !== mutation.sku);
+      cascadeRemove(next, mutation.sku, why); // R2/R3
+      break;
+    }
+    case "setQty": {
+      if (mutation.qty <= 0) {
+        next.items = next.items.filter((ci) => ci.sku !== mutation.sku);
+        cascadeRemove(next, mutation.sku, why);
+        break;
+      }
+      if (GUEST_SKUS.includes(mutation.sku)) {
+        const others = guestCount(next, ctx.bundles) - itemQty(next, mutation.sku);
+        if (others + mutation.qty > GUEST_CAP) return rejectCap(cart, opts);
+      }
+      setQty(next, mutation.sku, mutation.qty);
+      ensureCeremony(next, ctx.bundles, why);
+      break;
+    }
+    case "setBundle": {
+      setBundle(next, mutation.bundleId, ctx.bundles, why);
+      ensureCeremony(next, ctx.bundles, why);
+      break;
+    }
+    case "setCeremonyDate":
+      next.ceremonyDateISO = mutation.iso;
+      break;
+    case "setGuestAge":
+      next.guestAge = mutation.age;
+      break;
+    case "confirm":
+      next.confirmed = mutation.accepted; // R13
+      break;
+    case "recompute":
+      break;
+  }
+
+  clampCeremony(next); // R1: standalone ceremony qty is exactly 1
+  return recomputed(next, opts, why);
+}
+
+// ---- item helpers (mutate the cloned cart in place) ----
+function itemQty(cart: BookingCart, sku: string): number {
+  return cart.items.filter((i) => i.sku === sku).reduce((s, i) => s + i.qty, 0);
+}
+
+function addItem(cart: BookingCart, sku: string, qty: number, size?: GownSize): void {
+  const existing = cart.items.find((i) => i.sku === sku);
+  if (existing) existing.qty += qty;
+  else cart.items.push(size ? { sku, qty, size } : { sku, qty });
+}
+
+function setQty(cart: BookingCart, sku: string, qty: number): void {
+  const existing = cart.items.find((i) => i.sku === sku);
+  if (existing) existing.qty = qty;
+  else cart.items.push({ sku, qty });
+}
+
+function guestCount(cart: BookingCart, bundles: Record<string, BundleSpec>): number {
+  const { bundle, agg } = partition(cart, bundles);
+  return (
+    (agg.get("EXTRA_GUEST") ?? 0) +
+    (agg.get("GUEST_FRONT_ROW") ?? 0) +
+    (bundle?.includedGuests ?? 0)
+  );
+}
+
+/** R2/R3 cascade: removing a parent removes its dependents, with an explanation. */
+function cascadeRemove(cart: BookingCart, removedSku: string, why: string[]): void {
+  if (removedSku === "CEREMONY_TICKET") {
+    if (cart.items.some((i) => i.sku === "GOWN_RENTAL" || i.sku === "GOWN_HOOD")) {
+      cart.items = cart.items.filter((i) => i.sku !== "GOWN_RENTAL" && i.sku !== "GOWN_HOOD");
+      why.push("Removed the gown and hood — they require the ceremony ticket (R2/R3).");
+    }
+  } else if (removedSku === "GOWN_RENTAL") {
+    if (cart.items.some((i) => i.sku === "GOWN_HOOD")) {
+      cart.items = cart.items.filter((i) => i.sku !== "GOWN_HOOD");
+      why.push("Removed the hood — it requires the gown (R3).");
+    }
+  }
+}
+
+/** R1: once any graduate item is present, ensure exactly one ceremony seat (a bundle provides its own). */
+function ensureCeremony(
+  cart: BookingCart,
+  bundles: Record<string, BundleSpec>,
+  why: string[],
+): void {
+  const { bundle, agg } = partition(cart, bundles);
+  if (bundle || agg.size === 0 || agg.has("CEREMONY_TICKET")) return;
+  cart.items.push({ sku: "CEREMONY_TICKET", qty: 1 });
+  why.push("Added the ceremony seat — every booking needs exactly one (R1).");
+}
+
+/** Apply/clear a bundle. A bundle provides the ceremony seat, so the standalone ticket is dropped (R1: 1, not 2). */
+function setBundle(
+  cart: BookingCart,
+  bundleId: string | null,
+  bundles: Record<string, BundleSpec>,
+  why: string[],
+): void {
+  cart.items = cart.items.filter((i) => bundles[i.sku] === undefined); // drop any current bundle
+  if (bundleId !== null && bundles[bundleId] !== undefined) {
+    cart.items = cart.items.filter((i) => i.sku !== "CEREMONY_TICKET");
+    cart.items.unshift({ sku: bundleId, qty: 1 });
+    why.push("Applied the bundle — it already includes the ceremony seat (R1, R11).");
+  }
+}
+
+function clampCeremony(cart: BookingCart): void {
+  const ceremony = cart.items.find((i) => i.sku === "CEREMONY_TICKET");
+  if (ceremony && ceremony.qty !== 1) ceremony.qty = 1;
 }

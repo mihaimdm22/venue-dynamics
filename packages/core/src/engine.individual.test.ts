@@ -2,7 +2,7 @@ import type { SummaryLine } from "@venue/contracts";
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_BUNDLES, FIXTURE_ITEMS } from "./catalog.fixtures";
-import { computeSummary, validate } from "./engine";
+import { applyMutation, computeSummary, validate } from "./engine";
 import type { BookingCart, EngineOptions } from "./types";
 
 // ---- shared helpers ----
@@ -336,5 +336,122 @@ describe("validate (individual) — structured violations, never thrown", () => 
       OPTS,
     );
     expect(hasRule(eleven, "GUEST_CAP")).toBe(true);
+  });
+});
+
+// =====================================================================
+const qtyOf = (cart: BookingCart, sku: string): number =>
+  cart.items.filter((i) => i.sku === sku).reduce((s, i) => s + i.qty, 0);
+
+describe("applyMutation (individual) — mutation algebra with rule enforcement", () => {
+  it("R1: selecting any graduate item auto-adds exactly one CEREMONY_TICKET", () => {
+    const r = applyMutation(bcart({}), { type: "add", sku: "GOWN_RENTAL" }, OPTS);
+    expect(qtyOf(r.cart, "CEREMONY_TICKET")).toBe(1);
+    expect(r.cart.items.some((i) => i.sku === "GOWN_RENTAL")).toBe(true);
+  });
+
+  it("R1: adding a bundle sets ceremony to 1, not 2 (drops the standalone ticket)", () => {
+    const r = applyMutation(
+      bcart({ items: [{ sku: "CEREMONY_TICKET", qty: 1 }] }),
+      { type: "setBundle", bundleId: "BUNDLE_CLASSIC" },
+      OPTS,
+    );
+    expect(r.cart.items.some((i) => i.sku === "BUNDLE_CLASSIC")).toBe(true);
+    expect(qtyOf(r.cart, "CEREMONY_TICKET")).toBe(0); // bundle provides the ceremony seat
+  });
+
+  it("R2/R3: removing the gown cascades the hood; why explains it", () => {
+    const r = applyMutation(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "GOWN_RENTAL", qty: 1 },
+          { sku: "GOWN_HOOD", qty: 1 },
+        ],
+      }),
+      { type: "remove", sku: "GOWN_RENTAL" },
+      OPTS,
+    );
+    expect(r.cart.items.some((i) => i.sku === "GOWN_RENTAL")).toBe(false);
+    expect(r.cart.items.some((i) => i.sku === "GOWN_HOOD")).toBe(false); // cascaded
+    expect(r.why.join(" ")).toMatch(/hood/i);
+  });
+
+  it("R2: removing the ceremony ticket cascades gown + hood", () => {
+    const r = applyMutation(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "GOWN_RENTAL", qty: 1 },
+          { sku: "GOWN_HOOD", qty: 1 },
+        ],
+      }),
+      { type: "remove", sku: "CEREMONY_TICKET" },
+      OPTS,
+    );
+    expect(r.cart.items.some((i) => i.sku === "GOWN_RENTAL" || i.sku === "GOWN_HOOD")).toBe(false);
+  });
+
+  it("R11: selecting a second photo tier replaces the first (no duplicate)", () => {
+    const r = applyMutation(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "PHOTO_STANDARD", qty: 1 },
+        ],
+      }),
+      { type: "add", sku: "PHOTO_PREMIUM" },
+      OPTS,
+    );
+    const photos = r.cart.items
+      .filter((i) => ["PHOTO_BASIC", "PHOTO_STANDARD", "PHOTO_PREMIUM"].includes(i.sku))
+      .map((i) => i.sku);
+    expect(photos).toEqual(["PHOTO_PREMIUM"]);
+  });
+
+  it("R8: adding an 11th guest is hard-blocked (GUEST_CAP) and the cart is unchanged", () => {
+    const before = bcart({
+      items: [
+        { sku: "CEREMONY_TICKET", qty: 1 },
+        { sku: "EXTRA_GUEST", qty: 10 },
+      ],
+    });
+    const r = applyMutation(before, { type: "add", sku: "EXTRA_GUEST", qty: 1 }, OPTS);
+    expect(hasRule(r.violations, "GUEST_CAP")).toBe(true);
+    expect(qtyOf(r.cart, "EXTRA_GUEST")).toBe(10); // not silently dropped, not mutated
+  });
+
+  it("R8 + D7: bundle-included guests count — Classic(2) + 8 à-la-carte, adding a 9th is blocked", () => {
+    const before = bcart({
+      items: [
+        { sku: "BUNDLE_CLASSIC", qty: 1 },
+        { sku: "EXTRA_GUEST", qty: 8 },
+      ],
+    });
+    const r = applyMutation(before, { type: "add", sku: "EXTRA_GUEST", qty: 1 }, OPTS);
+    expect(hasRule(r.violations, "GUEST_CAP")).toBe(true);
+    expect(qtyOf(r.cart, "EXTRA_GUEST")).toBe(8);
+  });
+
+  it("R13: confirm sets confirmed + issues a bookingRef; unconfirmed has none", () => {
+    const cart = bcart({ items: [{ sku: "CEREMONY_TICKET", qty: 1 }] });
+    expect(computeSummary(cart, OPTS).bookingRef).toBeUndefined();
+    const r = applyMutation(cart, { type: "confirm", accepted: true }, OPTS);
+    // MutationResult.cart is the frozen `Cart`; `confirmed` lives on BookingCart (contract gap, see contract-changes.md)
+    expect((r.cart as BookingCart).confirmed).toBe(true);
+    expect(r.summary.bookingRef).toBeDefined();
+  });
+
+  it("back-compat: applyMutation(cart) with no mutation recomputes the class-scale path", () => {
+    const r = applyMutation({
+      chatId: "c",
+      persona: "class_rep",
+      classSize: 150,
+      outdoor: false,
+      ceremonyDateISO: null,
+      locale: "en",
+      items: [{ sku: "PKG_EXPERT", qty: 1 }],
+    });
+    expect(r.summary.total.bani).toBe(150 * 20_000); // real @venue/catalog, unchanged behaviour
   });
 });
