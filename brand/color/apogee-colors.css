@@ -1,0 +1,99 @@
+/* ===========================================================================
+   Apogee — Color Tokens (CSS custom properties)
+   Venew Dynamics · single source of truth for color in the web app.
+   Import once at the root, then reference var(--apg-*) or the semantic tokens.
+   Dark theme: add data-theme="dark" or class "dark" to <html>.
+   =========================================================================== */
+:root {
+  /* ---- Violet (primary brand) ---- */
+  --apg-violet-50: #efedfe;
+  --apg-violet-100: #dcd8fc;
+  --apg-violet-200: #bdb4f9;
+  --apg-violet-300: #9c8ff4;
+  --apg-violet-400: #7c6cf0;
+  --apg-violet-500: #5b4be6;
+  --apg-violet-600: #4c3cd0;
+  --apg-violet-700: #3d2fb0;
+  --apg-violet-800: #2e2470;
+  --apg-violet-900: #211a52;
+
+  /* ---- Gold (apex accent) ---- */
+  --apg-gold-50: #fff6e6;
+  --apg-gold-100: #ffe9c2;
+  --apg-gold-200: #ffd98f;
+  --apg-gold-300: #ffc95c;
+  --apg-gold-400: #ffc15e;
+  --apg-gold-500: #f5a623;
+  --apg-gold-600: #d8860b;
+  --apg-gold-700: #a8650a;
+
+  /* ---- Coral (secondary accent) ---- */
+  --apg-coral-300: #ffb1a6;
+  --apg-coral-400: #ff8a5e;
+  --apg-coral-500: #ff6b6b;
+  --apg-coral-600: #e5484d;
+  --apg-coral-700: #b42318;
+
+  /* ---- Neutral / Slate (cool) ---- */
+  --apg-white: #ffffff;
+  --apg-slate-50: #f6f7fb;
+  --apg-slate-100: #eef0f6;
+  --apg-slate-200: #d4d8e6;
+  --apg-slate-300: #aeb4cc;
+  --apg-slate-400: #818aa8;
+  --apg-slate-500: #5a6488;
+  --apg-slate-600: #3d466f;
+  --apg-slate-700: #2b3358;
+  --apg-slate-800: #1e2547;
+  --apg-slate-850: #161c3a;
+  --apg-slate-900: #11162e;
+  --apg-ink-950: #0b1020;
+
+  /* ---- Semantic palette ---- */
+  --apg-success: #1fa971;
+  --apg-success-text: #0e7a50;
+  --apg-success-300: #42e29b;
+  --apg-warning: #e8a33d;
+  --apg-warning-text: #a8650a;
+  --apg-warning-300: #f4b45f;
+  --apg-error: #e5484d;
+  --apg-error-text: #b42318;
+  --apg-error-300: #ff8a8a;
+  --apg-info: #5b4be6;
+
+  /* ---- Gradients ---- */
+  --apg-grad-glow: linear-gradient(135deg, #ffc15e 0%, #ff6b6b 100%);
+  --apg-grad-cosmos: linear-gradient(160deg, #0b1020 0%, #2e2470 60%, #4c3cd0 100%);
+  --apg-grad-aurora: linear-gradient(120deg, #5b4be6 0%, #ff6b6b 55%, #ffc15e 100%);
+  --apg-glow-radial: radial-gradient(circle at 50% 42%, #ffe6b0, #ffc15e 45%, #ff6b6b 100%);
+
+  /* ---- Semantic tokens (light, default) ---- */
+  --apg-bg: #ffffff;
+  --apg-surface: #ffffff;
+  --apg-surface-muted: #f6f7fb;
+  --apg-fg: #0b1020;
+  --apg-fg-muted: #5a6488;
+  --apg-border: #d4d8e6;
+  --apg-brand: #5b4be6;
+  --apg-brand-strong: #4c3cd0;
+  --apg-accent: #ffc15e;
+  --apg-ring: #5b4be6;
+  --apg-on-brand: #ffffff;
+  --apg-on-accent: #0b1020;
+}
+
+:root[data-theme="dark"],
+.dark {
+  --apg-bg: #0b1020;
+  --apg-surface: #161c3a;
+  --apg-surface-muted: #1e2547;
+  --apg-fg: #f6f7fb;
+  --apg-fg-muted: #aeb4cc;
+  --apg-border: #2b3358;
+  --apg-brand: #7c6cf0;
+  --apg-brand-strong: #5b4be6;
+  --apg-accent: #ffc15e;
+  --apg-ring: #9c8ff4;
+  --apg-on-brand: #ffffff;
+  --apg-on-accent: #0b1020;
+}

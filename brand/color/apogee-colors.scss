@@ -1,0 +1,43 @@
+// ===========================================================================
+// Apogee — Color Tokens (SCSS) · Venew Dynamics
+// ===========================================================================
+
+// Violet (primary brand)
+$apg-violet-50:  #EFEDFE; $apg-violet-100: #DCD8FC; $apg-violet-200: #BDB4F9;
+$apg-violet-300: #9C8FF4; $apg-violet-400: #7C6CF0; $apg-violet-500: #5B4BE6;
+$apg-violet-600: #4C3CD0; $apg-violet-700: #3D2FB0; $apg-violet-800: #2E2470;
+$apg-violet-900: #211A52;
+
+// Gold (apex accent)
+$apg-gold-50:  #FFF6E6; $apg-gold-100: #FFE9C2; $apg-gold-200: #FFD98F;
+$apg-gold-300: #FFC95C; $apg-gold-400: #FFC15E; $apg-gold-500: #F5A623;
+$apg-gold-600: #D8860B; $apg-gold-700: #A8650A;
+
+// Coral (secondary accent)
+$apg-coral-300: #FFB1A6; $apg-coral-400: #FF8A5E; $apg-coral-500: #FF6B6B;
+$apg-coral-600: #E5484D; $apg-coral-700: #B42318;
+
+// Neutral / Slate
+$apg-white: #FFFFFF; $apg-slate-50: #F6F7FB; $apg-slate-100: #EEF0F6;
+$apg-slate-200: #D4D8E6; $apg-slate-300: #AEB4CC; $apg-slate-400: #818AA8;
+$apg-slate-500: #5A6488; $apg-slate-600: #3D466F; $apg-slate-700: #2B3358;
+$apg-slate-800: #1E2547; $apg-slate-850: #161C3A; $apg-slate-900: #11162E;
+$apg-ink-950: #0B1020;
+
+// Semantic
+$apg-success: #1FA971; $apg-success-text: #0E7A50; $apg-success-300: #42E29B;
+$apg-warning: #E8A33D; $apg-warning-text: #A8650A; $apg-warning-300: #F4B45F;
+$apg-error: #E5484D; $apg-error-text: #B42318; $apg-error-300: #FF8A8A;
+$apg-info: #5B4BE6;
+
+// Gradients
+$apg-grad-glow:   linear-gradient(135deg, #FFC15E 0%, #FF6B6B 100%);
+$apg-grad-cosmos: linear-gradient(160deg, #0B1020 0%, #2E2470 60%, #4C3CD0 100%);
+$apg-grad-aurora: linear-gradient(120deg, #5B4BE6 0%, #FF6B6B 55%, #FFC15E 100%);
+
+// Map for programmatic access
+$apg-colors: (
+  "violet-500": $apg-violet-500, "violet-600": $apg-violet-600,
+  "gold-400": $apg-gold-400, "coral-500": $apg-coral-500,
+  "ink-950": $apg-ink-950, "paper": $apg-slate-50,
+);

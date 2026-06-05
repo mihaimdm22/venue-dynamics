@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" role="img" aria-label="Apogee">
+  <defs>
+    <linearGradient id="orbit" x1="24" y1="94" x2="72" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5B4BE6" stop-opacity="0.10"/>
+      <stop offset="0.45" stop-color="#5B4BE6" stop-opacity="0.70"/>
+      <stop offset="0.85" stop-color="#7C6CF0"/>
+      <stop offset="1" stop-color="#A99BFF"/>
+    </linearGradient>
+    <radialGradient id="apex" cx="50%" cy="42%" r="62%">
+      <stop offset="0" stop-color="#FFE6B0"/>
+      <stop offset="0.45" stop-color="#FFC15E"/>
+      <stop offset="1" stop-color="#FF6B6B"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFC15E" stop-opacity="0.48"/>
+      <stop offset="0.62" stop-color="#FF8A5E" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- orbit continuing past the apogee -->
+  <path d="M68 32 C 96 36 100 64 86 86" stroke="#5B4BE6" stroke-width="6" stroke-linecap="round" opacity="0.28"/>
+  <!-- rising trajectory -->
+  <path d="M24 94 C 27 56 44 32 68 32" stroke="url(#orbit)" stroke-width="8.5" stroke-linecap="round"/>
+  <!-- origin marker -->
+  <circle cx="24" cy="94" r="4.4" fill="#5B4BE6"/>
+  <!-- apogee glow + luminous point -->
+  <circle cx="68" cy="32" r="24" fill="url(#halo)"/>
+  <circle cx="68" cy="32" r="13" fill="url(#apex)"/>
+  <circle cx="63.8" cy="27.8" r="3.2" fill="#FFFFFF" opacity="0.5"/>
+</svg>
