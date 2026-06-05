@@ -10,7 +10,7 @@
 
 ### Tier 1 — high value, low effort (do before Lane B)
 
-- [ ] **Test setup beyond Node:** add `vitest.config.ts`/workspace (node env for `packages/*`, jsdom for `ui`/`web`), `@testing-library/react` + `@vitejs/plugin-react` + jsdom/happy-dom, and a coverage threshold gate (`pnpm coverage`). Unblocks component/route tests (today only the engine is testable).
+- [x] **Test setup beyond Node:** root `vitest.config.ts` with two projects (node env for `packages/**`, jsdom for `apps/web/**`), `@testing-library/react` + `@vitejs/plugin-react` + jsdom + `vitest.setup.ts` (jest-dom + `next/image`/`next/link` mocks), and `pnpm coverage` scoped to the lane. _Done in v0.2.0 (lane I5) for `web`; `packages/ui` drops into the same node/jsdom projects config._
 - [ ] **Next reliability files:** `app/error.tsx`, `app/global-error.tsx`, `app/not-found.tsx`, `app/loading.tsx`, `app/icon.tsx`, and a `/api/health` route (DB ping when configured). Stops white-screens on error during the demo.
 - [ ] **Initialize shadcn/ui** in `packages/ui` (`components.json`) + base primitives (Button, Card, Dialog, Input, Badge). Accelerates the chat/cart UI lane.
 - [ ] **Repo conventions:** `LICENSE` (hackathon requires OSS disclosure), `SECURITY.md`, `VERSION` + `CHANGELOG.md` (unblock `/ship`), `.gitattributes` (`* text=auto eol=lf`, mark `pnpm-lock.yaml` generated).
