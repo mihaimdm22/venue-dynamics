@@ -1,6 +1,28 @@
+import type { SummaryLine } from "@venue/contracts";
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_BUNDLES, FIXTURE_ITEMS } from "./catalog.fixtures";
+import { computeSummary } from "./engine";
+import type { BookingCart, EngineOptions } from "./types";
+
+// ---- shared helpers ----
+const NOW = new Date("2026-06-06T00:00:00Z");
+const OPTS: EngineOptions = { items: FIXTURE_ITEMS, bundles: FIXTURE_BUNDLES, now: NOW };
+const daysFromNow = (n: number): string => new Date(NOW.getTime() + n * 86_400_000).toISOString();
+
+const bcart = (over: Partial<BookingCart> = {}): BookingCart => ({
+  chatId: "t",
+  persona: "individual",
+  classSize: 1,
+  outdoor: false,
+  ceremonyDateISO: null,
+  locale: "en",
+  items: [],
+  ...over,
+});
+
+const lineOf = (lines: SummaryLine[], sku: string): SummaryLine | undefined =>
+  lines.find((l) => l.sku === sku);
 
 const priceOf = (sku: string): number => {
   const item = FIXTURE_ITEMS.find((i) => i.sku === sku);
@@ -8,6 +30,7 @@ const priceOf = (sku: string): number => {
   return item.priceBani;
 };
 
+// =====================================================================
 describe("fixtures — bundle math is reconstructible to the bani", () => {
   it.each([
     ["BUNDLE_ESSENTIALS", 45_000, 39_900, 5_100],
@@ -32,5 +55,116 @@ describe("fixtures — bundle math is reconstructible to the bani", () => {
     expect(priceOf("PHOTO_STANDARD")).toBe(32_000);
     expect(priceOf("VIDEO_FULL")).toBe(60_000);
     expect(priceOf("AFTER_PARTY")).toBe(16_000);
+  });
+});
+
+// =====================================================================
+describe("computeSummary (individual) — bundles price as the bundle, not the parts", () => {
+  it.each([
+    ["BUNDLE_ESSENTIALS", 39_900],
+    ["BUNDLE_CLASSIC", 94_900],
+    ["BUNDLE_PREMIUM", 174_900],
+  ])("%s alone → total %i bani (no à-la-carte, no early-bird)", (sku, total) => {
+    const s = computeSummary(bcart({ items: [{ sku, qty: 1 }] }), OPTS);
+    expect(s.total.bani).toBe(total);
+    expect(s.subtotal.bani).toBe(total); // no R9 → subtotal === total
+  });
+
+  it("degrades on unknown SKU (individual path skips it, never throws)", () => {
+    const s = computeSummary(bcart({ items: [{ sku: "NOPE", qty: 1 }] }), OPTS);
+    expect(s.lines).toHaveLength(0);
+    expect(s.total.bani).toBe(0);
+  });
+});
+
+// =====================================================================
+describe("computeSummary (individual) — R5 group-guest tiers (à-la-carte EXTRA_GUEST only, per-line half-up)", () => {
+  it.each([
+    [3, 24_000], // 1-3 → 0%
+    [4, 28_800], // 4-6 → 10% (32000 - 3200)
+    [5, 36_000], // 4-6 → 10% (40000 - 4000)
+    [7, 47_600], // 7+  → 15% (56000 - 8400)
+    [8, 54_400], // 7+  → 15% (64000 - 9600)
+  ])("%i à-la-carte guests → extra-guest line %i bani", (guests, lineBani) => {
+    const s = computeSummary(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "EXTRA_GUEST", qty: guests },
+        ],
+      }),
+      OPTS,
+    );
+    expect(lineOf(s.lines, "EXTRA_GUEST")?.lineTotal.bani).toBe(lineBani);
+  });
+});
+
+// =====================================================================
+describe("computeSummary (individual) — R6 photo+video combo", () => {
+  it("−12% on the VIDEO line only when photo+video are à-la-carte", () => {
+    const s = computeSummary(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "PHOTO_STANDARD", qty: 1 },
+          { sku: "VIDEO_FULL", qty: 1 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(lineOf(s.lines, "VIDEO_FULL")?.lineTotal.bani).toBe(52_800); // 60000 - 7200
+    expect(lineOf(s.lines, "PHOTO_STANDARD")?.lineTotal.bani).toBe(32_000); // photo untouched
+    expect(s.total.bani).toBe(15_000 + 32_000 + 52_800);
+  });
+
+  it("does NOT apply when the video is inside a bundle (bundle owns it)", () => {
+    // BUNDLE_CLASSIC already includes PHOTO_STANDARD + VIDEO_HIGHLIGHT → no combo discount, total stays 94900
+    const s = computeSummary(bcart({ items: [{ sku: "BUNDLE_CLASSIC", qty: 1 }] }), OPTS);
+    expect(s.total.bani).toBe(94_900);
+  });
+});
+
+// =====================================================================
+describe("computeSummary (individual) — R9 early-bird boundary (30 inclusive, 29 not)", () => {
+  const items = [
+    { sku: "CEREMONY_TICKET", qty: 1 },
+    { sku: "PHOTO_BASIC", qty: 1 },
+  ]; // subtotal 15000 + 18000 = 33000
+
+  it("30 days out → −5% on the whole subtotal", () => {
+    const s = computeSummary(bcart({ items, ceremonyDateISO: daysFromNow(30) }), OPTS);
+    expect(s.subtotal.bani).toBe(33_000); // pre-R9
+    expect(s.total.bani).toBe(31_350); // 33000 - round(1650)
+  });
+
+  it("29 days out → no early-bird", () => {
+    const s = computeSummary(bcart({ items, ceremonyDateISO: daysFromNow(29) }), OPTS);
+    expect(s.subtotal.bani).toBe(33_000);
+    expect(s.total.bani).toBe(33_000);
+  });
+});
+
+// =====================================================================
+describe("computeSummary (individual) — canonical worked example", () => {
+  it("canonical-worked-example", () => {
+    // Classic bundle + 4 à-la-carte EXTRA_GUEST (R5 10%) + AFTER_PARTY ×3, ceremony 35 days out (R9 5%)
+    const s = computeSummary(
+      bcart({
+        ceremonyDateISO: daysFromNow(35),
+        guestAge: 18,
+        confirmed: true,
+        items: [
+          { sku: "BUNDLE_CLASSIC", qty: 1 },
+          { sku: "EXTRA_GUEST", qty: 4 },
+          { sku: "AFTER_PARTY", qty: 3 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(s.subtotal.bani).toBe(171_700); // 94900 + 28800 + 48000
+    expect(s.total.bani).toBe(163_115); // 171700 × 0.95
+    expect(s.total.ron).toBe(1_631.15);
+    expect(s.vat.bani).toBe(28_309); // 163115 - round(163115/1.21)
+    expect(s.total.eur).toBe(326); // round(163115/100/5)
   });
 });
