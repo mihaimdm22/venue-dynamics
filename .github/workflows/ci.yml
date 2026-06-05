@@ -1,23 +1,57 @@
 name: CI
+
 on:
-  push: { branches: [main] }
+  push:
+    branches: [main]
   pull_request:
+    branches: [main]
+
+# Cancel superseded runs on the same ref (biggest cost saver on busy PRs).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   verify:
+    name: verify + build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Optional Turbo Remote Cache — no-op until TURBO_TOKEN secret is set.
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm }
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Cache turbo + next
+        uses: actions/cache@v4
+        with:
+          path: |
+            .turbo
+            apps/web/.next/cache
+          key: build-${{ runner.os }}-${{ github.sha }}
+          restore-keys: build-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
-      - run: pnpm --filter @venue/web build
-      - run: pnpm audit --prod --audit-level high || true
+      - run: pnpm turbo run build --filter=@venue/web
+      - name: Audit (non-blocking)
+        run: pnpm audit --prod --audit-level high || true
+
   secret-scan:
+    name: gitleaks
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with:
+          fetch-depth: 0
       - uses: gitleaks/gitleaks-action@v2
-        env: { GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
