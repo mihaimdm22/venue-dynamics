@@ -2,9 +2,11 @@
   "name": "@venue/ai",
   "version": "0.0.0",
   "dependencies": {
+    "@openrouter/ai-sdk-provider": "^2.9.0",
     "@venue/catalog": "workspace:*",
     "@venue/contracts": "workspace:*",
     "@venue/core": "workspace:*",
+    "ai": "^6.0.197",
     "zod": "^4.4.3"
   },
   "devDependencies": {
