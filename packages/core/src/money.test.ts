@@ -35,4 +35,8 @@ describe("money core", () => {
   it("formatMoney honors locale grouping (en uses ',' / '.')", () => {
     expect(formatMoney(163115, "RON", "en")).toBe("1,631.15 RON");
   });
+
+  it("formatMoney renders a leading minus for negative amounts", () => {
+    expect(formatMoney(-12345, "RON", "ro")).toBe("-123,45 RON");
+  });
 });

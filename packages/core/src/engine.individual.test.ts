@@ -455,3 +455,130 @@ describe("applyMutation (individual) — mutation algebra with rule enforcement"
     expect(r.summary.total.bani).toBe(150 * 20_000); // real @venue/catalog, unchanged behaviour
   });
 });
+
+// =====================================================================
+describe("applyMutation (individual) — remaining mutation types & edges", () => {
+  it("setQty raises a guest line within cap (R5 re-applies)", () => {
+    const r = applyMutation(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "EXTRA_GUEST", qty: 3 },
+        ],
+      }),
+      { type: "setQty", sku: "EXTRA_GUEST", qty: 5 },
+      OPTS,
+    );
+    expect(qtyOf(r.cart, "EXTRA_GUEST")).toBe(5);
+    expect(lineOf(r.summary.lines, "EXTRA_GUEST")?.lineTotal.bani).toBe(36_000); // 40000 -10%
+  });
+
+  it("setQty to 0 removes the line (and cascades if it is a parent)", () => {
+    const r = applyMutation(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "GOWN_RENTAL", qty: 1 },
+          { sku: "GOWN_HOOD", qty: 1 },
+        ],
+      }),
+      { type: "setQty", sku: "GOWN_RENTAL", qty: 0 },
+      OPTS,
+    );
+    expect(qtyOf(r.cart, "GOWN_RENTAL")).toBe(0);
+    expect(qtyOf(r.cart, "GOWN_HOOD")).toBe(0); // cascaded
+  });
+
+  it("setQty over the cap is hard-blocked (GUEST_CAP, cart unchanged)", () => {
+    const before = bcart({
+      items: [
+        { sku: "CEREMONY_TICKET", qty: 1 },
+        { sku: "EXTRA_GUEST", qty: 3 },
+      ],
+    });
+    const r = applyMutation(before, { type: "setQty", sku: "EXTRA_GUEST", qty: 11 }, OPTS);
+    expect(hasRule(r.violations, "GUEST_CAP")).toBe(true);
+    expect(qtyOf(r.cart, "EXTRA_GUEST")).toBe(3);
+  });
+
+  it("setBundle(null) clears the bundle", () => {
+    const r = applyMutation(
+      bcart({ items: [{ sku: "BUNDLE_CLASSIC", qty: 1 }] }),
+      { type: "setBundle", bundleId: null },
+      OPTS,
+    );
+    expect(r.cart.items).toHaveLength(0);
+  });
+
+  it("setCeremonyDate ≥30 days enables the early-bird", () => {
+    const items = [
+      { sku: "CEREMONY_TICKET", qty: 1 },
+      { sku: "PHOTO_BASIC", qty: 1 },
+    ]; // 33000
+    const r = applyMutation(
+      bcart({ items }),
+      { type: "setCeremonyDate", iso: daysFromNow(35) },
+      OPTS,
+    );
+    expect(r.summary.total.bani).toBe(31_350); // 33000 - 5%
+  });
+
+  it("setGuestAge clears the 18+ after-party violation", () => {
+    const cart = bcart({
+      items: [
+        { sku: "CEREMONY_TICKET", qty: 1 },
+        { sku: "AFTER_PARTY", qty: 1 },
+      ],
+    });
+    expect(hasRule(validate(cart, OPTS), "AFTER_PARTY_18_PLUS")).toBe(true);
+    const r = applyMutation(cart, { type: "setGuestAge", age: 18 }, OPTS);
+    expect(hasRule(r.violations, "AFTER_PARTY_18_PLUS")).toBe(false);
+  });
+
+  it("add of an unknown SKU is a no-op", () => {
+    const r = applyMutation(
+      bcart({ items: [{ sku: "CEREMONY_TICKET", qty: 1 }] }),
+      { type: "add", sku: "NOPE" },
+      OPTS,
+    );
+    expect(r.cart.items).toHaveLength(1);
+    expect(qtyOf(r.cart, "NOPE")).toBe(0);
+  });
+
+  it("add of a guest within cap increments the existing line (R1 already satisfied)", () => {
+    const r = applyMutation(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "EXTRA_GUEST", qty: 2 },
+        ],
+      }),
+      { type: "add", sku: "EXTRA_GUEST", qty: 1 },
+      OPTS,
+    );
+    expect(qtyOf(r.cart, "EXTRA_GUEST")).toBe(3);
+  });
+
+  it("recompute (default mutation) re-prices an individual cart", () => {
+    const r = applyMutation(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "EXTRA_GUEST", qty: 4 },
+        ],
+      }),
+      { type: "recompute" },
+      OPTS,
+    );
+    expect(r.summary.total.bani).toBe(15_000 + 28_800); // ceremony + 4 guests -10%
+  });
+
+  it("classSize 0 yields a null perGraduate (no divide-by-zero) on the individual path", () => {
+    const s = computeSummary(
+      bcart({ classSize: 0, items: [{ sku: "CEREMONY_TICKET", qty: 1 }] }),
+      OPTS,
+    );
+    expect(s.perGraduate).toBeNull();
+    expect(s.total.bani).toBe(15_000);
+  });
+});

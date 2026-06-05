@@ -80,4 +80,22 @@ describe("optimizeForBudget — deterministic value-ranked swaps", () => {
       expect.arrayContaining(["CEREMONY_TICKET", "GOWN_RENTAL", "EXTRA_GUEST", "PHOTO_BASIC"]),
     );
   });
+
+  it("skips inapplicable ladder steps (no video → goes straight to the photo downgrade)", () => {
+    // 15000 + 12000 + 56000 = 83000 ; ceiling 60000 ; no video, so the video step is skipped
+    const r = optimizeForBudget(
+      bcart([
+        { sku: "CEREMONY_TICKET", qty: 1 },
+        { sku: "GOWN_RENTAL", qty: 1 },
+        { sku: "PHOTO_PREMIUM", qty: 1 },
+      ]),
+      60_000,
+      OPTS,
+    );
+    expect(r.metBudget).toBe(true);
+    expect(r.summary.total.bani).toBe(59_000); // 15000 + 12000 + 32000
+    expect(r.swaps).toEqual([
+      expect.objectContaining({ from: "PHOTO_PREMIUM", to: "PHOTO_STANDARD", savedBani: 24_000 }),
+    ]);
+  });
 });
