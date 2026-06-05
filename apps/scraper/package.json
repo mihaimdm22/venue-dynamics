@@ -1,0 +1,21 @@
+{
+  "name": "@venue/scraper",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "ingest": "tsx src/ingest.ts",
+    "embed": "tsx src/embed.ts"
+  },
+  "dependencies": {
+    "@venue/ai": "workspace:*",
+    "@venue/catalog": "workspace:*",
+    "@venue/db": "workspace:*",
+    "@venue/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
