@@ -1,0 +1,12 @@
+{
+  "brand": { "name": "Star Global Academic", "tagline": "Keep Calm & Graduate Like a Star" },
+  "concierge": {
+    "title": "Concierge de Absolvire",
+    "intro": "Spune-mi despre absolvire — îți construiesc tot pachetul.",
+    "starterClass": "Rezervă pentru toată promoția",
+    "starterIndividual": "Personalizează toca / programează ședința foto",
+    "send": "Trimite",
+    "confirm": "Confirmă rezervarea"
+  },
+  "admin": { "title": "Star Global — Admin", "offers": "Oferte", "bookings": "Rezervări" }
+}

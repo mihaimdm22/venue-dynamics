@@ -1,0 +1,59 @@
+/* ===========================================================================
+   Apogee — Foundations (spacing, radius, elevation, motion) · Venew Dynamics
+   =========================================================================== */
+:root {
+  /* ---- Spacing (4px base) ---- */
+  --apg-space-2: 0.125rem;
+  --apg-space-4: 0.25rem;
+  --apg-space-8: 0.5rem;
+  --apg-space-12: 0.75rem;
+  --apg-space-16: 1rem;
+  --apg-space-24: 1.5rem;
+  --apg-space-32: 2rem;
+  --apg-space-48: 3rem;
+  --apg-space-64: 4rem;
+  --apg-space-96: 6rem;
+  --apg-space-128: 8rem;
+
+  /* ---- Radius ---- */
+  --apg-radius-xs: 4px;
+  --apg-radius-sm: 8px;
+  --apg-radius-md: 12px;
+  --apg-radius-lg: 16px;
+  --apg-radius-xl: 24px;
+  --apg-radius-2xl: 32px;
+  --apg-radius-full: 9999px;
+
+  /* ---- Containers / layout ---- */
+  --apg-container: 1200px;
+  --apg-prose: 720px;
+  --apg-order-panel: 420px;
+
+  /* ---- Elevation ---- */
+  --apg-shadow-sm: 0 1px 2px rgba(11, 16, 32, 0.08);
+  --apg-shadow-md: 0 4px 12px rgba(11, 16, 32, 0.1);
+  --apg-shadow-lg: 0 12px 32px rgba(11, 16, 32, 0.14);
+  --apg-shadow-xl: 0 24px 60px rgba(11, 16, 32, 0.2);
+  --apg-glow-brand: 0 0 0 1px rgba(91, 75, 230, 0.25), 0 8px 30px rgba(91, 75, 230, 0.3);
+  --apg-glow-apex: 0 0 24px rgba(255, 193, 94, 0.45);
+
+  /* ---- Motion ---- */
+  --apg-dur-fast: 120ms;
+  --apg-dur-base: 200ms;
+  --apg-dur-slow: 320ms;
+  --apg-dur-slower: 480ms;
+  --apg-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --apg-ease-rise: cubic-bezier(0.16, 1, 0.3, 1);
+  --apg-ease-apogee: cubic-bezier(0.34, 1.56, 0.64, 1); /* signature peak-settle */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

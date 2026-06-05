@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" role="img" aria-label="Apogee">
+  <defs>
+    <linearGradient id="mbg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#141A33"/>
+      <stop offset="1" stop-color="#2E2470"/>
+    </linearGradient>
+    <radialGradient id="mdot" cx="50%" cy="42%" r="60%">
+      <stop offset="0" stop-color="#FFE6B0"/>
+      <stop offset="0.55" stop-color="#FFC15E"/>
+      <stop offset="1" stop-color="#FF7A5E"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#mbg)"/>
+  <!-- content scaled into the central ~60% maskable safe zone -->
+  <g transform="translate(60,61) scale(0.60) translate(-57,-57)">
+    <path d="M30 90 C 33 58 50 38 72 38" stroke="#B9AEFF" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <circle cx="72" cy="38" r="15" fill="url(#mdot)"/>
+  </g>
+</svg>

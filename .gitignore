@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.turbo/
+dist/
+out/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+.DS_Store
+
+# conductor / gstack (local, not versioned)
+.gstack/
+.context/
+next-env.d.ts

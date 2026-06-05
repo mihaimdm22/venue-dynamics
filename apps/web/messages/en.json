@@ -1,0 +1,12 @@
+{
+  "brand": { "name": "Star Global Academic", "tagline": "Keep Calm & Graduate Like a Star" },
+  "concierge": {
+    "title": "Graduation Concierge",
+    "intro": "Tell me about your graduation — I'll build the whole package.",
+    "starterClass": "Book my whole promotion",
+    "starterIndividual": "Personalize my cap / book a photo slot",
+    "send": "Send",
+    "confirm": "Confirm booking"
+  },
+  "admin": { "title": "Star Global — Admin", "offers": "Offers", "bookings": "Bookings" }
+}

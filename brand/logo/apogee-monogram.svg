@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" role="img" aria-label="Apogee">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#141A33"/>
+      <stop offset="1" stop-color="#2A2168"/>
+    </linearGradient>
+    <radialGradient id="mapex" cx="50%" cy="42%" r="60%">
+      <stop offset="0" stop-color="#FFE6B0"/>
+      <stop offset="0.5" stop-color="#FFC15E"/>
+      <stop offset="1" stop-color="#FF7A5E"/>
+    </radialGradient>
+    <radialGradient id="mhalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFC15E" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFC15E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
+  <path d="M30 90 C 33 58 50 38 72 38" stroke="#A99BFF" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <circle cx="72" cy="38" r="22" fill="url(#mhalo)"/>
+  <circle cx="72" cy="38" r="13.5" fill="url(#mapex)"/>
+</svg>

@@ -1,0 +1,21 @@
+{
+  "name": "@venue/core",
+  "version": "0.0.0",
+  "dependencies": {
+    "@venue/catalog": "workspace:*",
+    "@venue/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "types": "./src/index.ts"
+}
