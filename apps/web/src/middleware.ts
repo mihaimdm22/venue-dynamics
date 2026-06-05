@@ -1,8 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 /**
- * SINGLE FROZEN middleware — auth + locale. One owner (integration). Do not split.
- * Locale: ensure a default cookie. Admin: minimal password-cookie gate (demo).
+ * SINGLE FROZEN middleware — locale default + a MINIMAL /admin demo gate.
+ * NOTE: this is a demo gate (plaintext cookie == APP_PASSWORD). Replace with real
+ * auth (Clerk / NextAuth) before production — see TODOS.md. One owner; do not split.
  */
 export function middleware(req: NextRequest) {
   const res = NextResponse.next();
@@ -11,15 +12,17 @@ export function middleware(req: NextRequest) {
   }
   if (req.nextUrl.pathname.startsWith("/admin")) {
     const pass = process.env.APP_PASSWORD;
-    const authed = req.cookies.get("app_auth")?.value === pass;
-    // Default-open in dev when APP_PASSWORD is unset; gate when it is.
-    if (pass && !authed && !req.nextUrl.pathname.startsWith("/admin/login")) {
-      const url = req.nextUrl.clone();
-      url.pathname = "/admin/login";
-      return NextResponse.redirect(url);
+    // Gate only when a password is configured. No redirect to a nonexistent page:
+    // return 401 inline so the gate never dead-ends on a missing /admin/login route.
+    if (pass && req.cookies.get("app_auth")?.value !== pass) {
+      return new NextResponse("Unauthorized (demo gate): set cookie app_auth=<APP_PASSWORD>.", {
+        status: 401,
+        headers: { "content-type": "text/plain" },
+      });
     }
   }
   return res;
 }
 
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };
+// Run on app routes; skip API + static assets.
+export const config = { matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"] };

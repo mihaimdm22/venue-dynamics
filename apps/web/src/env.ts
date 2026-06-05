@@ -9,7 +9,14 @@ const schema = z.object({
   NEXT_PUBLIC_DEFAULT_LOCALE: z.enum(["en", "ro"]).default("en"),
 });
 
-export const env = schema.parse(process.env);
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
+  throw new Error(
+    `Invalid environment variables — ${issues}. Check .env.local against .env.example.`,
+  );
+}
+export const env = parsed.data;
 
 /** Call before any DB access; throws a clear message if unset. */
 export function assertDb(): string {

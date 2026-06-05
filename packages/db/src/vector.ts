@@ -7,6 +7,9 @@ export const vector = (name: string, dim: number) =>
       return `vector(${dim})`;
     },
     toDriver(value: number[]) {
+      if (value.length !== dim || !value.every(Number.isFinite)) {
+        throw new Error(`vector(${dim}) expects ${dim} finite numbers, got ${value.length}`);
+      }
       return `[${value.join(",")}]`;
     },
     fromDriver(value: string) {

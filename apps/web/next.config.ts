@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
     "@venue/db",
   ],
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [{ source: "/(.*)", headers: securityHeaders }];
   },
 };
 

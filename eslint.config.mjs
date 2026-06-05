@@ -14,9 +14,18 @@ export default [
       "**/node_modules/**",
       "**/next-env.d.ts",
       "packages/db/drizzle/**",
+      "brand/**",
     ],
   },
   ...base,
+  {
+    // Architecture boundary: the PURE engine + catalog must not reach DB/AI/UI/apps.
+    // (Apps are the composition root and may import anything.)
+    files: ["packages/core/**/*.ts", "packages/catalog/**/*.ts"],
+    rules: {
+      "no-restricted-imports": ["warn", { patterns: ["@venue/db", "@venue/ai", "@venue/ui"] }],
+    },
+  },
   {
     files: ["apps/web/**/*.{ts,tsx}"],
     plugins: { "@next/next": nextPlugin, "react-hooks": reactHooks, "jsx-a11y": jsxA11y },

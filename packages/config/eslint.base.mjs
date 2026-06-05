@@ -7,7 +7,7 @@ import unused from "eslint-plugin-unused-imports";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-/** Shared flat ESLint config. Next-specific rules layer on top in apps/web. */
+/** Shared flat ESLint config. Next-specific + boundary rules layer on top in root config. */
 export default [
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -33,7 +33,6 @@ export default [
       "security/detect-non-literal-require": "warn",
       "security/detect-child-process": "warn",
       "no-secrets/no-secrets": ["warn", { tolerance: 4.5 }],
-      "no-restricted-imports": ["warn", { patterns: ["@venue/db", "@venue/ai", "**/apps/*"] }],
     },
   },
 ];
