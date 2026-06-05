@@ -82,11 +82,11 @@ function resolveCtx(opts: EngineOptions): {
   };
 }
 
-function computeIndividual(cart: BookingCart, opts: EngineOptions): BookingSummary {
-  const { items, bundles, now } = resolveCtx(opts);
-  const lines: SummaryLine[] = [];
-
-  // Partition: at most one bundle (first wins), à-la-carte aggregated by sku.
+/** Split a cart into its single bundle (first wins) + à-la-carte qty-by-sku. */
+function partition(
+  cart: BookingCart,
+  bundles: Record<string, BundleSpec>,
+): { bundle?: BundleSpec; agg: Map<string, number> } {
   let bundle: BundleSpec | undefined;
   const agg = new Map<string, number>();
   for (const ci of cart.items) {
@@ -97,7 +97,13 @@ function computeIndividual(cart: BookingCart, opts: EngineOptions): BookingSumma
     }
     agg.set(ci.sku, (agg.get(ci.sku) ?? 0) + ci.qty);
   }
+  return { bundle, agg };
+}
 
+function computeIndividual(cart: BookingCart, opts: EngineOptions): BookingSummary {
+  const { items, bundles, now } = resolveCtx(opts);
+  const { bundle, agg } = partition(cart, bundles);
+  const lines: SummaryLine[] = [];
   let subtotalBani = 0;
 
   // (1) bundle line — replaces the sum of its parts
@@ -211,9 +217,14 @@ function bookingRef(cart: BookingCart): string {
 }
 
 // ---------------------------------------------------------------------------
-// validate / applyMutation — class-scale behaviour for now (individual rules land next task).
+// validate — structured Violation[] (never thrown). Persona-gated like computeSummary.
 // ---------------------------------------------------------------------------
-export function validate(cart: Cart): Violation[] {
+export function validate(cart: BookingCart, opts: EngineOptions = {}): Violation[] {
+  if (cart.persona === "individual") return validateIndividual(cart, opts);
+  return validateClassScale(cart);
+}
+
+function validateClassScale(cart: Cart): Violation[] {
   const violations: Violation[] = [];
   for (const ci of cart.items) {
     const item = findItem(ci.sku);
@@ -229,6 +240,105 @@ export function validate(cart: Cart): Violation[] {
     }
   }
   return violations;
+}
+
+function mk(rule: string, sku: string | undefined, en: string, ro: string): Violation {
+  return sku === undefined ? { rule, message: { en, ro } } : { rule, sku, message: { en, ro } };
+}
+
+/**
+ * Individual-flow rule checks. R5 thresholds use à-la-carte EXTRA_GUEST only, but
+ * R8 cap + R4 qty count ALL guests (à-la-carte + front-row + bundle-included) — D7.
+ * R13 (confirm) is enforced via the bookingRef gate in computeSummary, not here.
+ */
+function validateIndividual(cart: BookingCart, opts: EngineOptions): Violation[] {
+  const { items, bundles } = resolveCtx(opts);
+  const { bundle, agg } = partition(cart, bundles);
+  const v: Violation[] = [];
+
+  const has = (sku: string): boolean =>
+    agg.has(sku) || (bundle?.includes.some((i) => i.sku === sku) ?? false);
+  const hasPhoto =
+    (bundle?.ownsPhoto ?? false) ||
+    [...agg.keys()].some((s) => findFixtureItem(s, items)?.tierGroup === "photo");
+  const totalGuests =
+    (agg.get("EXTRA_GUEST") ?? 0) +
+    (agg.get("GUEST_FRONT_ROW") ?? 0) +
+    (bundle?.includedGuests ?? 0);
+
+  // R2 — gown requires ceremony ticket
+  if (has("GOWN_RENTAL") && !has("CEREMONY_TICKET"))
+    v.push(
+      mk(
+        "GOWN_REQUIRES_TICKET",
+        "GOWN_RENTAL",
+        "Gown rental requires a ceremony ticket.",
+        "Închirierea robei necesită un bilet de festivitate.",
+      ),
+    );
+  // R3 — hood requires gown
+  if (has("GOWN_HOOD") && !has("GOWN_RENTAL"))
+    v.push(
+      mk(
+        "HOOD_REQUIRES_GOWN",
+        "GOWN_HOOD",
+        "The academic hood requires a gown rental.",
+        "Eșarfa academică necesită închirierea robei.",
+      ),
+    );
+  // R4 — after-party: needs a ticket, is 18+, qty ≤ 1 + total guests
+  if (has("AFTER_PARTY")) {
+    if (!has("CEREMONY_TICKET"))
+      v.push(
+        mk(
+          "AFTER_PARTY_REQUIRES_TICKET",
+          "AFTER_PARTY",
+          "The after-party requires a ceremony ticket.",
+          "Petrecerea necesită un bilet de festivitate.",
+        ),
+      );
+    if (cart.guestAge === undefined || cart.guestAge < 18)
+      v.push(
+        mk(
+          "AFTER_PARTY_18_PLUS",
+          "AFTER_PARTY",
+          "After-party attendees must be confirmed 18 or older.",
+          "Participanții la petrecere trebuie să aibă minim 18 ani.",
+        ),
+      );
+    const apQty = agg.get("AFTER_PARTY") ?? 0;
+    if (apQty > 1 + totalGuests)
+      v.push(
+        mk(
+          "AFTER_PARTY_QTY",
+          "AFTER_PARTY",
+          `After-party tickets cannot exceed 1 + guests (max ${1 + totalGuests}).`,
+          `Biletele la petrecere nu pot depăși 1 + invitați (max ${1 + totalGuests}).`,
+        ),
+      );
+  }
+  // R7 — photo book requires a photography package
+  if (has("PHOTO_BOOK") && !hasPhoto)
+    v.push(
+      mk(
+        "PHOTO_BOOK_REQUIRES_PHOTO",
+        "PHOTO_BOOK",
+        "The photo book requires a photography package.",
+        "Albumul foto necesită un pachet foto.",
+      ),
+    );
+  // R8 — guest cap (max 10/graduate, bundle-included guests count)
+  if (totalGuests > 10)
+    v.push(
+      mk(
+        "GUEST_CAP",
+        undefined,
+        "Maximum 10 guests per graduate.",
+        "Maxim 10 invitați per absolvent.",
+      ),
+    );
+
+  return v;
 }
 
 export function applyMutation(cart: Cart): MutationResult {

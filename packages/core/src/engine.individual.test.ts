@@ -2,7 +2,7 @@ import type { SummaryLine } from "@venue/contracts";
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_BUNDLES, FIXTURE_ITEMS } from "./catalog.fixtures";
-import { computeSummary } from "./engine";
+import { computeSummary, validate } from "./engine";
 import type { BookingCart, EngineOptions } from "./types";
 
 // ---- shared helpers ----
@@ -166,5 +166,175 @@ describe("computeSummary (individual) — canonical worked example", () => {
     expect(s.total.ron).toBe(1_631.15);
     expect(s.vat.bani).toBe(28_309); // 163115 - round(163115/1.21)
     expect(s.total.eur).toBe(326); // round(163115/100/5)
+  });
+
+  it("canonical-worked-example passes validation cleanly (no violations)", () => {
+    const cart = bcart({
+      ceremonyDateISO: daysFromNow(35),
+      guestAge: 18,
+      confirmed: true,
+      items: [
+        { sku: "BUNDLE_CLASSIC", qty: 1 },
+        { sku: "EXTRA_GUEST", qty: 4 },
+        { sku: "AFTER_PARTY", qty: 3 },
+      ],
+    });
+    expect(validate(cart, OPTS)).toEqual([]);
+  });
+});
+
+// =====================================================================
+const hasRule = (vs: { rule: string }[], rule: string): boolean => vs.some((v) => v.rule === rule);
+
+describe("validate (individual) — structured violations, never thrown", () => {
+  it("R2: gown without a ceremony ticket is flagged; with the ticket it clears", () => {
+    expect(
+      hasRule(
+        validate(bcart({ items: [{ sku: "GOWN_RENTAL", qty: 1 }] }), OPTS),
+        "GOWN_REQUIRES_TICKET",
+      ),
+    ).toBe(true);
+    const ok = validate(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "GOWN_RENTAL", qty: 1 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(hasRule(ok, "GOWN_REQUIRES_TICKET")).toBe(false);
+  });
+
+  it("R3: hood without a gown is flagged; with the gown it clears", () => {
+    const bad = validate(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "GOWN_HOOD", qty: 1 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(hasRule(bad, "HOOD_REQUIRES_GOWN")).toBe(true);
+    const ok = validate(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "GOWN_RENTAL", qty: 1 },
+          { sku: "GOWN_HOOD", qty: 1 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(hasRule(ok, "HOOD_REQUIRES_GOWN")).toBe(false);
+  });
+
+  it("R4: after-party requires a ceremony ticket", () => {
+    const v = validate(bcart({ items: [{ sku: "AFTER_PARTY", qty: 1 }], guestAge: 18 }), OPTS);
+    expect(hasRule(v, "AFTER_PARTY_REQUIRES_TICKET")).toBe(true);
+  });
+
+  it("R4: after-party is 18+ (age 17 flagged, age 18 clears)", () => {
+    const items = [
+      { sku: "CEREMONY_TICKET", qty: 1 },
+      { sku: "AFTER_PARTY", qty: 1 },
+    ];
+    expect(hasRule(validate(bcart({ items, guestAge: 17 }), OPTS), "AFTER_PARTY_18_PLUS")).toBe(
+      true,
+    );
+    expect(hasRule(validate(bcart({ items, guestAge: 18 }), OPTS), "AFTER_PARTY_18_PLUS")).toBe(
+      false,
+    );
+  });
+
+  it("R4: after-party qty cannot exceed 1 + guest count", () => {
+    const base = [
+      { sku: "CEREMONY_TICKET", qty: 1 },
+      { sku: "EXTRA_GUEST", qty: 2 },
+    ];
+    // 1 graduate + 2 guests → cap is 3
+    expect(
+      hasRule(
+        validate(bcart({ items: [...base, { sku: "AFTER_PARTY", qty: 3 }], guestAge: 18 }), OPTS),
+        "AFTER_PARTY_QTY",
+      ),
+    ).toBe(false);
+    expect(
+      hasRule(
+        validate(bcart({ items: [...base, { sku: "AFTER_PARTY", qty: 4 }], guestAge: 18 }), OPTS),
+        "AFTER_PARTY_QTY",
+      ),
+    ).toBe(true);
+  });
+
+  it("R7: photo book requires a photography package", () => {
+    const bad = validate(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "PHOTO_BOOK", qty: 1 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(hasRule(bad, "PHOTO_BOOK_REQUIRES_PHOTO")).toBe(true);
+    const ok = validate(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "PHOTO_BASIC", qty: 1 },
+          { sku: "PHOTO_BOOK", qty: 1 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(hasRule(ok, "PHOTO_BOOK_REQUIRES_PHOTO")).toBe(false);
+  });
+
+  it("R8: guest cap is 10 — 10 OK, 11 flagged GUEST_CAP", () => {
+    const ten = validate(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "EXTRA_GUEST", qty: 10 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(hasRule(ten, "GUEST_CAP")).toBe(false);
+    const eleven = validate(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "EXTRA_GUEST", qty: 11 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(hasRule(eleven, "GUEST_CAP")).toBe(true);
+  });
+
+  it("R8 + D7: bundle-included guests count toward the cap (Classic=2 + 8 à-la-carte = 10 OK; +9 = 11 over)", () => {
+    const ten = validate(
+      bcart({
+        items: [
+          { sku: "BUNDLE_CLASSIC", qty: 1 },
+          { sku: "EXTRA_GUEST", qty: 8 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(hasRule(ten, "GUEST_CAP")).toBe(false);
+    const eleven = validate(
+      bcart({
+        items: [
+          { sku: "BUNDLE_CLASSIC", qty: 1 },
+          { sku: "EXTRA_GUEST", qty: 9 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(hasRule(eleven, "GUEST_CAP")).toBe(true);
   });
 });
