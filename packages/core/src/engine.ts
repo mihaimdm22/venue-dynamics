@@ -10,8 +10,16 @@ import {
 } from "@venue/contracts";
 
 import { findFixtureItem, FIXTURE_BUNDLES, FIXTURE_ITEMS } from "./catalog.fixtures";
-import { money, roundBani } from "./money";
-import type { BookingCart, BundleSpec, EngineOptions, FixtureItem, Mutation } from "./types";
+import { formatMoney, money, roundBani } from "./money";
+import type {
+  BookingCart,
+  BudgetResult,
+  BundleSpec,
+  EngineOptions,
+  FixtureItem,
+  Mutation,
+  Swap,
+} from "./types";
 
 /**
  * LLM proposes, deterministic code disposes. The model never computes a price.
@@ -528,4 +536,80 @@ function setBundle(
 function clampCeremony(cart: BookingCart): void {
   const ceremony = cart.items.find((i) => i.sku === "CEREMONY_TICKET");
   if (ceremony && ceremony.qty !== 1) ceremony.qty = 1;
+}
+
+// ---------------------------------------------------------------------------
+// optimizeForBudget — the "regret-free" budget pivot (Wow #1).
+// Deterministic value-ranked ladder: shed the highest-price, lowest-emotional-value
+// items first, re-evaluating R6/R9 after every swap. Ceremony seat, gown, guests and
+// after-party are never sacrificed (bundles are atomic in v1). Stops the instant the
+// total fits the ceiling; otherwise returns the best-effort cart + an explanation.
+// ---------------------------------------------------------------------------
+const SWAP_LADDER: ReadonlyArray<{ from: string; to: string | null; reason: string }> = [
+  {
+    from: "VIDEO_FULL",
+    to: "VIDEO_HIGHLIGHT",
+    reason: "Downgraded the full video to the highlight reel",
+  },
+  {
+    from: "PHOTO_PREMIUM",
+    to: "PHOTO_STANDARD",
+    reason: "Downgraded premium photography to standard",
+  },
+  {
+    from: "PHOTO_STANDARD",
+    to: "PHOTO_BASIC",
+    reason: "Downgraded standard photography to essential",
+  },
+  { from: "VIDEO_HIGHLIGHT", to: null, reason: "Dropped the highlight video" },
+];
+
+export function optimizeForBudget(
+  cart: BookingCart,
+  ceilingBani: number,
+  opts: EngineOptions = {},
+): BudgetResult {
+  const work: BookingCart = { ...cart, items: cart.items.map((i) => ({ ...i })) };
+  const swaps: Swap[] = [];
+  let summary = computeSummary(work, opts);
+
+  for (const step of SWAP_LADDER) {
+    if (summary.total.bani <= ceilingBani) break;
+    const before = summary.total.bani;
+    if (!swapSku(work, step.from, step.to)) continue; // item not present → skip step
+    summary = computeSummary(work, opts);
+    swaps.push({
+      from: step.from,
+      to: step.to ?? "",
+      savedBani: before - summary.total.bani,
+      reason: step.reason,
+    });
+  }
+
+  const metBudget = summary.total.bani <= ceilingBani;
+  const out: BudgetResult = {
+    cart: work,
+    summary,
+    swaps,
+    metBudget,
+    violations: validate(work, opts),
+  };
+  if (!metBudget) {
+    out.explanation = {
+      en: `Could not reach ${formatMoney(ceilingBani, "RON", "en")} without dropping protected items (ceremony seat, gown, guests, after-party). Best effort: ${formatMoney(summary.total.bani, "RON", "en")}.`,
+      ro: `Nu am putut ajunge la ${formatMoney(ceilingBani, "RON", "ro")} fără a elimina articole protejate (loc festivitate, robă, invitați, petrecere). Cel mai bun rezultat: ${formatMoney(summary.total.bani, "RON", "ro")}.`,
+    };
+  }
+  return out;
+}
+
+/** Replace an à-la-carte sku with another (keeping qty), or remove it when `to` is null. */
+function swapSku(cart: BookingCart, from: string, to: string | null): boolean {
+  const idx = cart.items.findIndex((i) => i.sku === from);
+  if (idx === -1) return false;
+  const existing = cart.items[idx];
+  if (!existing) return false;
+  if (to === null) cart.items.splice(idx, 1);
+  else cart.items[idx] = { ...existing, sku: to };
+  return true;
 }
