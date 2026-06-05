@@ -3,6 +3,21 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [0.2.0] - 2026-06-06
+
+AI concierge layer (Initial-8 lane **I2**): **OpenRouter** through the **Vercel AI SDK v6** with a typed-tool agent loop wired to the existing pricing engine and a streaming chat route.
+
+### Added
+
+- `packages/ai`: OpenRouter provider factory (`conciergeModel`, env-driven model id + 3-vendor fallback list), a `streamText` tool-loop agent (`stopWhen: stepCountIs(8)`) whose system prompt holds persona/strategy/grounding/locale (no business rules), **11 typed `tool()`s** whose `inputSchema` is a `z.enum` of catalog SKUs and whose `execute()` routes every cart mutation through the engine (`applyMutation`) so the model never computes money, and a `searchKnowledge` RAG interface that degrades to `[]` until `rag_chunks` is seeded.
+- `apps/web/.../api/chat/route.ts`: streaming concierge route returning a UI message stream with a stable `data-cart` part overwritten after each mutation; disconnect-safe persistence (`result.consumeStream()` + `onFinish`); `validateUIMessages` at the trust boundary; a no-key **offline fallback** so the live demo never white-screens.
+- Deterministic `MockLanguageModelV3` tests (tool selection, budget pivot, locale invariance, route + offline) at **≥90% real coverage** on `packages/ai`; a live OpenRouter smoke that skips without a key.
+- `.env.example`: `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODELS` (consumed by lanes I6/I8).
+
+### Changed
+
+- `packages/ai` now depends on `ai@6` + `@openrouter/ai-sdk-provider@2.9` (lockfile updated). The legacy `AI_PROVIDER`/`OPENAI_*`/LLMok env block is marked superseded (kept until I6 owns `env.ts`).
+
 ## [0.1.1] - 2026-06-05
 
 Planning + workspace tooling for the parallel build-out (no runtime changes).
