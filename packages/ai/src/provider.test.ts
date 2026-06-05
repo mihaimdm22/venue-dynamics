@@ -37,6 +37,12 @@ describe("provider", () => {
     expect((model as { modelId?: string }).modelId).toBe("google/gemini-2.0-flash-001");
   });
 
+  it("conciergeModel() with no args falls back to the env/default key without throwing", () => {
+    delete process.env.OPENROUTER_API_KEY;
+    const model = conciergeModel();
+    expect((model as { modelId?: string }).modelId).toBe("anthropic/claude-sonnet-4.5");
+  });
+
   it("MODEL_IDS exposes the resolved default set", () => {
     expect(MODEL_IDS.primary).toBeTruthy();
     expect(Array.isArray(MODEL_IDS.fallback)).toBe(true);
