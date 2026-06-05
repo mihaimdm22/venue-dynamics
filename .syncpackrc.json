@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/syncpack@13/dist/schema.json",
+  "semverGroups": [{ "range": "^", "dependencies": ["**"], "packages": ["**"] }],
+  "versionGroups": [
+    {
+      "label": "workspace deps",
+      "dependencies": ["@venue/*"],
+      "packages": ["**"],
+      "isIgnored": true
+    }
+  ]
+}

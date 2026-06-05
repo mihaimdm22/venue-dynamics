@@ -1,10 +1,10 @@
 {
   "name": "@venue/config",
   "version": "0.0.0",
-  "private": true,
-  "type": "module",
   "exports": {
     "./eslint": "./eslint.base.mjs",
     "./tailwind": "./tailwind-preset.ts"
-  }
+  },
+  "private": true,
+  "type": "module"
 }
