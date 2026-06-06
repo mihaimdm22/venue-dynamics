@@ -1,6 +1,6 @@
 // Inline Apogee mark + wordmark (no raster asset → crisp, themeable, zero next/image
 // or external file). The mark is an orbit rising to a luminous apogee point
-// (gold→coral glow), per brand/brand-guidelines.md §7.
+// (gold→coral glow), per brand/brand-guidelines.md §7. Shared across every route group.
 
 export function ApogeeMark({ size = 28, className }: { size?: number; className?: string }) {
   return (

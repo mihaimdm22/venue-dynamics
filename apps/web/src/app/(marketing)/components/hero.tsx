@@ -1,6 +1,7 @@
+import { CtaLink } from "@/components/brand/cta-link";
+
 import type { Locale } from "../content";
 import { marketingContent, routes } from "../content";
-import { CtaLink } from "./cta-link";
 
 export function Hero({ locale = "en" as Locale }: { locale?: Locale }) {
   const { hero } = marketingContent[locale];

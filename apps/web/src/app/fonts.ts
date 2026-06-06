@@ -1,7 +1,6 @@
-// Apogee marketing fonts (local to the (marketing) route group — does NOT touch the
-// root layout). Mirrors brand/typography/next-font.ts: self-hosted via next/font to
-// avoid layout shift + external requests. The font CSS variables are applied to the
-// .apg-marketing wrapper in (marketing)/layout.tsx and consumed by marketing.css.
+// Apogee fonts — loaded ONCE at the root layout and applied to <body>, so every route
+// group (marketing, concierge, admin, order) shares the same self-hosted typography with
+// no layout shift or external requests. The font CSS variables feed theme.css.
 import { Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
 
 export const display = Playfair_Display({

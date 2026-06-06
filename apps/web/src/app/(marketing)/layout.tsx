@@ -1,12 +1,8 @@
-import "./marketing.css";
-
 import type { ReactNode } from "react";
 
-import { fontVariables } from "./fonts";
-
-// Additive route-group layout (LANE I5). Nests INSIDE the root layout — it does NOT
-// render <html>/<body> (I3 owns those). It scopes the Apogee fonts + brand tokens to
-// the marketing tree via the .apg-marketing wrapper, so nothing leaks to other routes.
+// The Apogee design system (tokens, fonts, helpers) is now global — loaded once at the root
+// layout (theme.css + fonts on <body className="apg ...">). This route group keeps a wrapper
+// only as a styling hook for any marketing-specific overrides.
 export default function MarketingLayout({ children }: { children: ReactNode }) {
-  return <div className={`apg-marketing ${fontVariables}`}>{children}</div>;
+  return <div className="apg-marketing">{children}</div>;
 }

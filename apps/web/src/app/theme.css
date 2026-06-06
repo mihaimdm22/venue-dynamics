@@ -1,10 +1,10 @@
 /* ===========================================================================
-   Apogee — Marketing landing styles (LANE I5, scoped, self-contained)
-   Mirrors brand/color/apogee-colors.css + brand/foundations/apogee-foundations.css.
-   ALL tokens + helpers are namespaced under `.apg-marketing` so nothing leaks into
-   the root shell (owned by I3) or any other route group. No edits to globals.css.
+   Apogee design system — GLOBAL tokens + helpers.
+   Lifted from the old (marketing)/marketing.css so every route group shares the
+   same brand look. Tokens live at :root; the .apg wrapper (applied to <body> in
+   the root layout) sets the base font + ink color. Mirrors brand/color/*.
    =========================================================================== */
-.apg-marketing {
+:root {
   /* ---- Core brand palette ---- */
   --apg-ink: #0b1020;
   --apg-violet: #5b4be6;
@@ -47,36 +47,38 @@
   --apg-glow-apex: 0 0 24px rgba(255, 193, 94, 0.45);
   --apg-ease-apogee: cubic-bezier(0.34, 1.56, 0.64, 1); /* signature peak-settle */
   --apg-ease-rise: cubic-bezier(0.16, 1, 0.3, 1);
+}
 
+/* Base surface applied to <body> in the root layout. */
+.apg {
   font-family: var(--apg-font-sans, "Inter", system-ui, sans-serif);
   color: var(--apg-ink);
-  background: var(--apg-white);
 }
 
 /* ---- Reusable surfaces ---- */
-.apg-marketing .apg-cosmos {
+.apg-cosmos {
   background: var(--apg-grad-cosmos);
   color: var(--apg-paper);
 }
-.apg-marketing .apg-glow-text {
+.apg-glow-text {
   background: var(--apg-grad-glow);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.apg-marketing .apg-display {
+.apg-display {
   font-family: var(--apg-font-display, "Playfair Display", Georgia, serif);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.05;
 }
-.apg-marketing .apg-num {
+.apg-num {
   font-family: var(--apg-font-mono, "JetBrains Mono", ui-monospace, monospace);
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- The apex halo behind the hero ---- */
-.apg-marketing .apg-apex {
+/* ---- The apex halo behind a hero ---- */
+.apg-apex {
   position: absolute;
   inset: 0;
   background: var(--apg-glow-radial);
@@ -86,7 +88,7 @@
 
 /* ---- Signature rise-in motion (peak-settle), reduced-motion aware ---- */
 @media (prefers-reduced-motion: no-preference) {
-  .apg-marketing .apg-rise {
+  .apg-rise {
     animation: apg-rise 640ms var(--apg-ease-apogee) both;
   }
 }

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* Brand tokens + Apogee design-system helpers live in theme.css (imported by the root layout). */
 :root {
   --brand: #0b2a4a;
 }
@@ -8,16 +9,24 @@ body {
   height: 100%;
 }
 body {
-  background: #fafafa;
-  color: #18181b;
+  background: var(--apg-paper, #f6f7fb);
+  color: var(--apg-ink, #18181b);
   -webkit-font-smoothing: antialiased;
 }
+
+/* Pill used by the concierge suggestion chips, themed to the Apogee palette. */
 .chip {
-  border: 1px solid #d4d4d8;
-  border-radius: 9999px;
-  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--apg-slate-200, #d4d4d8);
+  border-radius: var(--apg-radius-full, 9999px);
+  padding: 0.35rem 0.85rem;
   font-size: 0.75rem;
+  color: var(--apg-slate-700, #2b3358);
+  background: var(--apg-white, #fff);
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
 }
 .chip:hover {
-  background: #f4f4f5;
+  background: var(--apg-slate-100, #f4f4f5);
+  border-color: var(--apg-violet-soft, #7c6cf0);
 }

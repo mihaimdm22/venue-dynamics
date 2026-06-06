@@ -1,8 +1,9 @@
 import Link from "next/link";
 
+import { ApogeeWordmark } from "@/components/brand/apogee-mark";
+
 import type { Locale } from "../content";
 import { marketingContent } from "../content";
-import { ApogeeWordmark } from "./apogee-mark";
 
 export function SiteFooter({ locale = "en" as Locale }: { locale?: Locale }) {
   const { footer, nav } = marketingContent[locale];

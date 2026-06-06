@@ -21,7 +21,7 @@ export function CopyLinkButton({ url }: { url: string }) {
       type="button"
       onClick={copy}
       aria-live="polite"
-      className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
+      className="rounded-[var(--apg-radius-full)] border border-[var(--apg-slate-300)] px-4 py-1.5 text-sm font-medium text-[var(--apg-slate-700)] transition hover:border-[var(--apg-violet-soft)] hover:bg-[var(--apg-slate-100)]"
     >
       {copied ? "Link copied" : "Copy link"}
     </button>

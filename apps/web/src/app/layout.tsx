@@ -1,8 +1,11 @@
 import "./globals.css";
+import "./theme.css";
 
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import type { ReactNode } from "react";
+
+import { fontVariables } from "./fonts";
 
 export const metadata = {
   title: "Graduation Concierge — Star Global Academic",
@@ -14,7 +17,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const messages = await getMessages();
   return (
     <html lang={locale}>
-      <body>
+      {/* `.apg` + the font variables apply the Apogee design system to every route group. */}
+      <body className={`apg ${fontVariables}`}>
         <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
       </body>
     </html>
