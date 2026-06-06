@@ -51,6 +51,10 @@ export interface Cart {
   ceremonyDateISO: string | null;
   locale: Locale;
   items: CartItem[];
+  // National-artist headliner for the class-rep flow. Artists are disjoint from the SKU
+  // catalog (`items[]` is catalog-only), so the engine reads the chosen act from here and
+  // prices it via artist economics. Optional → a plain Cart without it stays valid.
+  artistSlug?: string | null;
 }
 
 export interface SummaryLine {
