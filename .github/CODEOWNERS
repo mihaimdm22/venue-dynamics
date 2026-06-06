@@ -1,0 +1,16 @@
+# Code ownership — GitHub auto-requests these reviewers on matching PRs.
+# Solo repo today (one owner); the per-area lines document the lane → directory map
+# (mirrors .context/ownership.md) so the structure is explicit and ready for a team.
+
+*                       @mihaimdm22
+
+/packages/contracts/    @mihaimdm22   # FROZEN shared vocabulary — change via .context/contract-changes.md
+/packages/core/         @mihaimdm22   # pricing & rules engine (integer bani)
+/packages/catalog/      @mihaimdm22   # catalog v2 (items, venues, artists, photo locations)
+/packages/ai/           @mihaimdm22   # AI concierge (provider, tools, streaming, offline)
+/packages/db/           @mihaimdm22   # data layer (Neon + pgvector + Drizzle)
+/packages/ui/           @mihaimdm22   # design system (@venue/ui)
+/packages/config/       @mihaimdm22   # shared eslint / tailwind config
+/apps/web/              @mihaimdm22   # Next.js app
+/apps/scraper/          @mihaimdm22   # ingestion
+/.github/               @mihaimdm22   # CI/CD

@@ -84,7 +84,6 @@
     "prepare": "husky",
     "syncpack": "syncpack lint",
     "test": "vitest run",
-    "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium",
     "test:watch": "vitest",
     "typecheck": "turbo run typecheck",

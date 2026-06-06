@@ -1,6 +1,4 @@
-# E2E (Playwright + axe) — seeded by I3, owned by I7/W18.
-# Standalone workflow (additive, no edit to ci.yml). I8 may fold this into the main
-# pipeline at integration.
+# E2E (Playwright + axe). Builds + starts the production app, runs the chromium suite.
 name: e2e
 
 on:
@@ -11,22 +9,24 @@ on:
 jobs:
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Cache Next build # keeps the build+start webServer fast
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: apps/web/.next/cache
-          key: next-${{ hashFiles('pnpm-lock.yaml') }}
-      - run: pnpm exec playwright install --with-deps chromium webkit
+          key: next-e2e-${{ runner.os }}-${{ github.sha }}
+          restore-keys: next-e2e-${{ runner.os }}-
+      - run: pnpm test:e2e:install # chromium only — matches playwright.config.ts
       - run: pnpm e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
