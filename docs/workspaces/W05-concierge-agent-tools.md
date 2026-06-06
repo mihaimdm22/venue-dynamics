@@ -1,5 +1,9 @@
 # W05 — Concierge Agent & Tools
 
+> **STATUS — audited 2026-06-06.** 🔨 **MVP-ACTIVE → M2.** Foundation exists; the demo gap is the active task.
+> **Already built:** `packages/ai/src/{concierge.ts,tools.ts,prompts.ts,provider.ts}` — a real OpenRouter tool-loop agent (`streamText` + `stepCountIs(8)`), 11 engine-routed tools, streaming data-cart, offline fallback (I2).
+> **Remaining for the demo (M2):** wire the class-flow budget/artist tools to the real engine + threshold coaching — `tools.ts:132 optimizeForBudget` still uses a LOCAL tier loop (`// I4 drop-in seam`), not `engine.optimizeForBudget`; `fitArtistsSchema` exists (`contracts/src/index.ts:98`) but no `fitArtists` tool. See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Parts B/C + the M2 prompt in Part E.
+
 > **Wave 1 (parallel; owns the chat route seam).** · **Depends on:** W01 (contracts + tool Zod schemas), W03 (engine), W04 (catalog ids) · **Blocks:** W06 (real chat UI route), W16 (orchestration hooks).
 > The differentiator: a real ToolLoopAgent that assembles the right package through conversation, where every number comes from the engine and the model cannot invent a price.
 

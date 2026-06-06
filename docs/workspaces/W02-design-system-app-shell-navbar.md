@@ -1,5 +1,9 @@
 # W02 — Design System, App Shell & Navbar ★
 
+> **STATUS — audited 2026-06-06.** ✅ **DONE** (shipped in I3). This brief's scope is built and on `main`.
+> **Evidence:** `packages/ui/src/components/ui/**` (10 shadcn primitives) + `class-plan-summary.tsx`/`cn.ts` (exported from `index.ts`); `apps/web/src/components/nav/**` (app-nav, brand-mark, locale-toggle); `globals.css` Apogee brand tokens.
+> **Demo gap:** none. See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F.
+
 > **Wave 0 (run + merge early).** Shared seam (layout). · **Depends on:** W01 · **Blocks:** every UI lane (W06, W07, W10, W17).
 > The app shell and navbar are the visual foundation every other lane renders inside; land this early so no page ships without the brand.
 

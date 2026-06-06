@@ -1,5 +1,9 @@
 # W17 — Landing / Marketing Page
 
+> **STATUS — audited 2026-06-06.** ✅ **DONE** (shipped in I5). This brief's scope is built and on `main`.
+> **Evidence:** `apps/web/src/app/(marketing)/content.ts` (real Star Global stats: 15 yrs, 55,000+ graduates, 350,000 clients), `page.tsx` (Metadata + openGraph + twitter), `components/{hero,story,market,team,everything}.tsx` + `opengraph-image.png`.
+> **Demo gap:** none. See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F.
+
 > **Wave 4 (parallel).** · **Depends on:** W02 (shell + design system) · **Blocks:** nothing.
 > The public face of Apogee: a brand-accurate story page that routes visitors to every product surface.
 

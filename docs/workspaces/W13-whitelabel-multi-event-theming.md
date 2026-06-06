@@ -1,5 +1,9 @@
 # W13 — Whitelabel & Multi-Event Theming
 
+> **STATUS — audited 2026-06-06.** ⛔ **CUT from the demo MVP** (backlog; brief retained). The single Apogee brand is themed, but there is no tenant/event-type config or runtime reskin/rescope layer — the app cannot be repointed per vertical. Deferred.
+> **Already built:** brand tokens only — `packages/config/tailwind-preset.ts` (`apogeeTheme`, sourced from `brand/color/apogee-colors.json`). No `packages/config/themes`, no `apps/web/src/lib/whitelabel`, no `Tenant`/`eventType` types in contracts.
+> See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F. Revisit post-demo.
+
 > **Wave 2 (parallel).** · **Depends on:** W01 (Tenant/eventType types), W02 (base design system + Tailwind preset) · **Blocks:** nothing.
 > A tenant/event-type config + runtime theming layer that reskins and rescopes the app per vertical without forking W02's base design system.
 

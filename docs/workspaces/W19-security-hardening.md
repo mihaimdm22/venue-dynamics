@@ -1,5 +1,9 @@
 # W19 — Security Hardening
 
+> **STATUS — audited 2026-06-06.** ✅ **DONE** (shipped in I6). This brief's scope is built and on `main`.
+> **Evidence:** `apps/web/src/middleware.ts` (CSP nonce, `/api/chat` rate-limit, `(admin)` `APP_PASSWORD` gate), `apps/web/src/lib/security/{headers,rate-limit}.ts`, `apps/web/src/env.ts` + `SECURITY.md`.
+> **Demo gap:** none. See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F.
+
 > **Wave 4 (parallel; owns the middleware seam).** · **Depends on:** W01 (contracts, schema) · **Blocks:** nothing (W12/W08 propose middleware matcher entries you merge).
 > This lane is the sole gatekeeper of `middleware.ts` and the overall security posture — every other lane defers to you on headers, validation, and secrets hygiene.
 

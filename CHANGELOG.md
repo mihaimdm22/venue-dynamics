@@ -3,6 +3,20 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.2.1] - 2026-06-06
+
+Planning release: the **two-sided MVP** plan (admin PDF-ingestion + authoring chat; class-director concierge) plus a full audit of the shipped app. Documentation only — no product code changes.
+
+### Added
+
+- `docs/superpowers/specs/2026-06-06-two-sided-admin-concierge-design.md` — the two-sided design spec: DB-backed catalog on PGlite (offline), multimodal PDF→catalog extraction, an admin authoring chat, and the director concierge reading the same catalog.
+- Nine dispatchable lane briefs in `docs/workspaces/`: `F1` DB-backed catalog, `A1` PDF extraction, `A2` admin authoring chat, `M1`–`M4` (engine hero math, director agent on the DB catalog, confirm + session cart, shareable plan + QR), `C1` landing, `C2` QA + demo script.
+
+### Changed
+
+- Rewrote `docs/workspaces/00-MASTER-PLAN.md` + `README.md` from the stale 21-workspace skeleton plan into the two-sided demo-MVP dispatch index: reality audit (I1–I8 shipped, app green/offline), two-computer run order, and the updated `W01–W21` disposition.
+- Audited and status-banner-stamped all `W01–W21` briefs (DONE / MVP-ACTIVE / CUT / STRETCH) against the real code; revived W09→A1 and W10→A2.
+
 ## [1.2.0] - 2026-06-06
 
 Release version bump to **1.2.0**. No functional changes since 1.1.0 — this marks the 1.2.0 release line for the integrated Apogee build (lanes I1–I8).

@@ -1,5 +1,9 @@
 # W04 — Real Catalog v2 Seed
 
+> **STATUS — audited 2026-06-06.** ✅ **DONE** (shipped in I1). This brief's scope is built and on `main`.
+> **Evidence:** `packages/catalog/src/{items,venues,artists,photo-locations,config}.ts` hold real Star Global data (Forward Music Agency artist fees, banquet price bands — not lorem); `packages/db/src/seeder.ts` seeds them.
+> **Demo gap:** none for this brief (`artists.ts` real fees are stored; engine wiring is M1, not W04). See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F.
+
 > **Wave 1 (parallel).** · **Depends on:** W01 (contracts, DB schema) · **Blocks:** W03 (engine reads this), W05 (agent tools reference catalog ids).
 > The demo's single biggest edge: real Star Global numbers on screen, zero hallucination.
 

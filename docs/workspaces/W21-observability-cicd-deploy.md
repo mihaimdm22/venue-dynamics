@@ -1,5 +1,9 @@
 # W21 — Observability & CI/CD Deploy
 
+> **STATUS — audited 2026-06-06.** ✅ **DONE** (shipped in I8). This brief's scope is built and on `main`.
+> **Evidence:** `apps/web/src/app/api/health/route.ts` (driver-level `select 1`, 2.5s timeout, `degraded` 503 on failure), `.github/workflows/{ci,e2e,deploy,codeql}.yml`, `vercel.json`.
+> **Demo gap:** none. See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F.
+
 > **Wave 4 (parallel).** · **Depends on:** W01 (contracts, schema) · **Blocks:** nothing (runs W18's tests in CI).
 > This lane de-risks the live demo and proves the "deploy Monday" feasibility story by wiring CI, preview deploys, logging, and the reliability surfaces that prevent a white-screen on stage.
 

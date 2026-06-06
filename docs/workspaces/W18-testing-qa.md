@@ -1,5 +1,9 @@
 # W18 — Testing & QA
 
+> **STATUS — audited 2026-06-06.** ✅ **DONE** (shipped in I7), small demo gap. This brief's scope is built and on `main`.
+> **Evidence:** `vitest.config.ts` (per-area 90/90/90 lines/functions/statements gate), `e2e/**` (Playwright specs + `a11y.spec.ts` axe), `evals/promptfoo.config.yaml` + `evals/provider.mjs`.
+> **Demo gap:** → M9: hero-flow e2e smoke + 90-sec demo script + axe contrast fix. See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F.
+
 > **Wave 4 (parallel).** · **Depends on:** W01 (contracts; all other lanes are runtime deps, not
 > build-time gates) · **Blocks:** nothing (W21 wires these into CI).
 > Hardens the demo golden path with e2e smoke, component/route test infrastructure, and LLM evals.
