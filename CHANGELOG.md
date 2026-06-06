@@ -3,6 +3,23 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [0.4.0] - 2026-06-06
+
+AI concierge layer (Initial-8 lane **I2**): **OpenRouter** (and **LLMok**) through the **Vercel AI SDK v6** with a typed-tool agent loop wired to the existing pricing engine, a streaming chat route, and the live `useChat` order-builder UI.
+
+### Added
+
+- `packages/ai`: OpenRouter provider factory (`conciergeModel`, env-driven model id + 3-vendor fallback list), a `streamText` tool-loop agent (`stopWhen: stepCountIs(8)`) whose system prompt holds persona/strategy/grounding/locale (no business rules), **11 typed `tool()`s** whose `inputSchema` is a `z.enum` of catalog SKUs and whose `execute()` routes every cart mutation through the engine (`applyMutation`) so the model never computes money, and a `searchKnowledge` RAG interface that degrades to `[]` until `rag_chunks` is seeded.
+- `apps/web/.../api/chat/route.ts`: streaming concierge route returning a UI message stream with a stable `data-cart` part overwritten after each mutation; disconnect-safe persistence (`result.consumeStream()` + `onFinish`); `validateUIMessages` at the trust boundary; a no-key **offline fallback** so the live demo never white-screens; legacy `{ message }` JSON back-compat.
+- **Live chat UI:** `apps/web/src/components/concierge-client.tsx` now uses `useChat` + `DefaultChatTransport` against the streaming route — streamed reply bubbles plus the reconciled `data-cart` cart card (`ClassPlanSummary`). Verified end-to-end on the no-key offline path ("150 graduates, expert outdoor" -> 42,000 RON / 280 per graduate). Adds `@ai-sdk/react` + `ai` to `apps/web`; the `data-cart`-from-stream parsing lives in a node-tested `lib/cart-stream.ts` helper.
+- Deterministic `MockLanguageModelV3` tests (tool selection, budget pivot, locale invariance, route + offline) at **≥90% real coverage** on `packages/ai`; live OpenRouter + LLMok smokes that skip without a key.
+- `.env.example`: `AI_PROVIDER` selector + `OPENROUTER_*` and `LLMOK_*` names (consumed by lanes I6/I8).
+
+### Changed
+
+- `packages/ai` now depends on `ai@6` + `@openrouter/ai-sdk-provider@2.9` + `@ai-sdk/openai-compatible@2` (lockfile updated). The legacy `OPENAI_*`/`AI_GATEWAY_API_KEY` names stay in `.env.example` for `scripts/doctor.ts`/`env.ts` but are unused by `@venue/ai`.
+- **LLMok provider option** (https://llmok.app): an OpenAI-compatible alternative to OpenRouter, selected via `AI_PROVIDER=llmok` (default model `gpt-5.4-mini`; LLMok serves Claude ids via the Anthropic API, so the OpenAI-compatible client uses the GPT family). `selectConciergeModel` resolves the provider from env and falls back to whichever key is present. Live-smoke verified against the real endpoint; provider errors (e.g. an upstream budget message) are masked from the client and logged server-side. Adds `LLMOK_API_KEY`/`LLMOK_BASE_URL`/`LLMOK_MODEL` env names.
+
 ## [0.3.0] - 2026-06-06
 
 Pricing & rules engine (I4): the pure individual-graduate booking engine, correct to the bani.
@@ -30,7 +47,6 @@ Pricing & rules engine (I4): the pure individual-graduate booking engine, correc
 ### Changed
 
 - `packages/catalog` is split into per-entity data files (`items`/`venues`/`photo-locations`/`artists`/`config`); the existing `CATALOG`/`findItem`/`THRESHOLDS` exports are preserved unchanged, so the pricing engine and apps are unaffected (full-repo typecheck + engine golden test stay green).
->>>>>>> origin/main
 
 ## [0.1.1] - 2026-06-05
 
