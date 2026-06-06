@@ -224,26 +224,29 @@ describe("SiteFooter", () => {
 });
 
 describe("Landing page composition", () => {
-  it("renders the header, all five named sections, and the footer", () => {
+  it("renders the rebranded Apogee landing (RO default) with header, main and footer", () => {
     render(<Landing />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Every event has/);
-    for (const heading of [
-      en.about.heading,
-      en.story.heading,
-      en.market.heading,
-      en.everything.heading,
-      en.team.heading,
+    // Hero headline (Romanian default).
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      /planificată într-o singură conversație/i,
+    );
+    // The scroll-freeze packages section + the other named sections are present.
+    for (const name of [
+      /întreaga sărbătoare/i,
+      /Motorul decide/i,
+      /să nu mintă niciodată/i,
+      /Hack A Ton 2026/i,
     ]) {
-      expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name })).toBeInTheDocument();
     }
     expect(screen.getByRole("contentinfo")).toBeInTheDocument();
     expect(screen.getByRole("main")).toBeInTheDocument();
   });
 
   it("exports brand-accurate page metadata", () => {
-    expect(metadata.title).toBe("Apogee — Every event has a peak");
-    expect(String(metadata.description)).toMatch(/one conversation/i);
-    expect(metadata.openGraph?.title).toBe("Apogee — Every event has a peak");
+    expect(metadata.title).toEqual({ absolute: "Apogee · Concierge de Absolvire" });
+    expect(String(metadata.description)).toMatch(/motor determinist/i);
+    expect(metadata.openGraph?.title).toBe("Apogee · Concierge de Absolvire");
   });
 });
 
