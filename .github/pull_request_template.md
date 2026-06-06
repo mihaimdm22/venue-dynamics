@@ -1,6 +1,6 @@
-## Summary
+## What & why
 
-<!-- What changed and why, in 1–3 sentences. -->
+<!-- One paragraph: what this changes and the motivation. -->
 
 ## Lane
 
@@ -8,9 +8,15 @@
 
 ## Checklist
 
-- [ ] `pnpm verify` is green (typecheck + lint + test)
-- [ ] New/changed code has real tests (assertions, not "is defined" filler)
-- [ ] No edits to `packages/contracts` (FROZEN — propose in `.context/contract-changes.md`)
-- [ ] Imports stay within my lane + `@venue/contracts` + declared deps (see `.context/ownership.md`)
-- [ ] Money stays integer **bani**; prices are computed only in `packages/core`
+- [ ] `pnpm verify` passes (typecheck + lint + **enforced ≥90% coverage**)
+- [ ] `pnpm build` succeeds and `pnpm e2e` passes (or N/A)
+- [ ] Real behavioral tests added/updated for the change (see `TESTING.md`)
+- [ ] No change to `packages/contracts` (FROZEN) — or proposed in `.context/contract-changes.md`
+- [ ] Import boundaries respected (`ui↛db`, `ai↛apps`, `core↛*`)
+- [ ] Money stays integer **bani**, computed only in `packages/core`
 - [ ] Env changes are additive **names** only — no secrets/values committed
+- [ ] `CHANGELOG.md` updated for user-facing changes
+
+## Notes
+
+<!-- Tradeoffs, follow-ups, screenshots. -->

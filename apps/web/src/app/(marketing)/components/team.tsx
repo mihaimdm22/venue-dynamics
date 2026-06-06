@@ -1,3 +1,4 @@
+import { Card } from "@venue/ui";
 import Image from "next/image";
 
 import type { Locale, TeamMember } from "../content";
@@ -40,16 +41,15 @@ export function Team({ locale = "en" as Locale }: { locale?: Locale }) {
     >
       <ul className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {team.members.map((member) => (
-          <li
-            key={member.role}
-            className="rounded-[var(--apg-radius-xl)] border border-[var(--apg-slate-200)] bg-white p-7 text-center"
-          >
-            <div className="flex justify-center">
-              <Avatar member={member} />
-            </div>
-            <h3 className="mt-5 text-lg font-semibold text-[var(--apg-ink)]">{member.name}</h3>
-            <p className="mt-1 text-sm font-medium text-[var(--apg-violet)]">{member.role}</p>
-            <p className="mt-3 text-sm text-[var(--apg-slate-500)]">{member.focus}</p>
+          <li key={member.role}>
+            <Card className="h-full rounded-[var(--apg-radius-xl)] border-[var(--apg-slate-200)] bg-white p-7 text-center">
+              <div className="flex justify-center">
+                <Avatar member={member} />
+              </div>
+              <h3 className="mt-5 text-lg font-semibold text-[var(--apg-ink)]">{member.name}</h3>
+              <p className="mt-1 text-sm font-medium text-[var(--apg-violet)]">{member.role}</p>
+              <p className="mt-3 text-sm text-[var(--apg-slate-500)]">{member.focus}</p>
+            </Card>
           </li>
         ))}
       </ul>

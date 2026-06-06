@@ -3,38 +3,44 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
-## [0.8.0] - 2026-06-06
+## [1.1.0] - 2026-06-06
 
-Platform + ops layer (lane I8): deploy, CI/CD, reliability, observability.
+Platform + ops layer (lane I8) on top of the 1.0.0 build: Vercel deploy config, Next.js reliability surfaces, and observability. Merged onto the integrated `main`; no product logic changed.
 
 ### Added
 
-- **`/api/health`** route: `{ status, db, version, region, ts }` — driver-level `select 1` DB ping
-  (2.5s timeout, reads `process.env` directly so a bad env reports `down` instead of crashing) when
-  `DATABASE_URL` is set, healthy stub (`db: "skipped"`) otherwise; `503` on `db: "down"`.
-- **Next.js reliability surfaces** so the demo never white-screens: `error.tsx`, `global-error.tsx`,
-  `not-found.tsx`, `loading.tsx`.
-- **Observability**: `lib/request-log.ts` (`logRequest` + `withRequestLog`) over the existing pino
-  logger; `@vercel/analytics` + `@vercel/speed-insights` mounted in `layout.tsx`.
-- **Vercel deploy**: `vercel.json` (nextjs, pnpm+turbo build, `fra1` region) + a secret-gated
-  `deploy.yml` CLI fallback; Git integration documented as the primary path.
-- **Neon–Vercel docs** (`docs/deploy/neon-vercel.md`): branch-per-preview, env var **names**
-  (anchored to `env.ts`), migrations-on-deploy, scraper-cron contract, ops surfaces.
-- **Team hygiene**: `.gitattributes`, `.github/CODEOWNERS`, PR template, `CONTRIBUTING.md`,
-  `.vscode/{extensions,settings}.json`.
-- Real tests for the health route, reliability pages, and request-log util (≥90% coverage on added code).
+- **`/api/health`** route: `{ status, db, version, region, ts }` — driver-level `select 1` DB ping (2.5s timeout + fetch abort, reads `process.env` directly so a malformed `DATABASE_URL` reports `db:"down"` instead of crashing); healthy stub (`db:"skipped"`) when unset; `503` on `down`. Ungated (middleware excludes `/api`).
+- **Next.js reliability surfaces** so the demo never white-screens: `error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx`.
+- **Observability**: `lib/request-log.ts` (`logRequest` + `withRequestLog`, which logs on the error path too) over the existing pino logger; `@vercel/analytics` + `@vercel/speed-insights` mounted in `layout.tsx`.
+- **Vercel deploy config**: `vercel.json` (nextjs, pnpm+turbo build, `fra1` region) + a secret-gated `deploy.yml` CLI fallback (inert unless `VERCEL_TOKEN`/`VERCEL_PROJECT_ID` are set; docs warn to disable Git auto-deploy if enabled, to avoid double deploys).
+- **Neon–Vercel deploy guide** (`docs/deploy/neon-vercel.md`): one-time setup, branch-per-preview DB, env var **names** anchored to `env.ts` (OpenRouter + Upstash), migrations-on-deploy, the scraper-cron contract, and an ops-surfaces table.
+- **Team hygiene**: `CONTRIBUTING.md`, `.vscode/{extensions,settings}.json`; extended `.gitattributes` + `CODEOWNERS` (frozen single-file fences).
+- Real tests for the health route, reliability pages, and the request-log util (node + jsdom), covered via the `src/**` coverage glob.
 
 ### Changed
 
-- CI (`ci.yml`): documented placeholder for `pnpm coverage` (90% gate) + `pnpm test:e2e`.
-- `turbo.json`: added a `test` task and declared `globalEnv`/`env` (incl. `NEXT_PUBLIC_*` on `build`).
+- `turbo.json`: declared `VERCEL_*` in `globalEnv` for cache correctness.
 
-### Fixed
+## [1.0.0] - 2026-06-06
 
-- **`vitest.config.ts`**: repaired a syntax-breaking bad-merge artifact (duplicate `import`s +
-  duplicate `test`/`coverage` keys) that left the root test config unparseable on `main` — `pnpm
-test`/`coverage`/`verify` could not run at all. Restored I7's canonical harness and added the I8
-  source files to `coverage.include`. (Owner: I7.)
+**The complete Apogee build.** All eight Initial-8 lanes — I1 database, I2 AI concierge, I3 UI/design system, I4 pricing engine, I5 marketing landing, I6 security, I7 test harness — integrated on one branch, hardened, and green end to end: `pnpm verify` (typecheck 8/8, lint clean, **290 tests**), the **enforced** ≥90% real-coverage gate (98% stmts / 93% branch, measured across `src/**` including the db/PGlite suite), the production `next build`, and the full Playwright + axe e2e suite (15/15 chromium).
+
+### Added
+
+- **I3 — UI & design system** (folded into 1.0.0: its parallel `0.5.0` collided with I5's, so the lane lands here): the **Apogee** design system — **11 shadcn/ui primitives** themed with Apogee tokens (`button`/`card`/`dialog`/`input`/`label`/`select`/`sheet`/`skeleton`/`tabs`/`badge`/`sonner`), the `cn()` class-merge helper, and the `ClassPlanSummary` cart card; a branded app shell (`AppShell` + app-switcher `AppNav` + locale toggle + global `Toaster`) on the app surfaces; Apogee tokens wired into Tailwind v4 `@theme inline` + `next/font` (Playfair Display / Inter / JetBrains Mono); eslint import boundaries enforced as errors (`ui↛db`, `ai↛apps`, `core↛*`, relative-path bypasses blocked).
+
+### Changed
+
+- **Integrated I5 + I6 + I7 onto the I3 branch.** Repaired corruption that earlier "accept both" merges had landed on `main`: two test files concatenated in `packages/ai/src/tools.test.ts` and `apps/web/src/app/api/chat/route.test.ts`, and a triple-stacked `vitest.config.ts` — rebuilt into one coherent Vitest 4 workspace + the I7 coverage gate. Reconciled parallel-lane drift (the real `useChat` streaming concierge vs a stale fetch/JSON test; the real hero heading vs a stale motto assertion).
+- **Scoped the app-switcher shell to the app routes** so the public landing (`/`) no longer renders two stacked navigation bars: `AppShell` moved into the `(class)`/`(admin)`/`order` route-group layouts; the marketing landing keeps only its own `SiteHeader`. Verified single banner on `/` by Playwright.
+- **Adopted the `@venue/ui` shadcn primitives across the product + marketing UI:** the concierge chat (`Input` / `Button` / `Card`, retiring the legacy `.chip` global), the marketing CTAs (`Button asChild`, so the links stay `<a>` for the navbar + e2e), the persona/engine/feature/team/market surfaces (`Card`), the persona/horizon labels (`Badge`), the locale toggle + mobile hamburger (`Button`), and the shared `ClassPlanSummary` (`Card`) — routed through the design system and its tokens instead of raw elements + hardcoded `zinc-*`.
+- **Made the coverage gate honest _and enforced_.** `verify` (and CI + the pre-push hook) now run `pnpm coverage`, so the ≥90% gate actually gates — previously it only computed under `pnpm coverage`, which nothing invoked. `coverage.include` is now `src/**` per package (not a hand-list that omitted ~28 already-tested files), and the `packages/db` PGlite suite runs in the one command. **48 files / 290 tests, 98% stmts / 93% branch, every per-area threshold met.**
+- **Workflows & tooling to industry standard:** CI now gates `coverage` + `format:check` + `typecheck:e2e`; CodeQL runs on PRs; the e2e job is chromium-only; turbo declares `globalEnv` (cache correctness); Node is pinned via `.nvmrc` in every workflow. Added `.gitattributes`, `CODEOWNERS`, a PR template, and a broadened `.prettierignore`.
+
+### Notes
+
+- **Production resilience:** the app boots with **zero external services** — no AI key → deterministic offline concierge (never white-screens), no `DATABASE_URL` → guarded `assertDb()`, no Upstash → in-memory rate limiter. Confirmed by the production build + the offline demo path in e2e (EN + RO: "150 graduates, expert outdoor" → 42,000 RON / 280 per graduate).
+- **Tracked follow-ups (non-blocking):** Next 16's `middleware`→`proxy` file-convention rename (deprecation warning only, build is green); a dedicated color-contrast pass on the marketing landing + the `/concierge` empty-state hint (both baselined + logged in the axe gate, not silently ignored); two UI elements deliberately left non-primitive — the marketing mobile drawer stays an accessible inline disclosure (vs the `Sheet` modal) and the About pull-quote keeps its semantic `<figure>`/`<blockquote>`.
 
 ## [0.7.0] - 2026-06-06
 
@@ -172,17 +178,21 @@ Initial monorepo skeleton for the Graduation Concierge (Apogee by Venew Dynamics
 - CI (cost-optimized): verify + build + gitleaks; CodeQL (main + weekly); Dependabot. Security headers.
 - Apogee brand + media kit under `brand/`.
 
-### Fixed (pre-landing review)
+### Fixed
 
-- Admin gate no longer redirects to a nonexistent `/admin/login` (returns 401).
+- Pre-landing review: admin gate no longer redirects to a nonexistent `/admin/login` (returns 401).
 - `txDb()` wires `neonConfig.webSocketConstructor` (was guaranteed to throw on Node).
 - `db:migrate` now creates a real schema (journaled migration + extension ordering).
 - ESLint import boundary scoped to `packages/core`/`catalog` (no longer warns app imports).
 - `/api/chat` validates input; `env.ts` fails with a clear message; `vector.ts` validates dimension.
 
-[0.8.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.8.0
-[0.7.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.2
-[0.6.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.2
-[0.5.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.2.0
-[0.1.1]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.1
+[1.1.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.7.0...v1.0.0
+[0.7.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.1.1...v0.2.0
+[0.1.1]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.0

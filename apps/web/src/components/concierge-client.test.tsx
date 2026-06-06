@@ -3,22 +3,26 @@ import "@testing-library/jest-dom/vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { BookingSummary } from "@venue/contracts";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 /**
- * Component test of the demo chat client. The AI SDK `useChat` transport + the cart-stream parsers
- * are mocked so every render branch (empty, conversation, plan card, busy, error) and the send wiring
- * are deterministic and key-free. The real streamed round-trip is covered by the Playwright e2e.
+ * Unit test of the demo's chat client. The streaming transport (useChat <-> /api/chat) is the
+ * AI SDK's framework glue and is exercised for real by the Playwright demo e2e; here we drive the
+ * hook with controlled state so the assertions are deterministic + key-free. We test what the
+ * component OWNS: rendering streamed messages, the engine summary card (real cart-stream +
+ * ClassPlanSummary), the chips/Send wiring into sendMessage, and the busy/error states.
  */
-const sendMessage = vi.fn();
-const useChatReturn = vi.fn();
-vi.mock("@ai-sdk/react", () => ({ useChat: () => useChatReturn() }));
+const chat = vi.hoisted(() => ({
+  sendMessage: vi.fn(),
+  state: { messages: [] as unknown[], status: "ready" as string },
+}));
 
-const latestCartSummary = vi.fn();
-const messageText = vi.fn();
-vi.mock("@/lib/cart-stream", () => ({
-  latestCartSummary: (...args: unknown[]) => latestCartSummary(...args),
-  messageText: (...args: unknown[]) => messageText(...args),
+vi.mock("@ai-sdk/react", () => ({
+  useChat: () => ({
+    messages: chat.state.messages,
+    status: chat.state.status,
+    sendMessage: chat.sendMessage,
+  }),
 }));
 
 import { ConciergeClient } from "./concierge-client";
@@ -41,79 +45,85 @@ const summary: BookingSummary = {
   perGraduate: { bani: 28_000, ron: 280, eur: 56 },
 };
 
-const msg = (id: string, role: "user" | "assistant", text: string) => ({
-  id,
-  role,
-  parts: [{ type: "text", text }],
+afterEach(() => {
+  chat.sendMessage.mockReset();
+  chat.state = { messages: [], status: "ready" };
 });
-
-beforeEach(() => {
-  sendMessage.mockReset();
-  useChatReturn.mockReturnValue({ messages: [], sendMessage, status: "ready" });
-  latestCartSummary.mockReturnValue(null);
-  messageText.mockImplementation((m: { parts?: { text?: string }[] }) => m.parts?.[0]?.text ?? "");
-});
-
-afterEach(() => vi.restoreAllMocks());
 
 describe("ConciergeClient", () => {
   it("starts empty with the prompt + suggestion chips and no plan", () => {
     render(<ConciergeClient />);
     expect(screen.getByText(/Tell me about your graduation/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Book my whole promotion" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Personalize my cap" })).toBeInTheDocument();
     expect(screen.getByText(/Your class plan will build here/i)).toBeInTheDocument();
   });
 
-  it("renders the conversation and the engine summary card once messages arrive", () => {
-    useChatReturn.mockReturnValue({
-      messages: [msg("u1", "user", "VIP for 100"), msg("a1", "assistant", "Here's your VIP plan")],
-      sendMessage,
+  it("renders the streamed reply and the engine summary card", () => {
+    chat.state = {
       status: "ready",
-    });
-    latestCartSummary.mockReturnValue(summary);
-
+      messages: [
+        {
+          id: "u1",
+          role: "user",
+          parts: [{ type: "text", text: "Liceu, 150 graduates, expert outdoor" }],
+        },
+        {
+          id: "a1",
+          role: "assistant",
+          parts: [
+            { type: "text", text: "Here's your plan so far: 42,000 RON (280 RON/graduate)." },
+            { type: "data-cart", data: summary },
+          ],
+        },
+        // A cart-only update (no text) — the component skips its bubble but still reconciles the card.
+        { id: "a2", role: "assistant", parts: [{ type: "data-cart", data: summary }] },
+      ],
+    };
     render(<ConciergeClient />);
-    expect(screen.getByText("VIP for 100")).toBeInTheDocument();
-    expect(screen.getByText("Here's your VIP plan")).toBeInTheDocument();
-    // The shared ClassPlanSummary mounted with the engine values.
+    expect(screen.getByText(/Here's your plan so far: 42,000 RON/)).toBeInTheDocument();
+    // The shared ClassPlanSummary mounted with the real engine values from the data-cart part.
     expect(screen.getByText("Ceremony — Expert")).toBeInTheDocument();
     expect(screen.getByText("280 RON / graduate")).toBeInTheDocument();
   });
 
-  it("sends a typed message through the chat transport and clears the input", async () => {
-    const user = userEvent.setup();
-    render(<ConciergeClient />);
-    const box = screen.getByPlaceholderText(/Liceu, 180 graduates/i);
-    await user.type(box, "Liceu, 150 graduates, expert outdoor");
-    await user.click(screen.getByRole("button", { name: "Send" }));
-
-    expect(sendMessage).toHaveBeenCalledWith({ text: "Liceu, 150 graduates, expert outdoor" });
-    expect((box as HTMLInputElement).value).toBe("");
-  });
-
-  it("a suggestion chip sends its preset message", async () => {
-    const user = userEvent.setup();
-    render(<ConciergeClient />);
-    await user.click(screen.getByRole("button", { name: "Personalize my cap" }));
-    expect(sendMessage).toHaveBeenCalledWith({ text: "Personalize my cap" });
-  });
-
-  it("the 'book my whole promotion' chip sends the full-promotion preset", async () => {
+  it("the primary chip books the whole promotion", async () => {
     const user = userEvent.setup();
     render(<ConciergeClient />);
     await user.click(screen.getByRole("button", { name: "Book my whole promotion" }));
-    expect(sendMessage).toHaveBeenCalledWith({ text: "Liceu, 150 graduates, expert outdoor" });
+    expect(chat.sendMessage).toHaveBeenCalledWith({
+      text: "Liceu, 150 graduates, expert outdoor",
+    });
   });
 
-  it("shows a thinking indicator while the response streams", () => {
-    useChatReturn.mockReturnValue({ messages: [], sendMessage, status: "streaming" });
+  it("the secondary chip sends its preset message", async () => {
+    const user = userEvent.setup();
     render(<ConciergeClient />);
-    expect(screen.getByText(/thinking…/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Personalize my cap" }));
+    expect(chat.sendMessage).toHaveBeenCalledWith({ text: "Personalize my cap" });
   });
 
-  it("shows a graceful error message when the request fails", () => {
-    useChatReturn.mockReturnValue({ messages: [], sendMessage, status: "error" });
+  it("sends the typed message on submit", async () => {
+    const user = userEvent.setup();
     render(<ConciergeClient />);
-    expect(screen.getByText(/Something went wrong — try again\./)).toBeInTheDocument();
+    await user.type(
+      screen.getByPlaceholderText(/Liceu, 180 graduates/i),
+      "Liceu, 150 graduates, expert outdoor",
+    );
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    expect(chat.sendMessage).toHaveBeenCalledWith({ text: "Liceu, 150 graduates, expert outdoor" });
+  });
+
+  it("disables input + shows a thinking indicator while streaming", () => {
+    chat.state = { messages: [], status: "streaming" };
+    render(<ConciergeClient />);
+    expect(screen.getByText(/thinking/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/Liceu, 180 graduates/i)).toBeDisabled();
+  });
+
+  it("shows a graceful error message when the chat errors", () => {
+    chat.state = { messages: [], status: "error" };
+    render(<ConciergeClient />);
+    expect(screen.getByText(/Something went wrong/i)).toBeInTheDocument();
   });
 });

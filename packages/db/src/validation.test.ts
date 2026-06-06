@@ -27,7 +27,13 @@ describe("drizzle-zod validation schemas", () => {
     expect(
       insertBookingLineSchema.safeParse({ bookingId: "SGA-7F3K", sku: "OUTDOOR" }).success,
     ).toBe(true);
-    expect(insertClassSchema).toBeDefined();
-    expect(selectClassSchema).toBeDefined();
+    expect(
+      insertClassSchema.safeParse({ school: "Star Global", level: "liceu", classSize: 150 })
+        .success,
+    ).toBe(true);
+    expect(
+      insertClassSchema.safeParse({ school: "x", level: "y", classSize: "many" }).success,
+    ).toBe(false);
+    expect(selectClassSchema.safeParse({}).success).toBe(false);
   });
 });

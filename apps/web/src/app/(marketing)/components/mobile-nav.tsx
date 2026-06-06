@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@venue/ui";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -12,13 +13,15 @@ export function MobileNav({ links, menuLabel }: { links: NavLink[]; menuLabel: s
 
   return (
     <div className="md:hidden">
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="icon"
         aria-expanded={open}
         aria-controls="apg-mobile-menu"
         aria-label={menuLabel}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--apg-radius-md)] border border-white/20 text-white"
+        className="rounded-[var(--apg-radius-md)] border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           {open ? (
@@ -37,7 +40,7 @@ export function MobileNav({ links, menuLabel }: { links: NavLink[]; menuLabel: s
             />
           )}
         </svg>
-      </button>
+      </Button>
 
       {open ? (
         <ul

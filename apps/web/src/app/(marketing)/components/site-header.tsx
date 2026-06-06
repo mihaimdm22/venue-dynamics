@@ -1,3 +1,4 @@
+import { Button } from "@venue/ui";
 import Link from "next/link";
 
 import type { Locale } from "../content";
@@ -24,12 +25,12 @@ export function SiteHeader({ locale = "en" as Locale }: { locale?: Locale }) {
               {link.label}
             </Link>
           ))}
-          <Link
-            href="/concierge"
-            className="rounded-[var(--apg-radius-full)] bg-[var(--apg-violet)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--apg-violet-strong)]"
+          <Button
+            asChild
+            className="rounded-[var(--apg-radius-full)] bg-[var(--apg-violet)] font-semibold text-white hover:bg-[var(--apg-violet-strong)] hover:text-white"
           >
-            {hero.ctaPrimary}
-          </Link>
+            <Link href="/concierge">{hero.ctaPrimary}</Link>
+          </Button>
         </nav>
 
         <MobileNav links={nav.links} menuLabel={nav.menuLabel} />

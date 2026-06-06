@@ -1,5 +1,7 @@
 import type { BookingSummary, Locale } from "@venue/contracts";
 
+import { Card } from "./components/ui/card";
+
 /**
  * Shared itemized summary. Rendered by BOTH the in-chat confirmed state AND the
  * read-only /order/[id] share page, so the QR artifact is identical.
@@ -13,11 +15,11 @@ export function ClassPlanSummary({
 }) {
   const nf = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-US");
   return (
-    <div className="rounded-xl border border-zinc-200 p-4">
+    <Card className="p-4">
       <table className="w-full text-sm">
         <tbody>
           {summary.lines.map((l) => (
-            <tr key={l.sku} className="border-b border-zinc-100">
+            <tr key={l.sku} className="border-border border-b">
               <td className="py-1">{l.label}</td>
               <td className="py-1 text-right tabular-nums">×{l.qty}</td>
               <td className="py-1 text-right tabular-nums">{nf.format(l.lineTotal.ron)} RON</td>
@@ -32,10 +34,10 @@ export function ClassPlanSummary({
         </span>
       </div>
       {summary.perGraduate ? (
-        <div className="mt-1 text-right text-xs text-zinc-500">
+        <div className="text-muted-foreground mt-1 text-right text-xs">
           {nf.format(summary.perGraduate.ron)} RON / {locale === "ro" ? "absolvent" : "graduate"}
         </div>
       ) : null}
-    </div>
+    </Card>
   );
 }

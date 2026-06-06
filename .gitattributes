@@ -1,14 +1,18 @@
-# Normalize line endings: LF in the repo, native on checkout.
+# Normalize line endings to LF across platforms.
 * text=auto eol=lf
 
-# Generated — collapse in diffs and exclude from language stats.
-pnpm-lock.yaml linguist-generated=true -diff
+# Generated / vendored — don't diff in PRs, mark as generated for language stats,
+# and treat the lockfile as binary-ish so merges don't try to 3-way it line by line.
+pnpm-lock.yaml -diff linguist-generated merge=binary
+packages/db/drizzle/** linguist-generated
+brand/** linguist-vendored
 
-# Binary assets (never line-ending normalized).
+# Binary assets.
 *.png binary
 *.jpg binary
 *.jpeg binary
 *.gif binary
 *.ico binary
+*.webp binary
 *.woff binary
 *.woff2 binary

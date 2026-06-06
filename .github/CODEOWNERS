@@ -1,18 +1,24 @@
-# Code owners. GitHub auto-requests review from these owners.
-# NOTE: enforcement requires branch protection → "Require review from Code Owners".
-# Per-lane GitHub handles aren't tracked in-repo yet, so everything routes to the
-# repo owner. Update the lane map below once handles are confirmed.
+# Code ownership — GitHub auto-requests these reviewers on matching PRs.
+# Solo repo today (one owner); the per-area lines document the lane → directory map
+# (mirrors .context/ownership.md) so the structure is explicit and ready for a team.
+# Enforcement requires branch protection → "Require review from Code Owners".
 
-# Default owner for everything.
-*                            @mihaimdm22
+*                       @mihaimdm22
 
-# Frozen / shared surfaces — edits here ripple across all 8 lanes.
-# See CLAUDE.md + ARCHITECTURE.md.
-/packages/contracts/         @mihaimdm22
-/apps/web/src/env.ts         @mihaimdm22
-/apps/web/src/middleware.ts  @mihaimdm22
-/packages/db/                @mihaimdm22
+/packages/contracts/    @mihaimdm22   # FROZEN shared vocabulary — change via .context/contract-changes.md
+/packages/core/         @mihaimdm22   # pricing & rules engine (integer bani)
+/packages/catalog/      @mihaimdm22   # catalog v2 (items, venues, artists, photo locations)
+/packages/ai/           @mihaimdm22   # AI concierge (provider, tools, streaming, offline)
+/packages/db/           @mihaimdm22   # data layer (Neon + pgvector + Drizzle)
+/packages/ui/           @mihaimdm22   # design system (@venue/ui)
+/packages/config/       @mihaimdm22   # shared eslint / tailwind config
+/apps/web/              @mihaimdm22   # Next.js app
+/apps/scraper/          @mihaimdm22   # ingestion
+/.github/               @mihaimdm22   # CI/CD + workflows (I8)
+
+# Frozen single-owner files — edits ripple across lanes; route through the owner.
+/apps/web/src/env.ts         @mihaimdm22   # env validation (I6)
+/apps/web/src/middleware.ts  @mihaimdm22   # security middleware (I6, FROZEN)
 /turbo.json                  @mihaimdm22
 /pnpm-lock.yaml              @mihaimdm22
-/vercel.json                 @mihaimdm22
-/.github/                    @mihaimdm22
+/vercel.json                 @mihaimdm22   # deploy config (I8)
