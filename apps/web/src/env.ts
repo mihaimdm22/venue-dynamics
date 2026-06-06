@@ -31,7 +31,10 @@ export const envSchema = z.object({
   OPENROUTER_API_KEY: secret.optional(),
   OPENROUTER_BASE_URL: z.string().url().optional(),
   AI_GATEWAY_API_KEY: secret.optional(),
+  CONCIERGE_TEMPERATURE: z.coerce.number().min(0).max(2).optional(),
   EMBEDDING_API_KEY: secret.optional(),
+  EMBEDDING_BASE_URL: z.string().url().optional(),
+  EMBEDDING_MODEL: z.string().optional(),
 
   // ── App / auth ──
   APP_PASSWORD: secret.optional(),

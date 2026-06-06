@@ -8,6 +8,7 @@
     "@venue/contracts": "workspace:*",
     "@venue/core": "workspace:*",
     "ai": "^6.0.197",
+    "pdf-parse": "^2.4.5",
     "zod": "^4.4.3"
   },
   "devDependencies": {
