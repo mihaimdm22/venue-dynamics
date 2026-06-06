@@ -3,6 +3,24 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.0.0] - 2026-06-06
+
+**The complete Apogee build.** All eight Initial-8 lanes — I1 database, I2 AI concierge, I3 UI/design system, I4 pricing engine, I5 marketing landing, I6 security, I7 test harness — integrated on one branch, hardened, and green end to end: `pnpm verify` (typecheck 8/8, lint clean, 263 tests), the enforced ≥90% real-coverage gate (98.8% stmts / 93.6% branch / 99.1% funcs), the production `next build`, and the full Playwright + axe e2e suite (15/15 chromium).
+
+### Added
+
+- **I3 — UI & design system** (folded into 1.0.0: its parallel `0.5.0` collided with I5's, so the lane lands here): the **Apogee** design system — **11 shadcn/ui primitives** themed with Apogee tokens (`button`/`card`/`dialog`/`input`/`label`/`select`/`sheet`/`skeleton`/`tabs`/`badge`/`sonner`), the `cn()` class-merge helper, and the `ClassPlanSummary` cart card; a branded app shell (`AppShell` + app-switcher `AppNav` + locale toggle + global `Toaster`) on the app surfaces; Apogee tokens wired into Tailwind v4 `@theme inline` + `next/font` (Playfair Display / Inter / JetBrains Mono); eslint import boundaries enforced as errors (`ui↛db`, `ai↛apps`, `core↛*`, relative-path bypasses blocked).
+
+### Changed
+
+- **Integrated I5 + I6 + I7 onto the I3 branch.** Repaired corruption that earlier "accept both" merges had landed on `main`: two test files concatenated in `packages/ai/src/tools.test.ts` and `apps/web/src/app/api/chat/route.test.ts`, and a triple-stacked `vitest.config.ts` — rebuilt into one coherent Vitest 4 workspace + the I7 coverage gate. Reconciled parallel-lane drift (the real `useChat` streaming concierge vs a stale fetch/JSON test; the real hero heading vs a stale motto assertion).
+- **Scoped the app-switcher shell to the app routes** so the public landing (`/`) no longer renders two stacked navigation bars: `AppShell` moved into the `(class)`/`(admin)`/`order` route-group layouts; the marketing landing keeps only its own `SiteHeader`. Verified single banner on `/` by Playwright.
+
+### Notes
+
+- **Production resilience:** the app boots with **zero external services** — no AI key → deterministic offline concierge (never white-screens), no `DATABASE_URL` → guarded `assertDb()`, no Upstash → in-memory rate limiter. Confirmed by the production build + the offline demo path in e2e (EN + RO: "150 graduates, expert outdoor" → 42,000 RON / 280 per graduate).
+- **Tracked follow-ups (non-blocking):** Next 16's `middleware`→`proxy` file-convention rename (deprecation warning only, build is green); a dedicated color-contrast pass on the marketing landing + the `/concierge` empty-state hint (both baselined + logged in the axe gate, not silently ignored).
+
 ## [0.7.0] - 2026-06-06
 
 Testing & QA harness + the enforced ≥90% **real**-coverage gate (lane I7). Dev-tooling only — no

@@ -1,5 +1,11 @@
 # TODOS (deferred / fast-follow)
 
+## v1.0.0 integration follow-ups (non-blocking — found during the I1–I7 consolidation)
+
+- [ ] **Next 16 `middleware` → `proxy`:** rename `apps/web/src/middleware.ts` to the new `proxy` file convention (build emits a deprecation warning only; behavior unchanged). See https://nextjs.org/docs/messages/middleware-to-proxy.
+- [ ] **Color-contrast pass (design lane):** the marketing landing (5 nodes) and the `/concierge` empty-state hint (`text-zinc-400`) fail axe `color-contrast` (serious). Both are baselined + logged in `e2e/a11y.spec.ts`, not silently ignored — bump the offending Apogee tokens to ≥4.5:1 and shrink the baseline to nothing. Route through `/design-review`.
+- [ ] **`@venue/ai` cross-cutting test (I7 intent):** I7's `tools.test.ts` addition referenced a stale API (`conciergeTools`/`getProviderConfig`/`PROVIDER_FALLBACK_NOTE`) and was dropped in the merge; re-add a real cross-cutting agent test against the actual `buildConciergeTools` API if the extra coverage is wanted (current gate already passes via the per-tool tests).
+
 ## Repo hygiene (do first)
 
 - [ ] Land the 10 `/review` fixes (currently uncommitted in the working tree) + the new journaled migration (`packages/db/drizzle/0000_*.sql` + `meta/`).
