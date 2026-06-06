@@ -3,7 +3,7 @@
 ## v1.0.0 integration follow-ups (non-blocking — found during the I1–I7 consolidation)
 
 - [ ] **Next 16 `middleware` → `proxy`:** rename `apps/web/src/middleware.ts` to the new `proxy` file convention (build emits a deprecation warning only; behavior unchanged). See https://nextjs.org/docs/messages/middleware-to-proxy.
-- [ ] **Color-contrast pass (design lane):** the marketing landing (5 nodes) and the `/concierge` empty-state hint (`text-zinc-400`) fail axe `color-contrast` (serious). Both are baselined + logged in `e2e/a11y.spec.ts`, not silently ignored — bump the offending Apogee tokens to ≥4.5:1 and shrink the baseline to nothing. Route through `/design-review`.
+- [x] **Color-contrast pass (design lane):** ~~the marketing landing and the `/concierge` empty-state hint fail axe `color-contrast` (serious)~~ **Done v1.3.2 (C2):** bumped landing `--text-mute` `#7d749b → #8a82a8` (≥4.5:1), cleared all 9 landing nodes; `/concierge` already passed (moved to `text-muted-foreground`). `KNOWN_BASELINE` in `e2e/a11y.spec.ts` is now empty. Visual delta still worth a `/design-review` glance.
 - [ ] **`@venue/ai` cross-cutting test (I7 intent):** I7's `tools.test.ts` addition referenced a stale API (`conciergeTools`/`getProviderConfig`/`PROVIDER_FALLBACK_NOTE`) and was dropped in the merge; re-add a real cross-cutting agent test against the actual `buildConciergeTools` API if the extra coverage is wanted (current gate already passes via the per-tool tests).
 
 ## Repo hygiene (do first)
