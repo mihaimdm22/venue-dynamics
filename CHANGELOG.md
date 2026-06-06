@@ -17,7 +17,8 @@ AI concierge layer (Initial-8 lane **I2**): **OpenRouter** through the **Vercel 
 
 ### Changed
 
-- `packages/ai` now depends on `ai@6` + `@openrouter/ai-sdk-provider@2.9` (lockfile updated). The legacy `AI_PROVIDER`/`OPENAI_*`/LLMok env block is marked superseded (kept until I6 owns `env.ts`).
+- `packages/ai` now depends on `ai@6` + `@openrouter/ai-sdk-provider@2.9` + `@ai-sdk/openai-compatible@2` (lockfile updated). The legacy `OPENAI_*`/`AI_GATEWAY_API_KEY` names stay in `.env.example` for `scripts/doctor.ts`/`env.ts` but are unused by `@venue/ai`.
+- **LLMok provider option** (https://llmok.app): an OpenAI-compatible alternative to OpenRouter, selected via `AI_PROVIDER=llmok` (default model `gpt-5.4-mini`; LLMok serves Claude ids via the Anthropic API, so the OpenAI-compatible client uses the GPT family). `selectConciergeModel` resolves the provider from env and falls back to whichever key is present. Live-smoke verified against the real endpoint; provider errors (e.g. an upstream budget message) are masked from the client and logged server-side. Adds `LLMOK_API_KEY`/`LLMOK_BASE_URL`/`LLMOK_MODEL` env names.
 
 ## [0.1.1] - 2026-06-05
 

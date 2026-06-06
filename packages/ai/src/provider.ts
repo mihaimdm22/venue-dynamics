@@ -1,3 +1,4 @@
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import type { LanguageModel } from "ai";
 
@@ -47,4 +48,45 @@ export function conciergeModel(opts: { apiKey?: string; model?: string } = {}): 
   return openrouter.chat(modelId, {
     extraBody: { models: [modelId, ...ids.fallback] },
   });
+}
+
+/** LLMok base URL — OpenAI-compatible (`/v1/chat/completions`, Bearer auth). */
+const LLMOK_BASE_URL = "https://burn.llmok.app/v1";
+// Must be an OpenAI-format model on LLMok (the gpt-5.x family). LLMok routes Claude
+// ids through the Anthropic messages API, which this OpenAI-compatible client can't call.
+const LLMOK_DEFAULT_MODEL = "gpt-5.4-mini";
+
+/**
+ * The LLMok model — an OpenAI-compatible provider (https://llmok.app). A cheaper,
+ * single-key alternative to OpenRouter; selected via `AI_PROVIDER=llmok`.
+ */
+export function llmokModel(
+  opts: { apiKey?: string; baseURL?: string; model?: string } = {},
+): LanguageModel {
+  const provider = createOpenAICompatible({
+    name: "llmok",
+    baseURL: opts.baseURL ?? (process.env.LLMOK_BASE_URL?.trim() || LLMOK_BASE_URL),
+    apiKey: opts.apiKey ?? process.env.LLMOK_API_KEY ?? "",
+  });
+  return provider(opts.model ?? (process.env.LLMOK_MODEL?.trim() || LLMOK_DEFAULT_MODEL));
+}
+
+/**
+ * Resolve the concierge chat model from env, or null when no key is configured (the
+ * route then runs the deterministic offline turn). `AI_PROVIDER` selects the provider
+ * (`openrouter` | `llmok`); with no selector, infer from whichever key is present.
+ * An explicit `apiKey` forces OpenRouter (back-compat for direct callers).
+ */
+export function selectConciergeModel(opts: { apiKey?: string } = {}): LanguageModel | null {
+  if (opts.apiKey) return conciergeModel({ apiKey: opts.apiKey });
+  const provider = (process.env.AI_PROVIDER ?? "").trim().toLowerCase();
+  const openrouterKey = process.env.OPENROUTER_API_KEY ?? "";
+  const llmokKey = process.env.LLMOK_API_KEY ?? "";
+  // Honor the selector when its key is present; otherwise fall back to whichever key
+  // IS configured (OpenRouter preferred) so a usable key is never silently ignored.
+  if (provider === "llmok" && llmokKey) return llmokModel();
+  if (provider === "openrouter" && openrouterKey) return conciergeModel({ apiKey: openrouterKey });
+  if (openrouterKey) return conciergeModel({ apiKey: openrouterKey });
+  if (llmokKey) return llmokModel();
+  return null;
 }

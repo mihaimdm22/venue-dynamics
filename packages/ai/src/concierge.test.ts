@@ -1,11 +1,17 @@
 import type { BookingSummary, Cart } from "@venue/contracts";
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV3 } from "ai/test";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { handleConciergeChat, offlineConciergeTurn } from "./concierge";
 
 const ENV = { ...process.env };
+beforeEach(() => {
+  // Deterministic offline path: no provider key unless a test injects a model.
+  delete process.env.OPENROUTER_API_KEY;
+  delete process.env.LLMOK_API_KEY;
+  delete process.env.AI_PROVIDER;
+});
 afterEach(() => {
   process.env = { ...ENV };
 });

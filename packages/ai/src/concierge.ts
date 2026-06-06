@@ -14,7 +14,7 @@ import {
 import { z } from "zod";
 
 import { catalogFactsBlock, SYSTEM_PROMPT } from "./prompts";
-import { conciergeModel } from "./provider";
+import { selectConciergeModel } from "./provider";
 import { buildConciergeTools, PACKAGE_SKUS, type ToolContext } from "./tools";
 
 export interface ConciergeDeps {
@@ -146,8 +146,8 @@ export async function handleConciergeChat(req: Request, deps: ConciergeDeps): Pr
     return Response.json({ error: "Invalid messages" }, { status: 400 });
   }
 
-  const apiKey = deps.apiKey ?? process.env.OPENROUTER_API_KEY ?? "";
-  const model = deps.model ?? (apiKey ? conciergeModel({ apiKey }) : null);
+  // Provider (OpenRouter | LLMok) resolved from env; null => deterministic offline turn.
+  const model = deps.model ?? selectConciergeModel({ apiKey: deps.apiKey });
 
   let cart = await deps.loadCart(chatId);
 
@@ -189,7 +189,16 @@ export async function handleConciergeChat(req: Request, deps: ConciergeDeps): Pr
       // Disconnect-safe: drive the MODEL stream to completion regardless of the client
       // (a different stream than the UI response below — no double-consume).
       void result.consumeStream({ onError });
-      writer.merge(result.toUIMessageStream());
+      // Mask provider errors (e.g. an upstream budget/rate message) before they reach
+      // the client; log the real one server-side.
+      writer.merge(
+        result.toUIMessageStream({
+          onError: (e) => {
+            onError(e);
+            return "The concierge hit an error. Please try again.";
+          },
+        }),
+      );
     },
     onFinish: async () => {
       try {

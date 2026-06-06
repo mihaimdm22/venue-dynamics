@@ -46,6 +46,9 @@ Fast-follows:
 - [ ] **Class-scale tools:** the brief's backlog fast-follow — tools beyond the per-class cart flow.
 
 - [ ] **RAG ingestion (depends Lane D):** wire `searchKnowledge`'s `RetrieverFn` to a real pgvector retriever over `rag_chunks`. Ingestion pipeline (`knowledge/*.txt` -> chunks -> embeddings) is Lane D below.
+- [ ] **Env cleanup (cross-lane):** the AI layer now reads `AI_PROVIDER`/`OPENROUTER_*`/`LLMOK_*`; the legacy `OPENAI_*`/`AI_GATEWAY_API_KEY` are dead. Point `scripts/doctor.ts` at `OPENROUTER_API_KEY` (not `OPENAI_API_KEY`), and have `apps/web/src/env.ts` (I6) + README document the new vars. Kept in `.env.example` for now so nothing references a deleted var.
+
+Providers: OpenRouter (default) + **LLMok** (`AI_PROVIDER=llmok`, OpenAI-compatible) are both wired and live-smoke verified. The provided LLMok key returned `budget_exceeded` (Max budget 0.0) — allocate budget on the key at llmok.app for sustained live use.
 
 ## Lane A (engine) — full rules
 

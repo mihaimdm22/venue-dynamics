@@ -1,8 +1,14 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { POST } from "./route";
 
 const ENV = { ...process.env };
+beforeEach(() => {
+  // Hermetic offline path: no provider key unless a test sets one.
+  delete process.env.OPENROUTER_API_KEY;
+  delete process.env.LLMOK_API_KEY;
+  delete process.env.AI_PROVIDER;
+});
 afterEach(() => {
   process.env = { ...ENV };
 });
