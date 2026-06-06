@@ -27,3 +27,9 @@ test("Class Plan is active on any /order/* path", () => {
   render(<NavLinks />);
   expect(screen.getByRole("link", { name: "Class Plan" })).toHaveAttribute("aria-current", "page");
 });
+
+test("does not mark Admin active on a different /admin-prefixed path", () => {
+  usePathname.mockReturnValue("/admin-panel");
+  render(<NavLinks />);
+  expect(screen.getByRole("link", { name: "Admin" })).not.toHaveAttribute("aria-current");
+});

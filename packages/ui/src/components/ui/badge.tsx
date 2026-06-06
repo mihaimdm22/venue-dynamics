@@ -14,7 +14,7 @@ const badgeVariants = cva(
         // The brand uses Gold only for the apex moment, never as a status fill.
         warning: "border-transparent bg-[var(--apg-warning)] text-on-accent",
         destructive: "border-transparent bg-destructive text-destructive-foreground",
-        success: "border-transparent bg-[var(--apg-success)] text-white",
+        success: "border-transparent bg-[var(--apg-success)] text-on-accent",
         outline: "border-border text-foreground",
       },
     },

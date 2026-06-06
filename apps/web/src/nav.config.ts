@@ -15,5 +15,7 @@ export const NAV_ITEMS: NavItem[] = [
 
 export function isActive(pathname: string, item: NavItem): boolean {
   if (item.exact) return pathname === item.href;
-  return pathname === item.href || pathname.startsWith(item.match ?? item.href);
+  // Require a path-segment boundary so "/admin" does not match "/admin-panel".
+  const base = item.match ?? item.href;
+  return pathname === base || pathname.startsWith(base + "/");
 }

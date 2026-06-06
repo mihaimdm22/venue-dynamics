@@ -30,7 +30,6 @@
     "build": "next build",
     "dev": "next dev -p ${CONDUCTOR_PORT:-3000}",
     "start": "next start",
-    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "type": "module"

@@ -12,9 +12,9 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@venue/ui/components",
-    "ui": "@venue/ui/components/ui",
-    "utils": "@venue/ui/cn",
+    "components": "@venue/ui",
+    "ui": "@venue/ui",
+    "utils": "@venue/ui",
     "lib": "@venue/ui"
   }
 }

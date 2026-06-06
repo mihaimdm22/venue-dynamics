@@ -37,8 +37,9 @@ export function LocaleToggle({ currentLocale }: { currentLocale: Locale }) {
             aria-pressed={active}
             className={cn(
               // disabled:opacity-50 gives feedback during the router.refresh() transition.
-              "focus-visible:ring-ring rounded px-2 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50",
-              active ? "bg-primary text-white" : "text-white/70 hover:text-white",
+              "focus-visible:ring-ring focus-visible:ring-offset-background rounded px-2 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50",
+              // Violet-600 (#4C3CD0) so white text passes WCAG-AA on the dark nav (7.33:1).
+              active ? "bg-violet-600 text-white" : "text-white/70 hover:text-white",
             )}
           >
             {label}

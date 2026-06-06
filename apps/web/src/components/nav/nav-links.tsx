@@ -32,7 +32,7 @@ export function NavLinks({
               className={cn(
                 // The nav is a dark Ink island, so active/hover use white-alpha
                 // (visible on Ink) — NOT bg-secondary (~1.3:1 on Ink = invisible).
-                "focus-visible:ring-ring block rounded-md px-3 py-2 text-sm font-medium text-white/70 transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                "focus-visible:ring-ring focus-visible:ring-offset-background block rounded-md px-3 py-2 text-sm font-medium text-white/70 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
                 active
                   ? "bg-white/10 font-semibold text-white"
                   : "hover:bg-white/5 hover:text-white",

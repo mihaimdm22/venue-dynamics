@@ -11,6 +11,9 @@ import { AppShell } from "@/components/shell/app-shell";
 import { display, mono, sans } from "./fonts";
 
 export const metadata: Metadata = {
+  // Absolute base for OG/social image URLs (env in prod; localhost fallback for dev/build).
+  // The deploy lane (I8) sets NEXT_PUBLIC_SITE_URL to the real domain.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: {
     default: "Apogee — the event experience platform",
     template: "%s · Apogee",
