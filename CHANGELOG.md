@@ -3,6 +3,19 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [0.3.0] - 2026-06-06
+
+Pricing & rules engine (I4): the pure individual-graduate booking engine, correct to the bani.
+
+### Added
+
+- `packages/core` (individual booking flow): rules R1–R13 and the canonical R10 discount order — bundle pricing (Essentials/Classic/Grand), R5 group-guest tiers, R6 photo+video combo, R9 early-bird, embedded 21% VAT — plus `optimizeForBudget` value-ranked swaps and the `formatMoney` display helper (`"1.631,15 RON"` / `"326,23 EUR"`). 80 golden/rule/boundary + malformed-input tests including the canonical **163,115-bani** worked example; ≥92% branch coverage on `packages/core`.
+- `applyMutation` mutation algebra (`add`/`remove`/`setQty`/`setBundle`/`setCeremonyDate`/`setGuestAge`/`confirm`) with R1 auto-add, R2/R3 cascade, R8 hard-block, R11 tier exclusivity, R13 confirm gate. New args are optional, so existing `applyMutation(cart)` callers are unchanged.
+
+### Notes
+
+- The individual-flow SKUs/bundles (CEREMONY_TICKET, GOWN_RENTAL, Essentials/Classic/Grand, …) ship as **inline fixtures local to `packages/core`**; I1's catalog v2 is the class-scale catalog, so promoting the individual SKUs into `@venue/catalog` stays a follow-up (tracked in `.context/contract-changes.md` + TODOS). The class-scale per-graduate path is untouched.
+
 ## [0.2.0] - 2026-06-06
 
 **I1 — Database lane.** Production-grade data layer on Neon Postgres + pgvector + Drizzle, seeded with the real Star Global Academic catalog v2. Self-contained: compiles and tests green with zero dependency on the other lanes.
@@ -17,6 +30,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [Se
 ### Changed
 
 - `packages/catalog` is split into per-entity data files (`items`/`venues`/`photo-locations`/`artists`/`config`); the existing `CATALOG`/`findItem`/`THRESHOLDS` exports are preserved unchanged, so the pricing engine and apps are unaffected (full-repo typecheck + engine golden test stay green).
+>>>>>>> origin/main
 
 ## [0.1.1] - 2026-06-05
 
