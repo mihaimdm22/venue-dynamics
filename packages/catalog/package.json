@@ -15,8 +15,6 @@
   },
   "private": true,
   "scripts": {
-    "coverage": "vitest run --coverage",
-    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "type": "module",

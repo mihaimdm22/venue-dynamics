@@ -4,18 +4,20 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 /**
- * I7 — Testing & QA harness. ONE command (`pnpm test` / `pnpm coverage`) runs every project.
+ * Testing & QA harness. ONE command (`pnpm test` / `pnpm coverage`) runs every project; `pnpm
+ * verify` (and CI) run `pnpm coverage`, so the gate below is actually enforced.
  *
- * Two environments, one workspace (Vitest 4 `test.projects` — supersedes the removed
- * `vitest.workspace.ts`):
- *   - `node`  : pure logic (packages/core, packages/catalog, packages/ai) + route handlers/lib in
- *               apps/web (`*.test.ts`). `Request`/`Response` come from Node's globals.
+ * Three projects, one workspace (Vitest 4 `test.projects`):
+ *   - `node`  : pure logic (packages/core, catalog, ai) + route handlers/lib in apps/web (`*.test.ts`).
  *   - `jsdom` : React components + pages (packages/ui, apps/web `*.test.tsx`) via @testing-library,
- *               with jest-dom matchers + isolation cleanup (`test/setup-dom.ts`) and the
- *               `next/image`/`next/link` mocks the marketing tests need (`apps/web/vitest.setup.ts`).
+ *               with jest-dom + isolation cleanup (`test/setup-dom.ts`) and the `next/image`/`next/link`
+ *               mocks the marketing tests need (`apps/web/vitest.setup.ts`).
+ *   - `db`    : packages/db against ephemeral in-process PGlite + pgvector (real Postgres semantics,
+ *               no network). Longer timeout for the WASM cold-start + first migrate.
  *
- * The coverage gate lives here at the root so the number is honest and merged across projects.
- * See TESTING.md for the threshold policy + every documented exclusion.
+ * The coverage gate lives here so the number is honest and merged across projects. `include` is
+ * `src/**` per package (NOT an allowlist) so untested code can't hide; only true framework glue and
+ * connection-bound CLI wrappers are excluded, each with a written reason. See TESTING.md.
  */
 
 // apps/web uses the `@/*` -> src alias; only apps/web does, so it is safe to set globally.
@@ -56,56 +58,54 @@ export default defineConfig({
           include: ["packages/ui/**/*.test.{ts,tsx}", "apps/web/**/*.test.tsx"],
         },
       },
+      {
+        test: {
+          name: "db",
+          environment: "node",
+          include: ["packages/db/**/*.test.ts"],
+          testTimeout: 30_000, // PGlite cold-start (WASM init) + migrate on first hit
+          hookTimeout: 30_000,
+        },
+      },
     ],
     coverage: {
       provider: "v8",
       reporter: ["text", "text-summary", "html", "lcov"],
       reportsDirectory: "./coverage",
-      // HONEST `include`: every source file exercised by a real test (TESTING.md §Growth — the gate
-      // is additive, never a place to hide untested code). Route-group dirs like `(marketing)` are
-      // literal parens that a glob treats as a group and never matches, so app pages are matched by
-      // name via `**/page.tsx` rather than per-path.
+      // HONEST `include`: every source file per package (NOT an allowlist) so untested code shows up.
       include: [
-        "packages/core/src/engine.ts",
-        "packages/core/src/money.ts",
-        "packages/catalog/src/index.ts",
-        "packages/ai/src/concierge.ts",
-        "packages/ai/src/tools.ts",
-        "packages/ai/src/prompts.ts",
-        "packages/ai/src/provider.ts",
-        "packages/ai/src/rag.ts",
-        "packages/ui/src/class-plan-summary.tsx",
-        "packages/ui/src/cn.ts",
-        "apps/web/src/lib/store.ts",
-        "apps/web/src/lib/cart-stream.ts",
-        "apps/web/src/lib/security/headers.ts",
-        "apps/web/src/lib/security/rate-limit.ts",
-        "apps/web/src/app/api/chat/route.ts",
-        "apps/web/src/components/concierge-client.tsx",
-        "apps/web/src/components/shell/app-shell.tsx",
-        "apps/web/src/components/nav/app-nav.tsx",
-        "apps/web/src/components/nav/nav-links.tsx",
-        "apps/web/src/components/nav/locale-toggle.tsx",
-        "apps/web/src/app/**/page.tsx",
+        "packages/core/src/**/*.ts",
+        "packages/catalog/src/**/*.ts",
+        "packages/ai/src/**/*.ts",
+        "packages/db/src/**/*.ts",
+        "packages/ui/src/**/*.{ts,tsx}",
+        "apps/web/src/**/*.{ts,tsx}",
       ],
-      // Documented exclusions (see TESTING.md §Exclusions — NOT a coverage cheat):
-      //  - barrels (export-only) carry no behavior;        - generated drizzle SQL/meta;
-      //  - RSC layout + framework glue (covered by e2e);   - db needs ephemeral Postgres (gated);
-      //  - I6-owned env/middleware/logger;                 - scraper is off the demo path.
+      // Exclusions (TESTING.md §Exclusions — each carries NO unit-testable behavior):
       exclude: [
-        "**/index.ts",
+        "**/index.ts", // barrels: re-export only
         "**/*.config.*",
         "**/*.test.*",
+        "**/*.d.ts",
         "test/**",
         "e2e/**",
         "evals/**",
         "scripts/**",
-        "packages/contracts/**",
-        "packages/db/**",
-        "apps/scraper/**",
-        "apps/web/src/app/layout.tsx",
-        "apps/web/src/env.ts",
-        "apps/web/src/middleware.ts",
+        "packages/contracts/**", // frozen type/const vocabulary
+        "packages/core/src/types.ts", // type-only
+        "apps/scraper/**", // ingestion stubs, off the demo path
+        // db: thin CLI wrappers need a real Neon connection (their logic is unit-tested elsewhere);
+        // testing.ts is test-support; schema.ts is declarative Drizzle table defs (the FK
+        // `references(() => …)` closures are framework glue) validated by schema/seeder/reads tests.
+        "packages/db/src/migrate.ts",
+        "packages/db/src/seed.ts",
+        "packages/db/src/local.ts",
+        "packages/db/src/reset.ts",
+        "packages/db/src/schema.ts",
+        "packages/db/src/testing.ts",
+        // Next RSC/framework glue — exercised by the production build + e2e, no unit-testable branch:
+        "apps/web/src/app/**/layout.tsx",
+        "apps/web/src/app/**/fonts.ts",
         "apps/web/src/i18n/**",
         "apps/web/src/lib/logger.ts",
         "**/.next/**",
@@ -118,6 +118,7 @@ export default defineConfig({
         "packages/core/**": { ...COVERAGE_THRESHOLDS },
         "packages/catalog/**": { ...COVERAGE_THRESHOLDS },
         "packages/ai/**": { ...COVERAGE_THRESHOLDS },
+        "packages/db/**": { ...COVERAGE_THRESHOLDS },
         "packages/ui/**": { ...COVERAGE_THRESHOLDS },
         "apps/web/**": { ...COVERAGE_THRESHOLDS },
       },

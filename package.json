@@ -89,6 +89,6 @@
     "test:watch": "vitest",
     "typecheck": "turbo run typecheck",
     "typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test"
+    "verify": "pnpm typecheck && pnpm lint && pnpm coverage"
   }
 }
