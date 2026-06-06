@@ -1,6 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { applySecurityHeaders, buildCsp, generateNonce } from "./lib/security/headers";
+import {
+  applySecurityHeaders,
+  buildCsp,
+  generateNonce,
+  STATIC_SECURITY_HEADERS,
+} from "./lib/security/headers";
 import { rateLimit, tooManyRequestsResponse } from "./lib/security/rate-limit";
 
 /**
@@ -54,9 +59,31 @@ function passThrough(req: NextRequest, nonce: string): NextResponse {
   return res;
 }
 
+/**
+ * The static Apogee Neon rebrand landing ("/" rewrites to it; see next.config.ts). It is a
+ * self-contained HTML doc whose inline <script> injects all copy (data-i18n) and reveals
+ * sections on scroll, and whose theme CSS @imports Google Fonts. The nonce CSP would block
+ * that inline script (no nonce) and the fonts, leaving the page blank/unstyled. So this one
+ * trusted, static surface gets the baseline security headers but NOT the CSP. Every functional
+ * route (/concierge, /admin, /api/chat, ...) keeps the full nonce CSP below.
+ */
+function isRebrandLanding(pathname: string): boolean {
+  return (
+    pathname === "/" || pathname === "/apogee-neon-rebrand.html" || pathname.startsWith("/themes/")
+  );
+}
+
 export async function middleware(req: NextRequest): Promise<NextResponse> {
   const nonce = generateNonce();
   const { pathname } = req.nextUrl;
+
+  if (isRebrandLanding(pathname)) {
+    const res = NextResponse.next();
+    for (const [key, value] of Object.entries(STATIC_SECURITY_HEADERS)) {
+      res.headers.set(key, value);
+    }
+    return res;
+  }
 
   // (1) Rate limit the AI chat endpoint. The matcher routes only `/api/chat` here; we enforce
   // the limit at the edge so the I2-owned route file never needs to change. The route may also

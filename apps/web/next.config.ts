@@ -23,6 +23,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
+  // Serve the static Apogee Neon rebrand landing at "/" (the React (marketing) page is
+  // bypassed). beforeFiles runs before the filesystem so it wins over the page route.
+  // The inline-script-driven landing is exempted from the nonce CSP in middleware.ts.
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/", destination: "/apogee-neon-rebrand.html" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
 };
 
 export default withNextIntl(nextConfig);

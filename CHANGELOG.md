@@ -3,6 +3,26 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.1.1] - 2026-06-06
+
+Apogee Neon rebrand landing + the simplified hackathon MVP plan. Marketing surface only; no product logic changed.
+
+### Added
+
+- **Apogee Neon rebrand landing** served at `/` — the self-contained rebrand HTML
+  (`apps/web/public/apogee-neon-rebrand.html`) + Midnight Neon theme
+  (`apps/web/public/themes/theme-a-midnight-neon.css`), with a `beforeFiles` rewrite in
+  `next.config.ts` so it replaces the React `(marketing)` page. The packages section pins
+  ("Ceremony, handled" centered) while the clipped add-on rail scrolls with the page, no scrollbar.
+- **Simplified MVP plan + parallel lane prompts** (`docs/SIMPLIFIED-MVP-PLAN.md`,
+  `docs/LANE-PROMPTS.md`) — scopes the demo loop to 4 parallel workspaces.
+
+### Changed
+
+- **Middleware CSP** (`apps/web/src/middleware.ts`) — the static landing (`/`, the rebrand html,
+  `/themes/*`) is exempted from the nonce CSP so its inline script + Google-fonts `@import` run;
+  every functional route keeps the full CSP. Covered by a new middleware test.
+
 ## [1.1.0] - 2026-06-06
 
 Platform + ops layer (lane I8) on top of the 1.0.0 build: Vercel deploy config, Next.js reliability surfaces, and observability. Merged onto the integrated `main`; no product logic changed.
