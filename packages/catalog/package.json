@@ -2,10 +2,13 @@
   "name": "@venue/catalog",
   "version": "0.0.0",
   "dependencies": {
-    "@venue/contracts": "workspace:*"
+    "@venue/contracts": "workspace:*",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
-    "typescript": "^6.0.3"
+    "@vitest/coverage-v8": "^4.1.8",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
   },
   "exports": {
     ".": "./src/index.ts"
