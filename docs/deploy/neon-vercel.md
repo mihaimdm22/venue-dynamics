@@ -29,34 +29,35 @@ with `Invalid environment variables` if a **boot-gating** var is malformed.
 
 ### Boot-gating — validated by `env.ts`
 
-| Name                         | Required?    | Purpose                                                                      |
-| ---------------------------- | ------------ | ---------------------------------------------------------------------------- |
-| `DATABASE_URL`               | optional\*   | Pooled Neon connection (serverless reads). Injected by the Neon integration. |
-| `DATABASE_URL_UNPOOLED`      | optional\*   | Direct Neon connection for `drizzle-kit migrate` (§4).                       |
-| `OPENAI_API_KEY`             | optional     | AI provider key (OpenAI-compatible; LLMok by default).                       |
-| `OPENAI_BASE_URL`            | optional     | AI provider base URL (e.g. `https://api.llmok.app/v1`).                      |
-| `APP_PASSWORD`               | optional     | Minimal demo auth for the `(admin)` area.                                    |
-| `NEXT_PUBLIC_DEFAULT_LOCALE` | default `en` | `en` \| `ro`. Inlined at build time.                                         |
+A present-but-empty required secret (`KEY=""`) fails the build; everything is `.optional()` so the
+demo boots without external services.
+
+| Name                         | Required?             | Purpose                                                                      |
+| ---------------------------- | --------------------- | ---------------------------------------------------------------------------- |
+| `DATABASE_URL`               | optional\*            | Pooled Neon connection (serverless reads). Injected by the Neon integration. |
+| `DATABASE_URL_UNPOOLED`      | optional\*            | Direct Neon connection for `drizzle-kit migrate` (§4).                       |
+| `OPENROUTER_API_KEY`         | optional              | AI provider key (OpenRouter via the Vercel AI SDK).                          |
+| `OPENROUTER_BASE_URL`        | optional              | AI provider base URL.                                                        |
+| `AI_GATEWAY_API_KEY`         | optional              | Vercel AI Gateway fallback.                                                  |
+| `EMBEDDING_API_KEY`          | optional              | Embeddings (RAG); frozen `EMBED_DIM`/`EMBED_MODEL`.                          |
+| `APP_PASSWORD`               | optional              | Minimal demo auth for the `(admin)` area.                                    |
+| `UPSTASH_REDIS_REST_URL`     | optional              | Rate-limit backend (in-memory limiter used when absent).                     |
+| `UPSTASH_REDIS_REST_TOKEN`   | optional              | Rate-limit backend token.                                                    |
+| `NEXT_PUBLIC_DEFAULT_LOCALE` | default `en`          | `en` \| `ro`. Inlined at build time.                                         |
+| `NODE_ENV`                   | default `development` | `development` \| `test` \| `production`.                                     |
 
 \* Optional in the validator (the demo can run on the in-memory store), but
 **required for a DB-backed deploy**. With no `DATABASE_URL`, `/api/health` reports
 `db: "skipped"` and the app uses `apps/web/src/lib/store.ts`.
 
-### Consumed by lane code, NOT yet validated by `env.ts`
+### Consumed by code, NOT validated by `env.ts`
 
-These appear in `.env.example` and/or are used by feature lanes, but are not in the
-`env.ts` schema today — setting them in Vercel has no effect until the owning lane
-wires them in. Listed so ops knows they exist:
+| Name          | Owner | Note                                                                     |
+| ------------- | ----- | ------------------------------------------------------------------------ |
+| `LOG_LEVEL`   | I8    | pino level (`info` default); read from `process.env` in `lib/logger.ts`. |
+| `AI_PROVIDER` | I2    | Legacy selector still in `.env.example`; not in the `env.ts` schema.     |
 
-| Name                 | Owner   | Note                                                                   |
-| -------------------- | ------- | ---------------------------------------------------------------------- |
-| `AI_PROVIDER`        | I2      | Provider selector (`openai-compatible`).                               |
-| `AI_GATEWAY_API_KEY` | I2      | Vercel AI Gateway fallback.                                            |
-| `EMBEDDING_API_KEY`  | I2 / I1 | Embeddings (RAG); frozen `EMBED_DIM`/`EMBED_MODEL`.                    |
-| `OPENROUTER_API_KEY` | I2      | Alternative provider key — requires an `env.ts` change to take effect. |
-| `LOG_LEVEL`          | I8      | pino level (`info` default).                                           |
-
-> When I6 adds a var to `env.ts`, re-sync the boot-gating table above.
+> `env.ts` (lane I6) is the source of truth — re-sync this table when its schema changes.
 
 ## 3. Branch-per-preview database
 
