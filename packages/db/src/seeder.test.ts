@@ -1,4 +1,5 @@
 import { ARTISTS, BANQUET_VENUES, CATALOG, PHOTO_LOCATIONS } from "@venue/catalog";
+import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { Database } from "./client";
@@ -38,5 +39,15 @@ describe("seedDatabase", () => {
     expect((await tdb.select().from(items)).length).toBe(before);
     expect((await tdb.select().from(venues)).length).toBe(BANQUET_VENUES.length);
     expect((await tdb.select().from(artists)).length).toBe(ARTISTS.length);
+  });
+
+  it("re-seeds REFRESH a changed value (UPDATE-on-conflict, not just no-op)", async () => {
+    await tdb
+      .update(items)
+      .set({ priceBani: 1 })
+      .where(sql`sku = 'PKG_EXPERT'`);
+    await seedDatabase(asConn(tdb)); // upsert must overwrite from excluded.*
+    const exp = (await tdb.select().from(items)).find((i) => i.sku === "PKG_EXPERT");
+    expect(exp?.priceBani).toBe(20000); // proves onConflictDoUpdate, would fail with onConflictDoNothing
   });
 });

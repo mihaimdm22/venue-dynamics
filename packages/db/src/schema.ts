@@ -1,6 +1,7 @@
 import { EMBED_DIM } from "@venue/contracts";
 import {
   boolean,
+  index,
   integer,
   jsonb,
   pgTable,
@@ -167,14 +168,18 @@ export const users = pgTable(
 // ─────────────────────────── RAG ───────────────────────────
 
 /**
- * EXISTING (migration 0000) — keep byte-identical. The HNSW index
- * (rag_chunks_embedding_idx, vector_cosine_ops) is hand-authored in 0000's SQL,
- * not modeled here, so the additive 0001 leaves this table untouched.
+ * The HNSW index is modeled here so `drizzle-kit generate`/`push` stay aware of it
+ * (an unmodeled index would be DROPped by `push`). The extension + the original index
+ * are created in migration 0000; the generated CREATE INDEX is idempotent (IF NOT EXISTS).
  */
-export const ragChunks = pgTable("rag_chunks", {
-  id: serial("id").primaryKey(),
-  content: text("content").notNull(),
-  source: text("source"),
-  metadata: jsonb("metadata"),
-  embedding: vector("embedding", EMBED_DIM),
-});
+export const ragChunks = pgTable(
+  "rag_chunks",
+  {
+    id: serial("id").primaryKey(),
+    content: text("content").notNull(),
+    source: text("source"),
+    metadata: jsonb("metadata"),
+    embedding: vector("embedding", EMBED_DIM),
+  },
+  (t) => [index("rag_chunks_embedding_idx").using("hnsw", t.embedding.op("vector_cosine_ops"))],
+);

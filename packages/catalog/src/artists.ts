@@ -4,8 +4,9 @@ import type { Artist } from "./schema";
  * National-artist roster — Forward Music Agency, §0.5 C6 + knowledge/FWD_OFERTA_ARTISTI…txt (real fees).
  * `feeEurCents` = headliner fee in integer EUR cents (EUR x 100), excludes rider/logistics.
  * Powers the artist-economics feature: costPerGradBani = round(feeEurCents x EUR_DISPLAY_RATE / classSize)
- * (the engine I4 computes it; we only store the fee). Star Global rule: "Artist Național min 250 RON/abs"
- * → €7,500 ÷ 150 = 250 RON/grad ✓; INNA €22,000 ÷ 200 = 550 RON/grad.
+ * (the engine I4 computes it AND owns Star Global's "Artist Național min 250 RON/abs" rule; we only store
+ * fees). Worked examples: €7,500 ÷ 150 = 250 RON/grad; INNA €22,000 ÷ 200 = 550 RON/grad. Fees are NOT
+ * pre-filtered to any floor — the cheapest "national" entries are €6,000 (= 200 RON/grad at 150).
  */
 export const ARTISTS = [
   // national headliners

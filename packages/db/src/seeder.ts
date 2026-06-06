@@ -4,10 +4,12 @@ import {
   BANQUET_VENUES,
   CATALOG,
   DISCOUNT_RULES,
+  findItem,
   PACKAGES,
   PHOTO_LOCATIONS,
   type PhotoLocation,
   THRESHOLDS,
+  validateCatalog,
 } from "@venue/catalog";
 import type { CatalogItem } from "@venue/contracts";
 import { getTableColumns, type SQL, sql } from "drizzle-orm";
@@ -42,6 +44,11 @@ function upsertAll(table: PgTable): Record<string, SQL> {
  * any changed values. Catalog tables have no inbound FKs, so order is irrelevant.
  */
 export async function seedDatabase(conn: SeedConn): Promise<void> {
+  // Fail fast on bad data at the write edge — the schema columns are plain text with no
+  // CHECK constraints, so this Zod gate is the only runtime guard before a row lands.
+  const { ok, errors } = validateCatalog();
+  if (!ok) throw new Error(`Refusing to seed an invalid catalog:\n${errors.join("\n")}`);
+
   await conn.transaction(async (tx) => {
     await tx
       .insert(items)
@@ -121,7 +128,7 @@ export async function seedDatabase(conn: SeedConn): Promise<void> {
         },
         {
           key: "afterparty_min_bani_per_grad",
-          value: 5000,
+          value: findItem("AFTERPARTY")?.priceBani ?? 5000, // derive from the catalog, don't drift
           note: "afterparty at sunrise, min bani/graduate",
         },
       ])

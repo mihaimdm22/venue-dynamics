@@ -47,6 +47,20 @@ describe("searchKnowledge", () => {
     expect(rows[0]?.embedding).toHaveLength(EMBED_DIM);
     expect(typeof rows[0]?.embedding?.[0]).toBe("number");
   });
+
+  it("excludes rows with a null embedding (the `is not null` filter)", async () => {
+    await tdb.insert(ragChunks).values({ content: "no-embed", embedding: null });
+    const hits = await searchKnowledge(
+      e((i) => (i === 0 ? 1 : 0)),
+      10,
+      tdb,
+    );
+    expect(hits.map((h) => h.content)).not.toContain("no-embed");
+  });
+
+  it("rejects a wrong-dimension query embedding before it hits Postgres", async () => {
+    await expect(searchKnowledge([1, 2, 3], 5, tdb)).rejects.toThrow(/expects 1536 numbers, got 3/);
+  });
 });
 
 describe("toVectorLiteral (shared validation)", () => {

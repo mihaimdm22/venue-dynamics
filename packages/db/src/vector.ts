@@ -56,11 +56,12 @@ export async function searchKnowledge(
   conn: Executable = db(),
 ): Promise<KnowledgeHit[]> {
   const lit = toVectorLiteral(queryEmbedding, EMBED_DIM);
+  const limit = Math.min(Math.max(1, Math.trunc(k)), 100); // clamp top-k before it hits a request boundary
   const q = sql`select id, content, source, (embedding <=> ${lit}::vector) as distance
                 from rag_chunks
                 where embedding is not null
                 order by distance asc
-                limit ${k}`;
+                limit ${limit}`;
   const res = await conn.execute(q);
   const rows = (Array.isArray(res) ? res : ((res as { rows?: unknown[] }).rows ?? [])) as Array<{
     id: number;
