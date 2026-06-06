@@ -6,8 +6,6 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { AppShell } from "@/components/shell/app-shell";
-
 import { display, mono, sans } from "./fonts";
 
 export const metadata: Metadata = {
@@ -42,9 +40,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     // No `dark` on <html>: body stays light so legacy pages remain legible; the nav scopes its own dark.
     <html lang={locale} className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body>
-        <NextIntlClientProvider messages={messages}>
-          <AppShell locale={locale}>{children}</AppShell>
-        </NextIntlClientProvider>
+        {/* The app-switcher chrome (AppShell) lives in the (class)/(admin)/order route-group
+            layouts; the public marketing landing renders its own SiteHeader. Keeping it out of the
+            root layout prevents a second navigation bar from stacking on top of the landing. */}
+        <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

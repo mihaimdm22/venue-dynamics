@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-const ROUTES = ["/", "/concierge", "/admin", "/order/demo"];
+// The app-switcher chrome (AppShell) is scoped to the app surfaces; the public landing ("/")
+// has its own marketing SiteHeader and is asserted in landing.spec.ts instead.
+const ROUTES = ["/concierge", "/admin", "/order/demo"];
 
 for (const route of ROUTES) {
   test(`app shell renders on ${route}`, async ({ page }) => {

@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 test("app-switcher navigates and sets active state", async ({ page }) => {
-  await page.goto("/");
+  // Start on an app surface (the app-switcher nav lives there, not on the marketing landing).
+  await page.goto("/admin");
   await page.getByRole("link", { name: "Concierge" }).first().click();
   await expect(page).toHaveURL(/\/concierge$/);
   await expect(page.getByRole("link", { name: "Concierge" }).first()).toHaveAttribute(
@@ -30,7 +31,8 @@ test("locale toggle switches EN to RO (cookie + aria-pressed)", async ({ page })
 
 test("mobile Sheet opens and closes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  // The app-shell mobile Sheet is on the app surfaces (the landing has its own marketing mobile nav).
+  await page.goto("/concierge");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Open menu" }).click();
