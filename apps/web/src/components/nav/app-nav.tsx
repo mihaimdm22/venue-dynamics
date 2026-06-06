@@ -13,7 +13,10 @@ export function AppNav({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
   return (
     // `dark` scopes the Apogee dark tokens to the nav subtree → dark Ink chrome over a light body.
-    <header className="dark border-border bg-background/80 text-foreground sticky top-0 z-40 border-b backdrop-blur">
+    <header
+      id="app-nav"
+      className="dark border-border bg-background/80 text-foreground sticky top-0 z-40 border-b backdrop-blur"
+    >
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <BrandMark />

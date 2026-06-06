@@ -2,8 +2,10 @@
   "name": "venue-dynamics",
   "version": "0.1.1",
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
     "@commitlint/cli": "^21.0.2",
     "@commitlint/config-conventional": "^21.0.2",
+    "@playwright/test": "^1.49.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@testing-library/user-event": "^14.6.1",
@@ -62,6 +64,9 @@
     "db:studio": "pnpm --filter @venue/db studio",
     "dev": "turbo run dev",
     "doctor": "tsx scripts/doctor.ts",
+    "e2e": "playwright test",
+    "e2e:report": "playwright show-report",
+    "e2e:ui": "playwright test --ui",
     "embed-knowledge": "pnpm --filter @venue/scraper embed",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -75,6 +80,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "turbo run typecheck",
+    "typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
     "verify": "pnpm typecheck && pnpm lint && pnpm test"
   }
 }
