@@ -1,6 +1,6 @@
 {
   "name": "venue-dynamics",
-  "version": "0.1.2",
+  "version": "0.7.0",
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",
     "@commitlint/cli": "^21.0.2",
@@ -62,6 +62,8 @@
     "db:generate": "pnpm --filter @venue/db generate",
     "db:migrate": "pnpm --filter @venue/db migrate",
     "db:push": "pnpm --filter @venue/db push",
+    "db:reset": "pnpm --filter @venue/db reset",
+    "db:reset:local": "pnpm --filter @venue/db reset:local",
     "db:seed": "pnpm --filter @venue/db seed",
     "db:studio": "pnpm --filter @venue/db studio",
     "dev": "turbo run dev",
