@@ -2,8 +2,9 @@ name: Deploy (Vercel)
 
 # Primary deploy path is Vercel's Git integration (connect the repo in the Vercel
 # dashboard → preview-per-PR + production-on-main, zero CI secrets). This workflow
-# is a CLI fallback: it stays inert unless VERCEL_TOKEN + VERCEL_PROJECT_ID secrets
-# are set, so it never races a double deploy by default. See docs/deploy/neon-vercel.md.
+# is a CLI fallback that stays INERT unless VERCEL_TOKEN + VERCEL_PROJECT_ID secrets
+# are set. If you enable it, turn OFF Vercel's automatic Git deploys in the dashboard
+# first — otherwise both paths deploy the same PR/commit. See docs/deploy/neon-vercel.md.
 
 on:
   push:

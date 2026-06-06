@@ -20,7 +20,9 @@ the AI provider. Env values are **never** committed here — only variable **nam
    **Production**. No CI secrets needed — Vercel's Git integration drives both.
 
 CI (`.github/workflows/deploy.yml`) is a **fallback** only: it stays inert unless
-`VERCEL_TOKEN` + `VERCEL_PROJECT_ID` repo secrets exist, so it won't double-deploy.
+`VERCEL_TOKEN` + `VERCEL_PROJECT_ID` repo secrets exist. If you enable the CLI path,
+**turn off Vercel's automatic Git deploys** in the dashboard first — otherwise both
+the Git integration and the workflow deploy the same PR/commit (two previews per PR).
 
 ## 2. Environment variables (names only)
 

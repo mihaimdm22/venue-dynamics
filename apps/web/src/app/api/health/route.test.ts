@@ -39,7 +39,7 @@ describe("GET /api/health", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toMatchObject({ status: "ok", db: "up" });
-    expect(neonMock).toHaveBeenCalledWith("postgres://user:pass@host/db");
+    expect(neonMock.mock.calls[0]![0]).toBe("postgres://user:pass@host/db");
   });
 
   it("reports db: down (503) when the query rejects", async () => {
@@ -50,6 +50,17 @@ describe("GET /api/health", () => {
     expect(res.status).toBe(503);
     const body = await res.json();
     expect(body).toMatchObject({ status: "degraded", db: "down" });
+  });
+
+  it("reports db: down (503) when the driver throws on a malformed URL (no unhandled 500)", async () => {
+    process.env.DATABASE_URL = "not-a-valid-url";
+    neonMock.mockImplementation(() => {
+      throw new Error("Database connection string provided to `neon()` is not a valid URL");
+    });
+
+    const res = await GET(req());
+    expect(res.status).toBe(503);
+    expect((await res.json()).db).toBe("down");
   });
 
   it("reports db: down (503) when the ping exceeds the timeout", async () => {

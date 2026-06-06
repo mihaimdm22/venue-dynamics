@@ -22,18 +22,20 @@ type RouteHandler = (req: Request) => Promise<Response> | Response;
 
 /**
  * Wrap a route handler so every response is logged with method/path/status and
- * the wall-clock duration. The handler's response is returned untouched.
+ * the wall-clock duration. The handler's response is returned untouched. If the
+ * handler throws, a `status: 500` line is still logged and the error re-thrown —
+ * the error path is exactly when a request log matters most.
  */
 export function withRequestLog(path: string, handler: RouteHandler): RouteHandler {
   return async (req: Request): Promise<Response> => {
     const start = Date.now();
-    const res = await handler(req);
-    logRequest({
-      method: req.method,
-      path,
-      status: res.status,
-      durationMs: Date.now() - start,
-    });
-    return res;
+    try {
+      const res = await handler(req);
+      logRequest({ method: req.method, path, status: res.status, durationMs: Date.now() - start });
+      return res;
+    } catch (err) {
+      logRequest({ method: req.method, path, status: 500, durationMs: Date.now() - start });
+      throw err;
+    }
   };
 }

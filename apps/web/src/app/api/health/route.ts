@@ -7,7 +7,7 @@ import { withRequestLog } from "@/lib/request-log";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Bound the DB ping so a stalled connection can never hang the function. */
+/** Bound the DB ping response and abort the underlying fetch after this long. */
 const DB_PING_TIMEOUT_MS = 2_500;
 
 type DbStatus = "up" | "down" | "skipped";
@@ -15,15 +15,21 @@ type DbStatus = "up" | "down" | "skipped";
 /**
  * Driver-level `select 1` against DATABASE_URL. Reads `process.env` directly
  * (NOT env.ts — that validator throws on a bad env, which would crash the probe
- * we want to report "down"). Independent of @venue/db (lane I1).
+ * we want to report "down"). Independent of @venue/db (lane I1). Everything that
+ * can throw — including `neon()` rejecting a malformed URL — is inside the try, so
+ * a bad env reports "down", never an unhandled 500.
  */
 async function pingDb(url: string): Promise<DbStatus> {
-  const sql = neon(url);
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error("health: db ping timed out")), DB_PING_TIMEOUT_MS);
-  });
   try {
+    const sql = neon(url, { fetchOptions: { signal: controller.signal } });
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new Error("health: db ping timed out"));
+      }, DB_PING_TIMEOUT_MS);
+    });
     await Promise.race([Promise.resolve(sql`select 1`), timeout]);
     return "up";
   } catch {

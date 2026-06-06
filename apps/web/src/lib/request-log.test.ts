@@ -37,4 +37,16 @@ describe("withRequestLog", () => {
     expect(typeof fields.durationMs).toBe("number");
     expect(fields.durationMs).toBeGreaterThanOrEqual(0);
   });
+
+  it("logs a 500 line and re-throws when the wrapped handler throws", async () => {
+    const boom = new Error("handler exploded");
+    const wrapped = withRequestLog("/api/boom", () => {
+      throw boom;
+    });
+    await expect(wrapped(new Request("https://x.test/api/boom", { method: "GET" }))).rejects.toBe(
+      boom,
+    );
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(info.mock.calls[0]![0]).toMatchObject({ method: "GET", path: "/api/boom", status: 500 });
+  });
 });
