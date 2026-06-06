@@ -13,4 +13,5 @@ export * from "./artists"; // ARTISTS, findArtist, type ArtistSlug
 export * from "./config"; // THRESHOLDS, CATALOG_CONFIG, DISCOUNT_RULES
 export * from "./items"; // CATALOG, findItem, PACKAGES, type Sku
 export * from "./photo-locations"; // PHOTO_LOCATIONS, findPhotoLocation, type PhotoLocationSlug
+export * from "./validate"; // validateCatalog
 export * from "./venues"; // BANQUET_VENUES, findVenue, type VenueSlug

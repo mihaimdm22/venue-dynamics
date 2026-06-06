@@ -4,6 +4,8 @@ import {
   ARTISTS,
   BANQUET_VENUES,
   CATALOG,
+  CATALOG_CONFIG,
+  DISCOUNT_RULES,
   findArtist,
   findItem,
   findPhotoLocation,
@@ -11,6 +13,8 @@ import {
   PACKAGES,
   PHOTO_LOCATIONS,
   THRESHOLDS,
+  validateCatalog,
+  validateRows,
 } from "./index";
 import {
   artistSchema,
@@ -112,5 +116,35 @@ describe("catalog datasets (venues / photo-locations / artists)", () => {
     // fees are stored as euro-cents; the engine (I4) owns the rounding — these are sanity checks only.
     expect(findArtist("inna")?.feeEurCents).toBe(2_200_000); // €22,000
     expect(findArtist("antonia")?.feeEurCents).toBe(750_000); // €7,500 → 250 RON/grad at 150
+  });
+});
+
+describe("catalog config + validation", () => {
+  it("validateCatalog() validates every dataset at once", () => {
+    expect(validateCatalog()).toEqual({ ok: true, errors: [] });
+  });
+
+  it("validateRows() reports errors for invalid rows (failure path)", () => {
+    const errs = validateRows("CATALOG", [{ sku: "X" }], catalogItemSchema);
+    expect(errs).toHaveLength(1);
+    expect(errs[0]).toContain("CATALOG[0]");
+    expect(validateRows("CATALOG", [], catalogItemSchema)).toEqual([]);
+  });
+
+  it("config re-exports the FROZEN contract rates (no redefinition)", () => {
+    expect(CATALOG_CONFIG.eurDisplayRate).toBe(5.0);
+    expect(CATALOG_CONFIG.vatRatePct).toBe(21);
+    expect(CATALOG_CONFIG.currency).toBe("RON");
+  });
+
+  it("discount rules are inert config rows the engine may read", () => {
+    expect(DISCOUNT_RULES.find((d) => d.code === "EARLY_BIRD")?.value).toBe(5);
+    expect(DISCOUNT_RULES.find((d) => d.code === "FREE_ALBUM_DIRIGINTE")?.kind).toBe("free_unit");
+  });
+
+  it("find* helpers return undefined for unknown keys", () => {
+    expect(findVenue("nope")).toBeUndefined();
+    expect(findArtist("nope")).toBeUndefined();
+    expect(findPhotoLocation("nope")).toBeUndefined();
   });
 });
