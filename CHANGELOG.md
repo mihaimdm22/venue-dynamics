@@ -3,6 +3,39 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [0.8.0] - 2026-06-06
+
+Platform + ops layer (lane I8): deploy, CI/CD, reliability, observability.
+
+### Added
+
+- **`/api/health`** route: `{ status, db, version, region, ts }` — driver-level `select 1` DB ping
+  (2.5s timeout, reads `process.env` directly so a bad env reports `down` instead of crashing) when
+  `DATABASE_URL` is set, healthy stub (`db: "skipped"`) otherwise; `503` on `db: "down"`.
+- **Next.js reliability surfaces** so the demo never white-screens: `error.tsx`, `global-error.tsx`,
+  `not-found.tsx`, `loading.tsx`.
+- **Observability**: `lib/request-log.ts` (`logRequest` + `withRequestLog`) over the existing pino
+  logger; `@vercel/analytics` + `@vercel/speed-insights` mounted in `layout.tsx`.
+- **Vercel deploy**: `vercel.json` (nextjs, pnpm+turbo build, `fra1` region) + a secret-gated
+  `deploy.yml` CLI fallback; Git integration documented as the primary path.
+- **Neon–Vercel docs** (`docs/deploy/neon-vercel.md`): branch-per-preview, env var **names**
+  (anchored to `env.ts`), migrations-on-deploy, scraper-cron contract, ops surfaces.
+- **Team hygiene**: `.gitattributes`, `.github/CODEOWNERS`, PR template, `CONTRIBUTING.md`,
+  `.vscode/{extensions,settings}.json`.
+- Real tests for the health route, reliability pages, and request-log util (≥90% coverage on added code).
+
+### Changed
+
+- CI (`ci.yml`): documented placeholder for `pnpm coverage` (90% gate) + `pnpm test:e2e`.
+- `turbo.json`: added a `test` task and declared `globalEnv`/`env` (incl. `NEXT_PUBLIC_*` on `build`).
+
+### Fixed
+
+- **`vitest.config.ts`**: repaired a syntax-breaking bad-merge artifact (duplicate `import`s +
+  duplicate `test`/`coverage` keys) that left the root test config unparseable on `main` — `pnpm
+test`/`coverage`/`verify` could not run at all. Restored I7's canonical harness and added the I8
+  source files to `coverage.include`. (Owner: I7.)
+
 ## [0.7.0] - 2026-06-06
 
 Testing & QA harness + the enforced ≥90% **real**-coverage gate (lane I7). Dev-tooling only — no
@@ -35,6 +68,7 @@ clear the gate.
   ephemeral-Postgres db pattern, and how to run every layer.
 - Scripts for I8's CI: `pnpm test:e2e`, `pnpm test:e2e:install`, `pnpm eval`, `pnpm eval:view`
   (`pnpm test` / `pnpm coverage` already existed; `coverage` now enforces the gate).
+
 ## [0.6.0] - 2026-06-06
 
 Security hardening (lane I6) — the two most contended seams (`middleware.ts`, `env.ts`) plus a coherent security baseline the other lanes inherit. No new product surface.
@@ -146,6 +180,7 @@ Initial monorepo skeleton for the Graduation Concierge (Apogee by Venew Dynamics
 - ESLint import boundary scoped to `packages/core`/`catalog` (no longer warns app imports).
 - `/api/chat` validates input; `env.ts` fails with a clear message; `vector.ts` validates dimension.
 
+[0.8.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.8.0
 [0.7.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.2
 [0.6.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.2
 [0.5.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.2.0

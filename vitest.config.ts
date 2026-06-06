@@ -14,6 +14,10 @@ import { defineConfig } from "vitest/config";
  *
  * The coverage gate (the headline) lives here at the root so the number is honest and merged across
  * projects. See TESTING.md for the threshold policy + every documented exclusion.
+ *
+ * NOTE (I8): reconstructed after a bad merge left this file with duplicate imports + keys (parse
+ * error) on main. Restored I7's canonical harness and added the I8 platform/ops source files to the
+ * coverage `include`. Ownership stays with I7.
  */
 
 // apps/web uses the `@/*` -> src alias; only apps/web does, so it is safe to set globally.
@@ -27,13 +31,6 @@ const COVERAGE_THRESHOLDS = {
   branches: 85,
 } as const;
 
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vitest/config";
-
-// Foundational test wiring (TODOS Tier 1): two projects so `pnpm test` runs the
-// pure-node engine tests AND the jsdom component tests in one pass.
-//   - node: packages/** (pricing engine, etc.)
-//   - web:  apps/web/** React components in jsdom (Testing Library)
 export default defineConfig({
   test: {
     projects: [
@@ -48,10 +45,6 @@ export default defineConfig({
             "packages/ai/**/*.test.ts",
             "apps/web/**/*.test.ts",
           ],
-        test: {
-          name: "node",
-          include: ["packages/**/*.test.{ts,tsx}"],
-          environment: "node",
         },
       },
       {
@@ -63,12 +56,6 @@ export default defineConfig({
           globals: true,
           setupFiles: ["./test/setup-dom.ts"],
           include: ["packages/ui/**/*.test.{ts,tsx}", "apps/web/**/*.test.tsx"],
-        test: {
-          name: "web",
-          include: ["apps/web/**/*.test.{ts,tsx}"],
-          environment: "jsdom",
-          globals: true,
-          setupFiles: ["./apps/web/vitest.setup.ts"],
         },
       },
     ],
@@ -95,6 +82,13 @@ export default defineConfig({
         "apps/web/src/app/(admin)/admin/page.tsx",
         "apps/web/src/app/(class)/concierge/page.tsx",
         "apps/web/src/app/order/[id]/page.tsx",
+        // I8 — platform/ops (health route, reliability pages, request-log util):
+        "apps/web/src/app/api/health/route.ts",
+        "apps/web/src/app/error.tsx",
+        "apps/web/src/app/global-error.tsx",
+        "apps/web/src/app/not-found.tsx",
+        "apps/web/src/app/loading.tsx",
+        "apps/web/src/lib/request-log.ts",
       ],
       // Documented exclusions (see TESTING.md §Exclusions — NOT a coverage cheat):
       //  - barrels (export-only) carry no behavior;        - generated drizzle SQL/meta;
@@ -129,10 +123,6 @@ export default defineConfig({
         "packages/ui/**": { ...COVERAGE_THRESHOLDS },
         "apps/web/**": { ...COVERAGE_THRESHOLDS },
       },
-      reporter: ["text", "text-summary"],
-      // Scope coverage to the lane I5 marketing module (escaped route-group parens).
-      include: ["apps/web/src/app/\\(marketing\\)/**/*.{ts,tsx}"],
-      exclude: ["**/*.test.{ts,tsx}", "**/layout.tsx", "**/fonts.ts"],
     },
   },
 });
