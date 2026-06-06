@@ -41,6 +41,12 @@ describe("searchKnowledge", () => {
     expect(hits).toHaveLength(1);
     expect(hits[0]!.content).toBe("near");
   });
+
+  it("round-trips an embedding through the typed vector column (fromDriver)", async () => {
+    const rows = await tdb.select({ embedding: ragChunks.embedding }).from(ragChunks).limit(1);
+    expect(rows[0]?.embedding).toHaveLength(EMBED_DIM);
+    expect(typeof rows[0]?.embedding?.[0]).toBe("number");
+  });
 });
 
 describe("toVectorLiteral (shared validation)", () => {

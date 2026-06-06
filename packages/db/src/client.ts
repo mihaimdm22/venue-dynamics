@@ -1,5 +1,5 @@
 import { neon, neonConfig, Pool } from "@neondatabase/serverless";
-import { drizzle as drizzleHttp } from "drizzle-orm/neon-http";
+import { drizzle as drizzleHttp, type NeonHttpDatabase } from "drizzle-orm/neon-http";
 import { drizzle as drizzleServerless, type NeonDatabase } from "drizzle-orm/neon-serverless";
 import ws from "ws";
 
@@ -9,9 +9,9 @@ import * as schema from "./schema";
 // (Vercel Node functions, tsx scripts). Edge provides one natively.
 neonConfig.webSocketConstructor = ws;
 
-let _read: ReturnType<typeof drizzleHttp> | undefined;
+let _read: NeonHttpDatabase<typeof schema> | undefined;
 let _pool: Pool | undefined;
-let _tx: ReturnType<typeof drizzleServerless> | undefined;
+let _tx: NeonDatabase<typeof schema> | undefined;
 
 /** Read client (HTTP) — fast, serverless-friendly, NO transactions. */
 export function db() {
@@ -40,6 +40,9 @@ export async function closeDb() {
   _pool = undefined;
   _tx = undefined;
 }
+
+/** The serverless Drizzle database type (our read/seed helpers accept a PGlite handle too). */
+export type Database = NeonDatabase<typeof schema>;
 
 /** The Drizzle transaction handle a transaction() callback receives. */
 export type DbTransaction = Parameters<

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { db, transaction, txDb } from "./client";
 import { bookingLines, bookings } from "./schema";
@@ -64,5 +64,27 @@ describe("client singletons", () => {
     } finally {
       if (saved !== undefined) process.env.DATABASE_URL = saved;
     }
+  });
+});
+
+describe("client singletons (construction)", () => {
+  const saved = process.env.DATABASE_URL;
+  afterEach(async () => {
+    if (saved === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = saved;
+    vi.resetModules();
+  });
+
+  it("builds + memoizes the read/tx clients when DATABASE_URL is set, then closeDb tears down", async () => {
+    vi.resetModules();
+    process.env.DATABASE_URL = "postgresql://u:p@localhost:5432/db";
+    const c = await import("./client");
+    const read = c.db();
+    expect(read).toBeTruthy();
+    expect(c.db()).toBe(read); // memoized branch
+    const tx = c.txDb();
+    expect(tx).toBeTruthy();
+    expect(c.txDb()).toBe(tx); // memoized branch
+    await c.closeDb(); // ends the pool (the non-no-op closeDb path)
   });
 });

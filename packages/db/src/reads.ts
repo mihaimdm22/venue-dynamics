@@ -1,7 +1,4 @@
-import type { NeonDatabase } from "drizzle-orm/neon-serverless";
-
-import { db } from "./client";
-import type * as schema from "./schema";
+import { type Database, db } from "./client";
 import { artists, items, photoLocations, venues } from "./schema";
 
 /**
@@ -9,7 +6,7 @@ import { artists, items, photoLocations, venues } from "./schema";
  * from the DB (not just the in-memory @venue/catalog). `conn` defaults to the
  * serverless read client; tests inject a PGlite handle.
  */
-type Reader = Pick<NeonDatabase<typeof schema>, "select">;
+type Reader = Pick<Database, "select">;
 
 export const getItems = (conn: Reader = db()) => conn.select().from(items);
 export const getVenues = (conn: Reader = db()) => conn.select().from(venues);
