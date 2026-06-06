@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Landing smoke against the Apogee Neon rebrand (static page served at "/" via a rewrite).
- * The page copy is injected by its own inline script and defaults to Romanian; we pin `?lang=en`
- * so assertions are deterministic English. The primary CTAs link into the app (/concierge).
+ * Landing smoke against the Apogee Neon rebrand (now a React page at "/"). The copy defaults to
+ * Romanian; we pin `?lang=en` so assertions are deterministic English. The primary CTAs link
+ * into the app (/concierge).
  */
 test("landing renders the hero", async ({ page }) => {
   await page.goto("/?lang=en");

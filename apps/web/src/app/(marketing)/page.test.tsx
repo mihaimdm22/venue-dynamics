@@ -1,20 +1,43 @@
 import "@testing-library/jest-dom/vitest";
 
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import Landing from "./page";
 
+beforeEach(() => {
+  try {
+    localStorage.clear();
+  } catch {
+    /* localStorage unavailable */
+  }
+});
+afterEach(cleanup);
+
 describe("landing page", () => {
-  it("renders the brand line and the two entry CTAs that the navbar/e2e rely on", () => {
+  it("renders the Romanian hero headline by default", () => {
     render(<Landing />);
-    expect(screen.getByRole("heading", { name: /Every event has a peak/i })).toBeInTheDocument();
-    // The page repeats the entry CTAs (header + hero); every instance must point to its route.
-    const planLinks = screen.getAllByRole("link", { name: "Start planning" });
-    expect(planLinks.length).toBeGreaterThan(0);
-    planLinks.forEach((link) => expect(link).toHaveAttribute("href", "/concierge"));
-    const adminLinks = screen.getAllByRole("link", { name: "Star Global admin" });
-    expect(adminLinks.length).toBeGreaterThan(0);
-    adminLinks.forEach((link) => expect(link).toHaveAttribute("href", "/admin"));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      /planificată într-o singură conversație/i,
+    );
+  });
+
+  it("wires every 'Start a plan' CTA to the concierge", () => {
+    render(<Landing />);
+    const ctas = screen.getAllByRole("link", { name: "Începe un plan" });
+    expect(ctas.length).toBeGreaterThan(0);
+    for (const cta of ctas) {
+      expect(cta).toHaveAttribute("href", "/concierge");
+    }
+  });
+
+  it("toggles the visible copy to English", async () => {
+    const user = userEvent.setup();
+    render(<Landing />);
+    await user.click(screen.getByRole("button", { name: "EN" }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      /Graduation,\s*planned in one conversation/i,
+    );
   });
 });

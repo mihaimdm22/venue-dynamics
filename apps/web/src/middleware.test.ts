@@ -78,18 +78,14 @@ describe("middleware: public routes", () => {
   });
 });
 
-describe("middleware: rebrand landing exemption", () => {
-  // The static Apogee Neon landing ("/", the html, and its theme CSS) is exempt from the nonce
-  // CSP so its inline <script> and Google-fonts @import work; baseline headers still apply.
-  for (const path of ["/", "/apogee-neon-rebrand.html", "/themes/theme-a-midnight-neon.css"]) {
-    it(`serves ${path} with baseline headers but NO CSP`, async () => {
-      const res = await middleware(request(path));
-      expect(res.status).not.toBe(401);
-      expect(res.headers.get("X-Frame-Options")).toBe("DENY");
-      expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
-      expect(res.headers.get("Content-Security-Policy")).toBeNull();
-    });
-  }
+describe("middleware: landing route", () => {
+  // The landing ("/") is now a normal React route (the static-HTML rewrite + its CSP
+  // exemption are gone), so it gets the full nonce CSP like every other functional surface.
+  it("serves / with the full nonce CSP and security headers", async () => {
+    const res = await middleware(request("/"));
+    expect(res.status).not.toBe(401);
+    expectSecurityHeaders(res.headers);
+  });
 });
 
 describe("middleware: rate limiting /api/chat", () => {

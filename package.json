@@ -1,6 +1,6 @@
 {
   "name": "venue-dynamics",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",
     "@commitlint/cli": "^21.0.2",

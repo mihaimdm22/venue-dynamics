@@ -3,6 +3,29 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.1.2] - 2026-06-06
+
+Reimplement the Apogee Neon landing as a real Next.js page (replacing the static-HTML rewrite). Marketing surface only; same design, no product logic changed.
+
+### Changed
+
+- **Landing is now a React/Next page** (`apps/web/src/app/(marketing)/page.tsx` →
+  `components/apogee-landing.tsx` + scoped `apogee-landing.css`) instead of a static HTML file
+  served via rewrite. Faithful port of `brand/apogee-neon-rebrand.html`: RO default with an EN
+  navbar toggle, all sections, mobile nav. The packages section freezes centered in the viewport
+  ("Ceremony, handled") while the add-on rail translates inside a same-height framed window,
+  clipped top and bottom (pure-measure JS; degrades to a stacked column under 1080px or
+  reduced-motion). Marketing display face switched to **Sora** (`(marketing)/fonts.ts`) to match
+  the Midnight Neon brand.
+- **`/` now gets the full nonce CSP** like every other route. The `next.config.ts` `beforeFiles`
+  rewrite and the `middleware.ts` CSP exemption for the static landing are removed — the React
+  page needs no inline-script carve-out.
+
+### Removed
+
+- `apps/web/public/apogee-neon-rebrand.html` and `apps/web/public/themes/theme-a-midnight-neon.css`
+  (the static landing + theme, now superseded by the React implementation).
+
 ## [1.1.1] - 2026-06-06
 
 Apogee Neon rebrand landing + the simplified hackathon MVP plan. Marketing surface only; no product logic changed.
