@@ -53,7 +53,8 @@ export type DbTransaction = Parameters<
  * Run work inside a DB transaction so a booking + N lines commit atomically (and roll
  * back together on error). Uses the WebSocket Pool (txDb) by default; tests inject a
  * PGlite-backed handle. The Pool holds one dedicated backend per transaction, so this
- * is safe on Neon's pooled endpoint. NEVER pass db() — neon-http has no transactions.
+ * is safe on Neon's pooled endpoint. Pass txDb() (or a PGlite handle in tests); the guard
+ * rejects a handle with no transaction support, and db() (neon-http) throws on transactions.
  */
 export async function transaction<T, TxArg = DbTransaction>(
   fn: (tx: TxArg) => Promise<T>,

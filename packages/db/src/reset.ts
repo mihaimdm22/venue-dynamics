@@ -19,6 +19,8 @@ export function assertResettable(url: string): void {
       "Refusing destructive db:reset — set DB_RESET_ALLOW=1 to confirm (this DROPs the public schema).",
     );
   }
+  // Best-effort secondary defense (a typical Neon prod host has no "prod" token). The real
+  // guards are the DB_RESET_ALLOW opt-in above + runReset() using DATABASE_URL_UNPOOLED only.
   if (process.env.NODE_ENV === "production" || /prod/i.test(url)) {
     throw new Error(
       "Refusing db:reset against a production target (NODE_ENV=production or 'prod' in the URL).",

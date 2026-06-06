@@ -1,5 +1,6 @@
 /* Zero-cloud reset: migrate + seed a LOCAL persisted PGlite DB (no Neon needed).
  * Run with: pnpm db:reset:local — lets a teammate clone and see real data offline. */
+import { rm } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,14 +20,18 @@ const dataDir = resolve(here, "../.pglite");
 
 /** Drop -> migrate -> seed a persisted PGlite database; returns the seeded item count. */
 export async function runResetLocal(): Promise<number> {
+  // True reset: wipe the persisted dir so a re-run starts from an empty DB. (DROP SCHEMA public
+  // would leave drizzle's migration journal behind, making migrate a no-op on the 2nd run.)
+  await rm(dataDir, { recursive: true, force: true });
   const client = await PGlite.create(dataDir, { extensions: { vector } });
-  const db = drizzle(client, { schema });
-  await client.exec("DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;");
-  await migrate(db, { migrationsFolder });
-  await seedDatabase(db as unknown as NeonDatabase<typeof schema>);
-  const count = (await db.select().from(items)).length;
-  await client.close();
-  return count;
+  try {
+    const db = drizzle(client, { schema });
+    await migrate(db, { migrationsFolder });
+    await seedDatabase(db as unknown as NeonDatabase<typeof schema>);
+    return (await db.select().from(items)).length;
+  } finally {
+    await client.close(); // always release the WASM client, even if migrate/seed throws
+  }
 }
 
 const isMain = process.argv[1] === fileURLToPath(import.meta.url);
