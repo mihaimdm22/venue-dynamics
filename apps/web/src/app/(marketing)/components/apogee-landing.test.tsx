@@ -77,6 +77,13 @@ describe("ApogeeLanding interactions", () => {
     render(<ApogeeLanding />);
     fireEvent.scroll(window);
 
+    // The stage must carry `is-pinned` as a SEPARATE class token — the CSS freeze rules
+    // (`.pkg__stage.is-pinned …`) depend on it. A missing space ("pkg__stageis-pinned")
+    // silently disables the sticky pin + overflow clipping, so assert the real token.
+    const stage = document.querySelector(".pkg__stage") as HTMLElement;
+    expect(stage).toBeTruthy();
+    expect(stage.classList.contains("is-pinned")).toBe(true);
+
     const frame = document.querySelector(".pkg__window") as HTMLElement;
     expect(frame).toBeTruthy();
     // The pinned frame gets an explicit inline height, proving the measure path ran.

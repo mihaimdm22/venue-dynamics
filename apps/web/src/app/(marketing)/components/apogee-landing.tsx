@@ -482,7 +482,7 @@ export function ApogeeLanding() {
       </a>
 
       {/* ============== NAV ============== */}
-      <header className={`nav${scrolled ? "is-scrolled" : ""}`} id="nav">
+      <header className={`nav ${scrolled ? "is-scrolled" : ""}`} id="nav">
         <div className="nav__inner container">
           <a href="#top" className="logo" aria-label="Apogee — Concierge de Absolvire">
             <LogoMark withDefs />
@@ -493,7 +493,7 @@ export function ApogeeLanding() {
           </a>
 
           <nav
-            className={`nav__links${menuOpen ? "is-open" : ""}`}
+            className={`nav__links ${menuOpen ? "is-open" : ""}`}
             id="navLinks"
             aria-label="Principal"
           >
@@ -626,7 +626,7 @@ export function ApogeeLanding() {
                 under 1080px or reduced-motion it degrades to a normal stacked column. */}
             <div
               ref={pkgStageRef}
-              className={`pkg__stage${pkg.pinned ? "is-pinned" : ""}`}
+              className={`pkg__stage ${pkg.pinned ? "is-pinned" : ""}`}
               style={pkg.pinned ? { height: pkg.winH + pkg.travel } : undefined}
             >
               <div
