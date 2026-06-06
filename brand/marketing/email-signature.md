@@ -22,9 +22,9 @@ its URL below. Keep it compact; one accent only.
       <div style="font-size:13px;color:#5A6488;">[Title] · Venew Dynamics</div>
       <div style="font-size:13px;margin-top:4px;">
         <a
-          href="[https://apogee.events]"
+          href="https://www.sussur.online"
           style="color:#4C3CD0;text-decoration:none;font-weight:600;"
-          >apogee.events</a
+          >sussur.online</a
         >
         <span style="color:#AEB4CC;">·</span>
         <a href="mailto:[name@venew.dev]" style="color:#5A6488;text-decoration:none;"
@@ -44,7 +44,7 @@ its URL below. Keep it compact; one accent only.
 ```
 [Full Name]
 [Title] · Venew Dynamics
-apogee.events · [name@venew.dev]
+sussur.online · [name@venew.dev]
 Every event has a peak.
 ```
 

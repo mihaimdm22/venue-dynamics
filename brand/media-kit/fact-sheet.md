@@ -13,7 +13,7 @@
 | **Platform**       | Web app (Next.js + Vercel AI SDK), shareable links + QR                                                      |
 | **Stage**          | Working product / launching `[date]`                                                                         |
 | **HQ**             | `[City]`, Romania                                                                                            |
-| **Website**        | `[apogee.events — placeholder]`                                                                              |
+| **Website**        | https://www.sussur.online                                                                                   |
 | **Contact**        | `[press@venew.dev — placeholder]`                                                                            |
 
 ## What it does
