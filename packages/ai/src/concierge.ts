@@ -15,6 +15,7 @@ import { z } from "zod";
 
 import { catalogFactsBlock, SYSTEM_PROMPT } from "./prompts";
 import { selectConciergeModel } from "./provider";
+import type { RetrieverFn } from "./rag";
 import { buildConciergeTools, PACKAGE_SKUS, type ToolContext } from "./tools";
 
 export interface ConciergeDeps {
@@ -23,9 +24,29 @@ export interface ConciergeDeps {
   /** Injectable for tests; defaults to the OpenRouter model when a key is present. */
   model?: LanguageModel;
   apiKey?: string;
+  /** RAG retriever (pgvector over uploaded knowledge). Wired by the app; absent => no grounding. */
+  retrieve?: RetrieverFn;
   /** Where server-side stream/persist errors go. Defaults to console.error. */
   onError?: (error: unknown) => void;
 }
+
+/** Sampling temperature for the agent (env-overridable). Higher = more varied phrasing. */
+function conciergeTemperature(): number {
+  const t = Number(process.env.CONCIERGE_TEMPERATURE ?? "0.7");
+  return Number.isFinite(t) ? Math.min(Math.max(t, 0), 2) : 0.7;
+}
+
+/** Stable FNV-1a hash so offline reply variety is deterministic (same input => same variant). */
+function stableHash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i += 1) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+const pick = <T>(variants: readonly T[], seed: number): T => variants[seed % variants.length] as T;
 
 /** New streaming contract (useChat / DefaultChatTransport sends a UIMessage[]). */
 const bodySchema = z.object({
@@ -83,15 +104,47 @@ export function offlineConciergeTurn(
   if (text.includes("album") && !items.some((i) => i.sku === "ALBUM_I")) {
     items.push({ sku: "ALBUM_I", qty: 1 });
   }
+  if (
+    (text.includes("banquet") || text.includes("banchet")) &&
+    !items.some((i) => i.sku === "BANQUET")
+  ) {
+    items.push({ sku: "BANQUET", qty: 1 });
+  }
 
   const result = applyMutation({ ...cart, classSize, outdoor, items });
-  const reply =
-    result.summary.lines.length === 0
-      ? "Tell me your level, headcount, and a budget and I'll propose a tiered package. (Offline demo mode — set OPENROUTER_API_KEY for the full concierge.)"
-      : `Here's your plan so far: ${result.summary.total.ron.toLocaleString("en-US")} RON` +
-        (result.summary.perGraduate ? ` (${result.summary.perGraduate.ron} RON/graduate).` : ".");
+  const ron = result.summary.total.ron.toLocaleString("en-US");
+  const seed = stableHash(message);
+  let reply: string;
+  if (result.summary.lines.length === 0) {
+    reply = pick(OFFLINE_EMPTY, seed);
+  } else if (result.summary.perGraduate) {
+    const pg = result.summary.perGraduate.ron;
+    reply = pick(OFFLINE_PER_GRAD, seed).replace("{ron}", ron).replace("{pg}", String(pg));
+  } else {
+    reply = pick(OFFLINE_TOTAL, seed).replace("{ron}", ron);
+  }
   return { cart: result.cart, summary: result.summary, violations: result.violations, reply };
 }
+
+// Deterministic offline phrasings (the no-key demo). Variety without an LLM, chosen by a stable
+// hash of the message. Tested invariants: empty replies contain "Offline demo mode"; per-graduate
+// replies contain "RON" and "/graduate".
+const OFFLINE_DEMO_NOTE = "(Offline demo mode — set OPENROUTER_API_KEY for the full concierge.)";
+const OFFLINE_EMPTY: readonly string[] = [
+  `Tell me your level, headcount, and a budget and I'll propose a tiered package. ${OFFLINE_DEMO_NOTE}`,
+  `Let's build your celebration — what's the education level and how many graduates? ${OFFLINE_DEMO_NOTE}`,
+  `Happy to help plan this! Share the level, headcount and a budget and I'll suggest a tier. ${OFFLINE_DEMO_NOTE}`,
+];
+const OFFLINE_PER_GRAD: readonly string[] = [
+  `Here's your plan so far: {ron} RON ({pg} RON/graduate).`,
+  `Shaping up nicely — {ron} RON total, about {pg} RON/graduate.`,
+  `Love it. That's {ron} RON, or {pg} RON/graduate for the promotion.`,
+];
+const OFFLINE_TOTAL: readonly string[] = [
+  `Here's your plan so far: {ron} RON.`,
+  `Looking good — {ron} RON so far.`,
+  `That comes to {ron} RON for now.`,
+];
 
 function writeText(writer: UIMessageStreamWriter, text: string): void {
   writer.write({ type: "text-start", id: "t0" });
@@ -177,6 +230,7 @@ export async function handleConciergeChat(req: Request, deps: ConciergeDeps): Pr
           budget = b;
         },
         getBudget: () => budget,
+        retrieve: deps.retrieve,
       };
 
       const result = streamText({
@@ -185,6 +239,7 @@ export async function handleConciergeChat(req: Request, deps: ConciergeDeps): Pr
         messages: await convertToModelMessages(messages),
         tools: buildConciergeTools(ctx),
         stopWhen: stepCountIs(8),
+        temperature: conciergeTemperature(),
       });
       // Disconnect-safe: drive the MODEL stream to completion regardless of the client
       // (a different stream than the UI response below — no double-consume).

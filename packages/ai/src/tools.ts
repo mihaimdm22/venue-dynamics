@@ -4,6 +4,8 @@ import { applyMutation } from "@venue/core";
 import { tool } from "ai";
 import { z } from "zod";
 
+import { type RetrieverFn, searchKnowledge } from "./rag";
+
 const SKUS = CATALOG.map((i) => i.sku) as [string, ...string[]];
 const PKG_SKUS = CATALOG.filter((i) => i.tierGroup === "package").map((i) => i.sku) as [
   string,
@@ -19,6 +21,7 @@ export const PACKAGE_SKUS: readonly string[] = PKG_SKUS;
 
 /** Exported so tests (and any caller) can validate against the exact tool contracts. */
 export const toolInput = {
+  searchKnowledge: z.object({ query: z.string().min(1) }),
   searchCatalog: z.object({ query: z.string().min(1) }),
   addItem: z.object({ sku: SKU, qty: z.number().int().positive().default(1) }),
   removeItem: z.object({ sku: SKU }),
@@ -39,6 +42,8 @@ export interface ToolContext {
   /** Turn-local budget (the frozen Cart has no budget field). */
   setBudget(baniPerGrad: number): void;
   getBudget(): number | null;
+  /** Optional RAG retriever (pgvector over uploaded knowledge). Absent => searchKnowledge returns []. */
+  retrieve?: RetrieverFn;
 }
 
 const isPkg = (sku: string): boolean => (PKG_SKUS as readonly string[]).includes(sku);
@@ -62,6 +67,16 @@ const withPackage = (cart: Cart, bundle: string): Cart => ({
 
 export function buildConciergeTools(ctx: ToolContext) {
   return {
+    searchKnowledge: tool({
+      description:
+        "Search the uploaded knowledge base (venue sheets, vendor offers, artist riders, photo locations, banquet logistics, policies) for facts to answer the user's question. Read-only. Returns text snippets you must quote — never invent details, and never use these for catalog pricing.",
+      inputSchema: toolInput.searchKnowledge,
+      execute: async ({ query }) => {
+        const snippets = await searchKnowledge(query, { search: ctx.retrieve, topK: 4 });
+        return { snippets: snippets.map((s) => ({ text: s.text, source: s.source ?? null })) };
+      },
+    }),
+
     searchCatalog: tool({
       description: "Search the catalog by keyword (EN/RO) to find selectable items. Read-only.",
       inputSchema: toolInput.searchCatalog,

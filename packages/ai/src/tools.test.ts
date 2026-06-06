@@ -1,6 +1,6 @@
 import type { Cart, MutationResult } from "@venue/contracts";
 import { applyMutation } from "@venue/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { buildConciergeTools, type ToolContext, toolInput } from "./tools";
 
@@ -172,6 +172,24 @@ describe("concierge tools route every mutation through the engine", () => {
     };
     expect(res.confirmed).toBe(true);
     expect(res.summary.total.bani).toBe(applyMutation(h.cart).summary.total.bani);
+  });
+
+  it("searchKnowledge grounds answers via the injected retriever; [] when none is wired", async () => {
+    const h = harness(baseCart());
+    // No retriever -> graceful empty (searchKnowledge helper returns []).
+    const empty = (await call(h.tools.searchKnowledge, { query: "banquet venue" })) as {
+      snippets: unknown[];
+    };
+    expect(empty.snippets).toEqual([]);
+
+    // Inject a retriever -> snippets flow back with their source.
+    h.ctx.retrieve = vi
+      .fn()
+      .mockResolvedValue([{ text: "Crama Rasova seats 180", source: "venues.pdf", score: 0.9 }]);
+    const grounded = (await call(h.tools.searchKnowledge, { query: "banquet venue" })) as {
+      snippets: { text: string; source: string | null }[];
+    };
+    expect(grounded.snippets).toEqual([{ text: "Crama Rasova seats 180", source: "venues.pdf" }]);
   });
 
   it("searchCatalog finds real items by EN/RO keyword", async () => {
