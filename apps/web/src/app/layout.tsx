@@ -1,21 +1,47 @@
 import "./globals.css";
 
+import type { Locale } from "@venue/contracts";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import type { ReactNode } from "react";
 
-export const metadata = {
-  title: "Graduation Concierge — Star Global Academic",
-  description: "Keep Calm & Graduate Like a Star.",
+import { AppShell } from "@/components/shell/app-shell";
+
+import { display, mono, sans } from "./fonts";
+
+export const metadata: Metadata = {
+  title: {
+    default: "Apogee — the event experience platform",
+    template: "%s · Apogee",
+  },
+  description:
+    "Apogee plans any event in a single conversation — the right package, honest math, a clear itemized plan. By Venew Dynamics.",
+  applicationName: "Apogee",
+  manifest: "/site.webmanifest",
+  openGraph: {
+    title: "Apogee — every event has a peak",
+    description: "Plan any event in one conversation. By Venew Dynamics.",
+    siteName: "Apogee",
+    type: "website",
+    images: [{ url: "/apogee-og.png", width: 1200, height: 630, alt: "Apogee" }],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0B1020",
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const locale = await getLocale();
+  const locale = (await getLocale()) as Locale;
   const messages = await getMessages();
   return (
-    <html lang={locale}>
+    // No `dark` on <html>: body stays light so legacy pages remain legible; the nav scopes its own dark.
+    <html lang={locale} className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body>
-        <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>
+          <AppShell locale={locale}>{children}</AppShell>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -8,6 +8,7 @@
     "@venue/core": "workspace:*",
     "@venue/db": "workspace:*",
     "@venue/ui": "workspace:*",
+    "lucide-react": "^0.469.0",
     "next": "^16.2.7",
     "next-intl": "^4.13.0",
     "pino": "^10.3.1",

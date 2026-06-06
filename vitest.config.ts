@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
@@ -25,6 +27,10 @@ export default defineConfig({
       {
         // Components — jsdom + React.
         plugins: [react()],
+        // Mirror apps/web tsconfig `@/*` → apps/web/src (Vitest doesn't read tsconfig paths).
+        resolve: {
+          alias: { "@": fileURLToPath(new URL("./apps/web/src", import.meta.url)) },
+        },
         test: {
           name: "jsdom",
           environment: "jsdom",
