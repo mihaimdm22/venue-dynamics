@@ -112,6 +112,7 @@ export const FIXTURE_ITEMS: FixtureItem[] = [
     priceBani: 9_000,
     unit: "per_graduate",
     tierGroup: null,
+    standalone: true,
   },
   {
     sku: "FLOWERS",
@@ -119,6 +120,7 @@ export const FIXTURE_ITEMS: FixtureItem[] = [
     priceBani: 7_000,
     unit: "per_booking",
     tierGroup: null,
+    standalone: true,
   },
   {
     sku: "TRANSPORT",
@@ -126,6 +128,7 @@ export const FIXTURE_ITEMS: FixtureItem[] = [
     priceBani: 20_000,
     unit: "per_booking",
     tierGroup: null,
+    standalone: true,
   },
 ];
 

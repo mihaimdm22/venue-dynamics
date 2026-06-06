@@ -16,6 +16,8 @@ import type {
 /** Catalog item + R7's any-one-of prerequisite (frozen `requires` is all-of). */
 export interface FixtureItem extends CatalogItem {
   requiresOneOf?: string[];
+  /** A pure add-on (flowers/transport/diploma) that does NOT trigger R1's auto ceremony seat. */
+  standalone?: boolean;
 }
 
 /** A pre-priced bundle. Composition is local metadata (frozen `CatalogItem` has none). */

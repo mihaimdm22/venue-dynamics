@@ -582,3 +582,80 @@ describe("applyMutation (individual) — remaining mutation types & edges", () =
     expect(s.total.bani).toBe(15_000);
   });
 });
+
+// =====================================================================
+// Regressions + discriminators from the pre-landing review.
+describe("engine — pre-landing review hardening", () => {
+  it("R6 is disabled under a bundle even with à-la-carte photo+video on top (tests the !bundle guard)", () => {
+    const s = computeSummary(
+      bcart({
+        items: [
+          { sku: "BUNDLE_CLASSIC", qty: 1 },
+          { sku: "PHOTO_STANDARD", qty: 1 },
+          { sku: "VIDEO_FULL", qty: 1 },
+        ],
+      }),
+      OPTS,
+    );
+    // à-la-carte VIDEO_FULL keeps its full price — the bundle present means no combo (would be 52800 if R6 fired)
+    expect(lineOf(s.lines, "VIDEO_FULL")?.lineTotal.bani).toBe(60_000);
+    expect(s.total.bani).toBe(94_900 + 32_000 + 60_000);
+  });
+
+  it("R1: a standalone-only add (FLOWERS) does NOT auto-add a ceremony seat", () => {
+    const r = applyMutation(bcart({}), { type: "add", sku: "FLOWERS" }, OPTS);
+    expect(qtyOf(r.cart, "CEREMONY_TICKET")).toBe(0); // no overcharge
+    expect(qtyOf(r.cart, "FLOWERS")).toBe(1);
+    expect(r.summary.total.bani).toBe(7_000);
+  });
+
+  it("R8 reject returns a FRESH cart object (no aliasing of the caller's input) plus any other violations", () => {
+    const before = bcart({
+      items: [
+        { sku: "CEREMONY_TICKET", qty: 1 },
+        { sku: "EXTRA_GUEST", qty: 10 },
+        { sku: "AFTER_PARTY", qty: 1 }, // no guestAge → AFTER_PARTY_18_PLUS too
+      ],
+    });
+    const r = applyMutation(before, { type: "add", sku: "EXTRA_GUEST", qty: 1 }, OPTS);
+    expect(r.cart).not.toBe(before); // fresh clone, not the input object
+    expect(r.cart.items).not.toBe(before.items);
+    expect(qtyOf(r.cart, "EXTRA_GUEST")).toBe(10);
+    expect(hasRule(r.violations, "GUEST_CAP")).toBe(true);
+    expect(hasRule(r.violations, "AFTER_PARTY_18_PLUS")).toBe(true); // co-violations preserved
+  });
+
+  it("setQty on an unknown SKU is a no-op (no phantom line)", () => {
+    const r = applyMutation(
+      bcart({ items: [{ sku: "CEREMONY_TICKET", qty: 1 }] }),
+      { type: "setQty", sku: "NOPE", qty: 3 },
+      OPTS,
+    );
+    expect(r.cart.items).toHaveLength(1);
+    expect(qtyOf(r.cart, "NOPE")).toBe(0);
+  });
+
+  it("add of a bundle id routes through setBundle (ceremony provided by the bundle, not duplicated)", () => {
+    const r = applyMutation(bcart({}), { type: "add", sku: "BUNDLE_CLASSIC" }, OPTS);
+    expect(r.cart.items.some((i) => i.sku === "BUNDLE_CLASSIC")).toBe(true);
+    expect(qtyOf(r.cart, "CEREMONY_TICKET")).toBe(0);
+    expect(r.summary.total.bani).toBe(94_900);
+  });
+
+  it("R11: a second video tier replaces the first (VIDEO_HIGHLIGHT → VIDEO_FULL, no duplicate)", () => {
+    const r = applyMutation(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "VIDEO_HIGHLIGHT", qty: 1 },
+        ],
+      }),
+      { type: "add", sku: "VIDEO_FULL" },
+      OPTS,
+    );
+    const videos = r.cart.items
+      .filter((i) => ["VIDEO_HIGHLIGHT", "VIDEO_FULL"].includes(i.sku))
+      .map((i) => i.sku);
+    expect(videos).toEqual(["VIDEO_FULL"]);
+  });
+});

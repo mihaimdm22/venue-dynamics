@@ -177,7 +177,7 @@ function computeIndividual(cart: BookingCart, opts: EngineOptions): BookingSumma
   if (!bundle && hasAlacartePhoto && hasAlacarteVideo && videoLineIdx >= 0) {
     const line = lines[videoLineIdx];
     if (line) {
-      const disc = roundBani(line.lineTotal.bani * 0.12);
+      const disc = roundBani(line.lineTotal.bani * (R6_COMBO_PCT / 100));
       lines[videoLineIdx] = {
         ...line,
         lineTotal: money(line.lineTotal.bani - disc),
@@ -193,8 +193,9 @@ function computeIndividual(cart: BookingCart, opts: EngineOptions): BookingSumma
   // (4) R9 early-bird −5% on the whole subtotal if ceremony is ≥30 days out (inclusive)
   let totalBani = subtotalAfterItems;
   if (cart.ceremonyDateISO) {
-    const days = Math.floor((Date.parse(cart.ceremonyDateISO) - now.getTime()) / 86_400_000);
-    if (days >= 30) totalBani = subtotalAfterItems - roundBani(subtotalAfterItems * 0.05);
+    const days = Math.floor((Date.parse(cart.ceremonyDateISO) - now.getTime()) / MS_PER_DAY);
+    if (days >= EARLY_BIRD_MIN_DAYS)
+      totalBani = subtotalAfterItems - roundBani(subtotalAfterItems * (EARLY_BIRD_PCT / 100));
   }
 
   // (5) total is VAT-inclusive; derive embedded VAT
@@ -270,10 +271,7 @@ function validateIndividual(cart: BookingCart, opts: EngineOptions): Violation[]
   const hasPhoto =
     (bundle?.ownsPhoto ?? false) ||
     [...agg.keys()].some((s) => findFixtureItem(s, items)?.tierGroup === "photo");
-  const totalGuests =
-    (agg.get("EXTRA_GUEST") ?? 0) +
-    (agg.get("GUEST_FRONT_ROW") ?? 0) +
-    (bundle?.includedGuests ?? 0);
+  const totalGuests = guestsFrom(bundle, agg);
 
   // R2 — gown requires ceremony ticket
   if (has("GOWN_RENTAL") && !has("CEREMONY_TICKET"))
@@ -337,15 +335,7 @@ function validateIndividual(cart: BookingCart, opts: EngineOptions): Violation[]
       ),
     );
   // R8 — guest cap (max 10/graduate, bundle-included guests count)
-  if (totalGuests > 10)
-    v.push(
-      mk(
-        "GUEST_CAP",
-        undefined,
-        "Maximum 10 guests per graduate.",
-        "Maxim 10 invitați per absolvent.",
-      ),
-    );
+  if (totalGuests > GUEST_CAP) v.push(guestCapViolation());
 
   return v;
 }
@@ -357,7 +347,11 @@ function validateIndividual(cart: BookingCart, opts: EngineOptions): Violation[]
 // both new args are optional and the class path is byte-for-byte the old behaviour.
 // ---------------------------------------------------------------------------
 const GUEST_SKUS = ["EXTRA_GUEST", "GUEST_FRONT_ROW"];
-const GUEST_CAP = 10;
+const GUEST_CAP = 10; // R8 max guests per graduate
+const R6_COMBO_PCT = 12; // R6 photo+video combo, applied to the video line
+const EARLY_BIRD_PCT = 5; // R9 early-bird, applied to the subtotal
+const EARLY_BIRD_MIN_DAYS = 30; // R9 inclusive boundary (30 qualifies, 29 does not)
+const MS_PER_DAY = 86_400_000;
 
 export function applyMutation(
   cart: BookingCart,
@@ -377,15 +371,11 @@ function recomputed(cart: BookingCart, opts: EngineOptions, why: string[]): Muta
 /** R8 reject: the cart is returned UNCHANGED with a GUEST_CAP violation (never silently dropped). */
 function rejectCap(cart: BookingCart, opts: EngineOptions): MutationResult {
   return {
-    cart,
+    // fresh clone — every applyMutation return path is a new object, never the caller's input (no aliasing)
+    cart: { ...cart, items: cart.items.map((i) => ({ ...i })) },
     summary: computeSummary(cart, opts),
     violations: [
-      mk(
-        "GUEST_CAP",
-        undefined,
-        "Maximum 10 guests per graduate.",
-        "Maxim 10 invitați per absolvent.",
-      ),
+      guestCapViolation(),
       ...validate(cart, opts).filter((v) => v.rule !== "GUEST_CAP"),
     ],
     why: ["Guest cap is 10 per graduate — the change was not applied (R8)."],
@@ -405,7 +395,7 @@ function applyIndividualMutation(
     case "add": {
       if (ctx.bundles[mutation.sku] !== undefined) {
         setBundle(next, mutation.sku, ctx.bundles, why);
-        ensureCeremony(next, ctx.bundles, why);
+        ensureCeremony(next, ctx.items, ctx.bundles, why);
         break;
       }
       const item = findFixtureItem(mutation.sku, ctx.items);
@@ -421,7 +411,7 @@ function applyIndividualMutation(
         );
       }
       addItem(next, mutation.sku, qty, mutation.size);
-      ensureCeremony(next, ctx.bundles, why); // R1
+      ensureCeremony(next, ctx.items, ctx.bundles, why); // R1
       break;
     }
     case "remove": {
@@ -430,6 +420,7 @@ function applyIndividualMutation(
       break;
     }
     case "setQty": {
+      if (findFixtureItem(mutation.sku, ctx.items) === undefined) break; // unknown SKU → no-op (no phantom lines)
       if (mutation.qty <= 0) {
         next.items = next.items.filter((ci) => ci.sku !== mutation.sku);
         cascadeRemove(next, mutation.sku, why);
@@ -440,12 +431,12 @@ function applyIndividualMutation(
         if (others + mutation.qty > GUEST_CAP) return rejectCap(cart, opts);
       }
       setQty(next, mutation.sku, mutation.qty);
-      ensureCeremony(next, ctx.bundles, why);
+      ensureCeremony(next, ctx.items, ctx.bundles, why);
       break;
     }
     case "setBundle": {
       setBundle(next, mutation.bundleId, ctx.bundles, why);
-      ensureCeremony(next, ctx.bundles, why);
+      ensureCeremony(next, ctx.items, ctx.bundles, why);
       break;
     }
     case "setCeremonyDate":
@@ -482,12 +473,25 @@ function setQty(cart: BookingCart, sku: string, qty: number): void {
   else cart.items.push({ sku, qty });
 }
 
-function guestCount(cart: BookingCart, bundles: Record<string, BundleSpec>): number {
-  const { bundle, agg } = partition(cart, bundles);
+function guestsFrom(bundle: BundleSpec | undefined, agg: Map<string, number>): number {
   return (
     (agg.get("EXTRA_GUEST") ?? 0) +
     (agg.get("GUEST_FRONT_ROW") ?? 0) +
     (bundle?.includedGuests ?? 0)
+  );
+}
+
+function guestCount(cart: BookingCart, bundles: Record<string, BundleSpec>): number {
+  const { bundle, agg } = partition(cart, bundles);
+  return guestsFrom(bundle, agg);
+}
+
+function guestCapViolation(): Violation {
+  return mk(
+    "GUEST_CAP",
+    undefined,
+    "Maximum 10 guests per graduate.",
+    "Maxim 10 invitați per absolvent.",
   );
 }
 
@@ -509,13 +513,21 @@ function cascadeRemove(cart: BookingCart, removedSku: string, why: string[]): vo
 /** R1: once any graduate item is present, ensure exactly one ceremony seat (a bundle provides its own). */
 function ensureCeremony(
   cart: BookingCart,
+  items: FixtureItem[],
   bundles: Record<string, BundleSpec>,
   why: string[],
 ): void {
   const { bundle, agg } = partition(cart, bundles);
-  if (bundle || agg.size === 0 || agg.has("CEREMONY_TICKET")) return;
+  if (bundle || agg.has("CEREMONY_TICKET")) return; // a bundle provides the seat; or one is already present
+  // R1 fires only for a *graduate* item — standalone add-ons (flowers/transport/diploma) do not force a seat.
+  const hasGraduateItem = [...agg.keys()].some((sku) => {
+    if (sku === "CEREMONY_TICKET") return false;
+    const item = findFixtureItem(sku, items);
+    return item !== undefined && item.standalone !== true;
+  });
+  if (!hasGraduateItem) return;
   cart.items.push({ sku: "CEREMONY_TICKET", qty: 1 });
-  why.push("Added the ceremony seat — every booking needs exactly one (R1).");
+  why.push("Added the ceremony seat — every graduate booking needs exactly one (R1).");
 }
 
 /** Apply/clear a bundle. A bundle provides the ceremony seat, so the standalone ticket is dropped (R1: 1, not 2). */
