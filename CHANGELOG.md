@@ -3,6 +3,21 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [0.2.0] - 2026-06-06
+
+**I1 — Database lane.** Production-grade data layer on Neon Postgres + pgvector + Drizzle, seeded with the real Star Global Academic catalog v2. Self-contained: compiles and tests green with zero dependency on the other lanes.
+
+### Added
+
+- `packages/catalog`: the real catalog v2 (typed `as const` + Zod) — ceremony tiers (BASE/EXPERT/VIP), per-graduate extras + album covers, **14 banquet venues** (real price bands + a sourced anchor), all **26 photo-session locations** with real conditions, and the **48-artist Forward Music roster** (`feeEurCents`). Adds `validateCatalog()`, `Sku`/`VenueSlug`/`ArtistSlug`/`PhotoLocationSlug` union types, and an adoption README. 100% test coverage.
+- `packages/db`: full schema (catalog, vendors + ingestion runs, classes, bookings + lines with a persisted engine snapshot, minimal users, `rag_chunks`) shipped as an **additive `0001` migration**; `transaction()` for atomic multi-statement writes; `searchKnowledge()` pgvector cosine similarity; `getItems/getVenues/getArtists/getPhotoLocations` read helpers; idempotent `seedDatabase()`. ~97% statement coverage on real Postgres.
+- DB ergonomics: programmatic `db:migrate` (CI/deploy-safe), **guarded `db:reset`** (requires `DB_RESET_ALLOW=1`, refuses production targets, no pooled-URL fallback), and `db:reset:local` (seeds a local PGlite DB with zero cloud access).
+- Ephemeral test substrate: in-process **PGlite + pgvector** runs the real journaled migrations + seed, so DB tests use genuine Postgres semantics — no mocking, no network.
+
+### Changed
+
+- `packages/catalog` is split into per-entity data files (`items`/`venues`/`photo-locations`/`artists`/`config`); the existing `CATALOG`/`findItem`/`THRESHOLDS` exports are preserved unchanged, so the pricing engine and apps are unaffected (full-repo typecheck + engine golden test stay green).
+
 ## [0.1.1] - 2026-06-05
 
 Planning + workspace tooling for the parallel build-out (no runtime changes).
