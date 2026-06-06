@@ -3,6 +3,22 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.3.1] - 2026-06-06
+
+Points the live site at its production domain. The app is deployed at **https://www.sussur.online**, and the absolute links the outside world sees — social-preview (Open Graph / Twitter) images and canonical URLs — now resolve there. Brand collateral no longer shows the old `apogee.events` placeholder. The product name is unchanged (**Apogee by Venew Dynamics**); only the displayed domain moved.
+
+### Changed
+
+- **Canonical origin → `https://www.sussur.online`.** The root layout's `metadataBase` resolves against the real domain, read from `NEXT_PUBLIC_SITE_URL` (set in Vercel) with the production domain as a fallback, centralized in `apps/web/src/lib/site-url.ts` (uses `||`, not `??`, so a present-but-empty `NEXT_PUBLIC_SITE_URL` falls back to the domain instead of crashing render with `new URL("")`). The marketing landing inherits this base.
+- **Brand collateral shows the live domain.** Regenerated the Open Graph (`apogee-og.png`) and cover (`apogee-cover.png`) images from their SVG sources, and updated the brand guide, email signature, and media-kit fact sheet — all now read `sussur.online` instead of `apogee.events`.
+- `apps/web/src/env.ts` validates `NEXT_PUBLIC_SITE_URL` as a URL when set; `.env.example` and `docs/deploy/neon-vercel.md` document it (moved into the env-validated table).
+- `playwright.config.ts` passes `NEXT_PUBLIC_SITE_URL` = the local server URL during e2e, so the built app's metadata stays local in tests.
+
+### Fixed
+
+- **Mobile nav Sheet now positions correctly.** Added a Tailwind `@source "../../../../packages/ui/src"` to `apps/web/src/app/globals.css`. The build runs from `apps/web`, so Tailwind v4 was not scanning the `@venue/ui` package (consumed as source) and never generated the Sheet's `inset-y-0 w-3/4 max-w-sm slide-in-from-right` classes — the sheet rendered unpositioned and its close button fell below the viewport (the `nav.spec` e2e timed out). All `@venue/ui` utility classes are now generated.
+- **Landing hero stats pass the a11y gate.** The hero stat block used `<dl>` with no `<dt>`/`<dd>` pairs, tripping axe's serious `definition-list` rule on `/`. Switched to a plain `<div>` (same `.hero__meta` styling, no visual change).
+
 ## [1.3.0] - 2026-06-06
 
 The Apogee Neon React landing lands on `main`, and the navbar now stays fixed while scrolling.

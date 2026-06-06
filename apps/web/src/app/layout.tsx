@@ -8,12 +8,13 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { SITE_URL } from "@/lib/site-url";
+
 import { display, mono, sans } from "./fonts";
 
 export const metadata: Metadata = {
-  // Absolute base for OG/social image URLs (env in prod; localhost fallback for dev/build).
-  // The deploy lane (I8) sets NEXT_PUBLIC_SITE_URL to the real domain.
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  // Absolute base for OG/social image URLs — env-driven with a prod fallback (see lib/site-url).
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Apogee — the event experience platform",
     template: "%s · Apogee",
