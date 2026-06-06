@@ -9,5 +9,8 @@
  *   config.ts           — thresholds, discount rules, display config
  * See packages/catalog/README.md for the full adoption guide.
  */
+export * from "./artists"; // ARTISTS, findArtist, type ArtistSlug
 export * from "./config"; // THRESHOLDS, CATALOG_CONFIG, DISCOUNT_RULES
 export * from "./items"; // CATALOG, findItem, PACKAGES, type Sku
+export * from "./photo-locations"; // PHOTO_LOCATIONS, findPhotoLocation, type PhotoLocationSlug
+export * from "./venues"; // BANQUET_VENUES, findVenue, type VenueSlug
