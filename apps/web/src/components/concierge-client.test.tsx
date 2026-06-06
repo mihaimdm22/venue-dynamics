@@ -1,17 +1,28 @@
 import "@testing-library/jest-dom/vitest";
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { BookingSummary } from "@venue/contracts";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+/**
+ * Component test of the demo chat client. The AI SDK `useChat` transport + the cart-stream parsers
+ * are mocked so every render branch (empty, conversation, plan card, busy, error) and the send wiring
+ * are deterministic and key-free. The real streamed round-trip is covered by the Playwright e2e.
+ */
+const sendMessage = vi.fn();
+const useChatReturn = vi.fn();
+vi.mock("@ai-sdk/react", () => ({ useChat: () => useChatReturn() }));
+
+const latestCartSummary = vi.fn();
+const messageText = vi.fn();
+vi.mock("@/lib/cart-stream", () => ({
+  latestCartSummary: (...args: unknown[]) => latestCartSummary(...args),
+  messageText: (...args: unknown[]) => messageText(...args),
+}));
 
 import { ConciergeClient } from "./concierge-client";
 
-/**
- * Cross-cutting test of the demo's chat client. fetch is mocked at the network edge (same boundary
- * the Playwright e2e mocks), so this is deterministic + key-free. We assert the real user flow:
- * type -> send -> the assistant reply + the engine summary card both render.
- */
 const summary: BookingSummary = {
   lines: [
     {
@@ -30,6 +41,19 @@ const summary: BookingSummary = {
   perGraduate: { bani: 28_000, ron: 280, eur: 56 },
 };
 
+const msg = (id: string, role: "user" | "assistant", text: string) => ({
+  id,
+  role,
+  parts: [{ type: "text", text }],
+});
+
+beforeEach(() => {
+  sendMessage.mockReset();
+  useChatReturn.mockReturnValue({ messages: [], sendMessage, status: "ready" });
+  latestCartSummary.mockReturnValue(null);
+  messageText.mockImplementation((m: { parts?: { text?: string }[] }) => m.parts?.[0]?.text ?? "");
+});
+
 afterEach(() => vi.restoreAllMocks());
 
 describe("ConciergeClient", () => {
@@ -40,65 +64,56 @@ describe("ConciergeClient", () => {
     expect(screen.getByText(/Your class plan will build here/i)).toBeInTheDocument();
   });
 
-  it("sends a typed message and renders the reply + the engine summary card", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      json: async () => ({
-        reply: "Here's your plan so far: 42,000 RON (280 RON/graduate).",
-        summary,
-      }),
+  it("renders the conversation and the engine summary card once messages arrive", () => {
+    useChatReturn.mockReturnValue({
+      messages: [msg("u1", "user", "VIP for 100"), msg("a1", "assistant", "Here's your VIP plan")],
+      sendMessage,
+      status: "ready",
     });
-    vi.stubGlobal("fetch", fetchMock);
-    const user = userEvent.setup();
+    latestCartSummary.mockReturnValue(summary);
 
     render(<ConciergeClient />);
-    await user.type(
-      screen.getByPlaceholderText(/Liceu, 180 graduates/i),
-      "Liceu, 150 graduates, expert outdoor",
-    );
+    expect(screen.getByText("VIP for 100")).toBeInTheDocument();
+    expect(screen.getByText("Here's your VIP plan")).toBeInTheDocument();
+    // The shared ClassPlanSummary mounted with the engine values.
+    expect(screen.getByText("Ceremony — Expert")).toBeInTheDocument();
+    expect(screen.getByText("280 RON / graduate")).toBeInTheDocument();
+  });
+
+  it("sends a typed message through the chat transport and clears the input", async () => {
+    const user = userEvent.setup();
+    render(<ConciergeClient />);
+    const box = screen.getByPlaceholderText(/Liceu, 180 graduates/i);
+    await user.type(box, "Liceu, 150 graduates, expert outdoor");
     await user.click(screen.getByRole("button", { name: "Send" }));
 
-    expect(await screen.findByText(/Here's your plan so far: 42,000 RON/)).toBeInTheDocument();
-    // The shared ClassPlanSummary mounted with engine values.
-    expect(await screen.findByText("Ceremony — Expert")).toBeInTheDocument();
-    expect(screen.getByText("280 RON / graduate")).toBeInTheDocument();
-
-    // It POSTed the typed message to the chat endpoint.
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/api/chat",
-      expect.objectContaining({ method: "POST" }),
-    );
-    const firstCall = fetchMock.mock.calls[0];
-    expect(firstCall).toBeDefined();
-    const body = JSON.parse((firstCall![1] as RequestInit).body as string);
-    expect(body.message).toBe("Liceu, 150 graduates, expert outdoor");
+    expect(sendMessage).toHaveBeenCalledWith({ text: "Liceu, 150 graduates, expert outdoor" });
+    expect((box as HTMLInputElement).value).toBe("");
   });
 
   it("a suggestion chip sends its preset message", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue({ json: async () => ({ reply: "Personalizing…", summary }) });
-    vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();
-
     render(<ConciergeClient />);
     await user.click(screen.getByRole("button", { name: "Personalize my cap" }));
-
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
-    const chipCall = fetchMock.mock.calls[0];
-    expect(chipCall).toBeDefined();
-    expect(JSON.parse((chipCall![1] as RequestInit).body as string).message).toBe(
-      "Personalize my cap",
-    );
+    expect(sendMessage).toHaveBeenCalledWith({ text: "Personalize my cap" });
   });
 
-  it("shows a graceful error message when the request fails", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network")));
+  it("the 'book my whole promotion' chip sends the full-promotion preset", async () => {
     const user = userEvent.setup();
-
     render(<ConciergeClient />);
-    await user.type(screen.getByPlaceholderText(/Liceu, 180 graduates/i), "hi");
-    await user.click(screen.getByRole("button", { name: "Send" }));
+    await user.click(screen.getByRole("button", { name: "Book my whole promotion" }));
+    expect(sendMessage).toHaveBeenCalledWith({ text: "Liceu, 150 graduates, expert outdoor" });
+  });
 
-    expect(await screen.findByText(/Something went wrong — retry\?/)).toBeInTheDocument();
+  it("shows a thinking indicator while the response streams", () => {
+    useChatReturn.mockReturnValue({ messages: [], sendMessage, status: "streaming" });
+    render(<ConciergeClient />);
+    expect(screen.getByText(/thinking…/i)).toBeInTheDocument();
+  });
+
+  it("shows a graceful error message when the request fails", () => {
+    useChatReturn.mockReturnValue({ messages: [], sendMessage, status: "error" });
+    render(<ConciergeClient />);
+    expect(screen.getByText(/Something went wrong — try again\./)).toBeInTheDocument();
   });
 });
