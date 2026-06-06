@@ -1,9 +1,58 @@
 @import "tailwindcss";
 
-/* Brand tokens + Apogee design-system helpers live in theme.css (imported by the root layout). */
+/* =============================================================================
+   SINGLE global stylesheet for the whole app. Imported once by the root layout,
+   so every route group (landing, concierge, admin, order) shares one source of
+   truth: the Apogee design tokens + helpers + base shell styles.
+   ============================================================================= */
+
 :root {
   --brand: #0b2a4a;
+
+  /* ---- Core brand palette ---- */
+  --apg-ink: #0b1020;
+  --apg-violet: #5b4be6;
+  --apg-violet-strong: #4c3cd0;
+  --apg-violet-soft: #7c6cf0;
+  --apg-gold: #ffc15e;
+  --apg-coral: #ff6b6b;
+
+  /* ---- Neutrals ---- */
+  --apg-paper: #f6f7fb;
+  --apg-white: #ffffff;
+  --apg-slate-100: #eef0f6;
+  --apg-slate-200: #d4d8e6;
+  --apg-slate-300: #aeb4cc;
+  --apg-slate-400: #818aa8;
+  --apg-slate-500: #5a6488;
+  --apg-slate-700: #2b3358;
+  --apg-slate-800: #1e2547;
+  --apg-slate-850: #161c3a;
+  --apg-slate-900: #11162e;
+
+  /* ---- Gradients ---- */
+  --apg-grad-glow: linear-gradient(135deg, #ffc15e 0%, #ff6b6b 100%);
+  --apg-grad-cosmos: linear-gradient(160deg, #0b1020 0%, #2e2470 60%, #4c3cd0 100%);
+  --apg-grad-aurora: linear-gradient(120deg, #5b4be6 0%, #ff6b6b 55%, #ffc15e 100%);
+  --apg-glow-radial: radial-gradient(
+    circle at 50% 38%,
+    #ffe6b0,
+    #ffc15e 42%,
+    rgba(255, 107, 107, 0) 70%
+  );
+
+  /* ---- Radius / elevation / motion ---- */
+  --apg-radius-md: 12px;
+  --apg-radius-lg: 16px;
+  --apg-radius-xl: 24px;
+  --apg-radius-full: 9999px;
+  --apg-shadow-md: 0 4px 12px rgba(11, 16, 32, 0.1);
+  --apg-shadow-lg: 0 12px 32px rgba(11, 16, 32, 0.14);
+  --apg-glow-apex: 0 0 24px rgba(255, 193, 94, 0.45);
+  --apg-ease-apogee: cubic-bezier(0.34, 1.56, 0.64, 1); /* signature peak-settle */
+  --apg-ease-rise: cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 html,
 body {
   height: 100%;
@@ -12,6 +61,60 @@ body {
   background: var(--apg-paper, #f6f7fb);
   color: var(--apg-ink, #18181b);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Base surface — `.apg` + the font variables are applied to <body> in the root layout. */
+.apg {
+  font-family: var(--apg-font-sans, "Inter", system-ui, sans-serif);
+  color: var(--apg-ink);
+}
+
+/* ---- Reusable surfaces ---- */
+.apg-cosmos {
+  background: var(--apg-grad-cosmos);
+  color: var(--apg-paper);
+}
+.apg-glow-text {
+  background: var(--apg-grad-glow);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.apg-display {
+  font-family: var(--apg-font-display, "Playfair Display", Georgia, serif);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.apg-num {
+  font-family: var(--apg-font-mono, "JetBrains Mono", ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- The apex halo behind a hero ---- */
+.apg-apex {
+  position: absolute;
+  inset: 0;
+  background: var(--apg-glow-radial);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* ---- Signature rise-in motion (peak-settle), reduced-motion aware ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .apg-rise {
+    animation: apg-rise 640ms var(--apg-ease-apogee) both;
+  }
+}
+@keyframes apg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Pill used by the concierge suggestion chips, themed to the Apogee palette. */
