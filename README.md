@@ -178,17 +178,18 @@ pnpm db:studio                    # open Drizzle Studio
 
 Copy [`.env.example`](.env.example) to `.env.local` and fill in what you need. The app validates env at startup ([`apps/web/src/env.ts`](apps/web/src/env.ts)) and fails fast with a clear message if something required is missing.
 
-| Variable                     | Required        | Purpose                                                                                   |
-| ---------------------------- | --------------- | ----------------------------------------------------------------------------------------- |
-| `DATABASE_URL`               | For persistence | Pooled Neon connection (app reads + transactional writes).                                |
-| `DATABASE_URL_UNPOOLED`      | For migrations  | Direct Neon connection used by `drizzle-kit`.                                             |
-| `AI_PROVIDER`                | For live agent  | Provider id (e.g. `openai-compatible`).                                                   |
-| `OPENAI_API_KEY`             | For live agent  | API key for the OpenAI-compatible provider.                                               |
-| `OPENAI_BASE_URL`            | For live agent  | Provider base URL (default: LLMok, `https://api.llmok.app/v1`).                           |
-| `AI_GATEWAY_API_KEY`         | Optional        | AI Gateway key, if routing through a gateway.                                             |
-| `EMBEDDING_API_KEY`          | For RAG         | Embeddings key. Model/dim are **frozen** in `contracts` (`text-embedding-3-small`, 1536). |
-| `APP_PASSWORD`               | For admin       | Minimal demo auth for `/admin`.                                                           |
-| `NEXT_PUBLIC_DEFAULT_LOCALE` | Optional        | Default UI locale (`en` or `ro`).                                                         |
+| Variable                     | Required        | Purpose                                                                                                                                            |
+| ---------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`               | For persistence | Pooled Neon connection (app reads + transactional writes).                                                                                         |
+| `DATABASE_URL_UNPOOLED`      | For migrations  | Direct Neon connection used by `drizzle-kit`.                                                                                                      |
+| `AI_PROVIDER`                | For live agent  | Provider id (e.g. `openai-compatible`).                                                                                                            |
+| `OPENAI_API_KEY`             | For live agent  | API key for the OpenAI-compatible provider.                                                                                                        |
+| `OPENAI_BASE_URL`            | For live agent  | Provider base URL (default: LLMok, `https://api.llmok.app/v1`).                                                                                    |
+| `AI_GATEWAY_API_KEY`         | Optional        | AI Gateway key, if routing through a gateway.                                                                                                      |
+| `EMBEDDING_API_KEY`          | For RAG         | Embeddings key. Model/dim are **frozen** in `contracts` (`text-embedding-3-small`, 1536).                                                          |
+| `APP_PASSWORD`               | For admin       | Minimal demo auth for `/admin`.                                                                                                                    |
+| `NEXT_PUBLIC_DEFAULT_LOCALE` | Optional        | Default UI locale (`en` or `ro`).                                                                                                                  |
+| `NEXT_PUBLIC_SITE_URL`       | For deploys     | Canonical public origin for absolute OG/social/canonical URLs (`metadataBase`). Falls back to the production domain (`https://www.sussur.online`). |
 
 > **Never commit secrets.** `.env.local` is gitignored, `gitleaks` runs in CI, and `eslint-plugin-no-secrets` lints the source.
 
