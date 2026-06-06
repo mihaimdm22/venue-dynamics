@@ -5,7 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [Se
 
 ## [1.2.2] - 2026-06-06
 
-Hardening for the deploy fix shipped in 1.2.1 (#16): a regression test that locks in the Vercel `db:migrate` build command, plus deploy-doc accuracy. No product code changes.
+Hardening + CI speed-up. The deploy fix from 1.2.1 (#16) gets a regression test that locks in the Vercel `db:migrate` build command; the CI pipeline is parallelized so every PR stays fully gated but finishes faster. No product code changes.
 
 ### Added
 
@@ -14,6 +14,9 @@ Hardening for the deploy fix shipped in 1.2.1 (#16): a regression test that lock
 ### Changed
 
 - `docs/deploy/neon-vercel.md`: §4 now explains _why_ migrations run via `pnpm --filter @venue/db migrate` (Root Directory = `apps/web`), and §2 corrects the `DATABASE_URL_UNPOOLED` note to name the actual migrator (`tsx src/migrate.ts`, not `drizzle-kit migrate`).
+- CI (`.github/workflows/ci.yml`): the single sequential `verify + build` job is split into **parallel** `lint` / `typecheck` / `test` / `build` jobs. Every check still runs on every PR — concurrently instead of serially, so wall-clock is the slowest job, not the sum.
+- CI (`codeql.yml`, `e2e.yml`): PRs/pushes run CodeQL's **default** query suite (fast); the weekly schedule keeps the exhaustive `security-extended` suite. e2e now caches the Playwright browser binaries.
+- `package.json` / `CLAUDE.md`: added `pnpm test:affected` (`vitest run --changed origin/main`) and a testing policy — iterate with affected tests, gate once with `pnpm verify` instead of re-running the whole suite every change.
 
 ## [1.2.1] - 2026-06-06
 

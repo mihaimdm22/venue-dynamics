@@ -13,11 +13,70 @@ concurrency:
 permissions:
   contents: read
 
+# The four checks that used to run sequentially in one ~2min `verify + build` job
+# now run as PARALLEL jobs. Wall-clock = the slowest single job, not the sum. Each
+# installs from the pnpm store cache (fast); turbo (local + remote cache) makes
+# typecheck/build near-instant on cache hits. Setup is duplicated per job because
+# GitHub Actions workflows have no YAML anchors.
+
 jobs:
-  verify:
-    name: verify + build
+  lint:
+    name: lint + format
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Cache turbo
+        uses: actions/cache@v5
+        with:
+          path: .turbo
+          key: turbo-typecheck-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-typecheck-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck # turbo run typecheck (cached)
+      - run: pnpm typecheck:e2e # Playwright specs (not in the turbo typecheck graph)
+
+  test:
+    name: test (coverage gate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm coverage # vitest run --coverage — ENFORCED 90% (incl. db/PGlite)
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
@@ -37,9 +96,6 @@ jobs:
           key: build-${{ runner.os }}-${{ github.sha }}
           restore-keys: build-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
-      - run: pnpm verify # typecheck + lint + ENFORCED 90% coverage (incl. db/PGlite)
-      - run: pnpm typecheck:e2e # type-check the Playwright specs (not in the turbo typecheck graph)
-      - run: pnpm format:check
       - run: pnpm turbo run build --filter=@venue/web
       - name: Audit (non-blocking)
         run: pnpm audit --prod --audit-level high || true
