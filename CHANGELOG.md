@@ -3,6 +3,22 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [0.5.0] - 2026-06-06
+
+UI & design-system layer (Initial-8 lane **I3**): the **Apogee** design system + branded Next.js app shell, themed **shadcn/ui** primitives, enforced cross-lane import boundaries, and a Playwright + axe e2e harness — merged onto the I1/I2/I4 backend so all four lanes (database, pricing engine, AI concierge, UI) now live on one branch.
+
+### Added
+
+- `@venue/ui`: **11 shadcn/ui primitives** (`button`, `card`, `dialog`, `input`, `label`, `select`, `sheet`, `skeleton`, `tabs`, `badge`, and the `sonner` Toaster) themed with Apogee tokens, plus the `cn()` class-merge helper and the `ClassPlanSummary` cart card — all with real jsdom + Testing-Library tests. `components.json` wires the shadcn CLI for follow-on primitives.
+- **Branded app shell:** `apps/web` `layout.tsx` mounts an `AppShell` + an app-switcher `AppNav` (brand mark, nav links, locale toggle) and the global `Toaster`, with a favicon/icon set — giving every route a consistent branded frame.
+- **Apogee tokens in Tailwind v4:** `globals.css` maps the brand CSS variables (violet/gold/coral/ink/brand scales + display/sans/mono families) into Tailwind's `@theme inline`; `next/font` loads Playfair Display (display), Inter (sans), and JetBrains Mono (mono).
+- **Import-boundary enforcement:** `eslint.config.mjs` / `packages/config/eslint.base.mjs` fail the build on cross-lane imports (e.g. `ui↛db`, `ai↛apps`, `core↛*`), including relative-path bypasses, so the parallel lanes can't cross wires.
+- **e2e harness:** Playwright + `@axe-core/playwright` smokes (`e2e/shell.spec.ts`, `e2e/nav.spec.ts`, `e2e/a11y.spec.ts`) with a dedicated `.github/workflows/e2e.yml`; a jsdom Vitest projects harness adds component/route coverage (≥96% branch on the UI lane).
+
+### Changed
+
+- Merged `origin/main` — the I1 (database), I4 (pricing engine), and I2 (AI concierge) lanes — into the I3 branch. `apps/web/package.json` dependencies are the union of both sides (`ai` + `@ai-sdk/react` from I2; `lucide-react` + `tw-animate-css` + `next-intl` from I3); `pnpm-lock.yaml` was regenerated under pnpm 10.33.0 (frozen-lockfile clean). Full `pnpm verify` stays green: typecheck 8/8, lint clean, 211 tests passed / 2 skipped.
+
 ## [0.4.0] - 2026-06-06
 
 AI concierge layer (Initial-8 lane **I2**): **OpenRouter** (and **LLMok**) through the **Vercel AI SDK v6** with a typed-tool agent loop wired to the existing pricing engine, a streaming chat route, and the live `useChat` order-builder UI.

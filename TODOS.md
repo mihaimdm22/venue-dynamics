@@ -10,21 +10,21 @@
 
 ### Tier 1 — high value, low effort (do before Lane B)
 
-- [ ] **Test setup beyond Node:** add `vitest.config.ts`/workspace (node env for `packages/*`, jsdom for `ui`/`web`), `@testing-library/react` + `@vitejs/plugin-react` + jsdom/happy-dom, and a coverage threshold gate (`pnpm coverage`). Unblocks component/route tests (today only the engine is testable).
+- [x] **Test setup beyond Node:** jsdom Vitest projects workspace (node env for `packages/*`, jsdom for `ui`/`web`) + `@testing-library/react` + `@vitejs/plugin-react`; component/route tests are now real — done in **I3** (v0.5.0).
 - [ ] **Next reliability files:** `app/error.tsx`, `app/global-error.tsx`, `app/not-found.tsx`, `app/loading.tsx`, `app/icon.tsx`, and a `/api/health` route (DB ping when configured). Stops white-screens on error during the demo.
-- [ ] **Initialize shadcn/ui** in `packages/ui` (`components.json`) + base primitives (Button, Card, Dialog, Input, Badge). Accelerates the chat/cart UI lane.
+- [x] **Initialize shadcn/ui** in `packages/ui` (`components.json`) + **11 Apogee-themed primitives** (button/card/dialog/input/label/select/sheet/skeleton/tabs/badge/sonner) — done in **I3** (v0.5.0).
 - [ ] **Repo conventions:** `LICENSE` (hackathon requires OSS disclosure), `SECURITY.md`, `VERSION` + `CHANGELOG.md` (unblock `/ship`), `.gitattributes` (`* text=auto eol=lf`, mark `pnpm-lock.yaml` generated).
 
 ### Tier 2 — strong (medium value/effort)
 
-- [ ] **Enforce full import boundaries** (`import/no-restricted-paths` or `eslint-plugin-boundaries`): `ui↛db`, `ai↛apps`, `core↛*` already fenced. Protects the 4 parallel lanes from crossing wires.
+- [x] **Enforce full import boundaries** (`import/no-restricted-paths`): `ui↛db`, `ai↛apps`, `core↛*` fenced as eslint **errors**, relative-path bypasses blocked — done in **I3** (v0.5.0).
 - [ ] **Turbo polish:** add a `test` task, declare `globalEnv`/`env` (cache correctness), and route `verify` through `turbo run typecheck lint test` for caching + parallelism.
 - [ ] **Team hygiene:** `.github/pull_request_template.md`, `CODEOWNERS` (map lanes→dirs), `CONTRIBUTING.md`, `.vscode/{extensions,settings}.json` (format-on-save + recommended extensions).
 - [x] **DB ergonomics:** `db:reset` (guarded drop→migrate→seed) + `db:reset:local`, a programmatic migrate for CI/deploy, seed the **real catalog v2** (replaced `seed.ts` stub) — done in **I1** (v0.2.0). _Neon branch-per-PR → I8._
 
 ### Tier 3 — later
 
-- [ ] **Playwright + axe e2e smoke** (load `/concierge` → send a message → cart updates). Real insurance for the live-demo (25%) score — reconsider promoting to Tier 1 before Demo Day.
+- [ ] **Playwright + axe e2e smoke.** App-shell + nav + axe a11y smokes (`e2e/{shell,nav,a11y}.spec.ts` + `.github/workflows/e2e.yml`) landed in **I3** (v0.5.0); the `/concierge` send-message → cart-updates interaction smoke is the remaining piece.
 - [ ] Wire the unused `pino` logger (request logging) or add Sentry (needs DSN).
 - [ ] Bundle-size budget (`@next/bundle-analyzer` or `size-limit`), OG/metadata images, per-package READMEs, shared `@venue/env` validation.
 
@@ -89,7 +89,7 @@ Individual-flow engine shipped in PR #9 (`packages/core`). Per-grad thresholds, 
 
 ## Deferred tooling (post-floor)
 
-- Storybook, Playwright + axe e2e, promptfoo evals, multi-job CI, heavy security/a11y ESLint plugins.
+- Storybook, promptfoo evals, multi-job CI, heavy security/a11y ESLint plugins. (Playwright + axe e2e landed in **I3** / v0.5.0 — see Tier 3.)
 
 ## Decisions to confirm
 
