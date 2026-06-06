@@ -3,6 +3,20 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.3.3] - 2026-06-07
+
+The class-rep pricing engine now produces the canonical **GC-R1** numbers. `computeClassScale` applies the threshold unlocks (live band INCLUDED at 150 graduates, national artist INCLUDED at 200) and prices a chosen national-artist headliner per graduate, so the engine, the golden test, and the deck all cite the same totals: **133,500 RON** at 150 grads, **171,000 RON** with Antonia, and **550 RON/grad** for INNA at 200.
+
+### Added
+
+- **Threshold unlocks in the engine (`packages/core`).** `computeClassScale` reads `THRESHOLDS` from `@venue/catalog` and surfaces 0-marginal coach lines: live band INCLUDED at ≥150 graduates (`THRESHOLD_LIVE_BAND_INCLUDED`), national artist INCLUDED at ≥200 (`THRESHOLD_NATIONAL_ARTIST_INCLUDED`). Each carries a `why` line so the agent and order card can show "INCLUDED at 150". The included act is a 0-bani line — never negative, never hidden.
+- **Artist economics.** A chosen headliner is priced as a per-graduate line: `costPerGradBani = roundBani(feeEurCents × EUR_DISPLAY_RATE / classSize)` from `findArtist(slug)`. Named national headliners are always paid (Antonia €7,500 → 250 RON/grad; INNA €22,000 → 550 RON/grad); only the complimentary live band at ≥150 is free. An unknown / `null` slug degrades to no line, never throws. All money stays integer **bani** inside `packages/core`.
+- **Canonical GC-R1 golden test** asserting 133,500 / 171,000 / 550-per-grad and the INCLUDED-at-150 rule. The mis-named "GC-R1 = 42,000" test (a different cart — EXPERT + outdoor only) is renamed and kept as a regression.
+
+### Changed
+
+- **Contract: optional `Cart.artistSlug?: string | null`** added to `packages/contracts`. The class-rep flow reads the headliner from this field because artists are disjoint from the SKU `items[]` catalog. Optional, so a plain `Cart` stays valid and no other lane breaks; `packages/core` is the sole consumer. Recorded in `.context/contract-changes.md`.
+
 ## [1.3.1] - 2026-06-06
 
 Points the live site at its production domain. The app is deployed at **https://www.sussur.online**, and the absolute links the outside world sees — social-preview (Open Graph / Twitter) images and canonical URLs — now resolve there. Brand collateral no longer shows the old `apogee.events` placeholder. The product name is unchanged (**Apogee by Venew Dynamics**); only the displayed domain moved.
