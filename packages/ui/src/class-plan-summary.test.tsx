@@ -39,3 +39,8 @@ test("renders RO label + per-graduate line with ro-RO number formatting", () => 
   // 150 grads at 150,000 RON total = 1,000 RON/grad; ro-RO groups with a period: 1.000
   expect(screen.getByText(/1\.000 RON \/ absolvent/)).toBeInTheDocument();
 });
+
+test("omits the per-graduate line when perGraduate is null (individual persona)", () => {
+  render(<ClassPlanSummary summary={{ ...summary, perGraduate: null }} locale="en" />);
+  expect(screen.queryByText(/\/ graduate/)).not.toBeInTheDocument();
+});

@@ -32,3 +32,13 @@ test("calls onClick when enabled", async () => {
 test("buttonVariants exposes size + variant classes", () => {
   expect(buttonVariants({ variant: "outline", size: "sm" })).toContain("border");
 });
+
+test("asChild renders the child element (Slot) with button classes", () => {
+  render(
+    <Button asChild>
+      <a href="/x">Link button</a>
+    </Button>,
+  );
+  const link = screen.getByRole("link", { name: "Link button" });
+  expect(link.className).toContain("bg-primary");
+});

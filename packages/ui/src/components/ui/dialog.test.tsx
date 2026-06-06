@@ -1,7 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 
-import { Dialog, DialogContent, DialogTitle } from "./dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "./dialog";
 
 test("renders children when open=true", () => {
   render(
@@ -26,4 +33,20 @@ test("does not render content when open=false", () => {
     </Dialog>,
   );
   expect(screen.queryByText("Should not show")).not.toBeInTheDocument();
+});
+
+test("renders header, description, and footer regions", () => {
+  render(
+    <Dialog open>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Confirm</DialogTitle>
+          <DialogDescription>Are you sure?</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>Footer area</DialogFooter>
+      </DialogContent>
+    </Dialog>,
+  );
+  expect(screen.getByText("Are you sure?")).toBeInTheDocument();
+  expect(screen.getByText("Footer area")).toBeInTheDocument();
 });
