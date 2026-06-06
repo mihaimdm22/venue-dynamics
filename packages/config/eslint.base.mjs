@@ -35,4 +35,58 @@ export default [
       "no-secrets/no-secrets": ["warn", { tolerance: 4.5 }],
     },
   },
+  // ---- Architecture import boundaries (errors, mirror .context/ownership.md) ----
+  {
+    // ui is presentational: no DB, no AI, and no pricing engine/catalog
+    // (money math lives in @venue/core only; ui renders from BookingSummary).
+    files: ["packages/ui/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            "@venue/db",
+            "@venue/db/*",
+            "@venue/ai",
+            "@venue/ai/*",
+            "@venue/core",
+            "@venue/core/*",
+            "@venue/catalog",
+            "@venue/catalog/*",
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // ai may not reach up into the app composition root.
+    files: ["packages/ai/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: ["@venue/web", "@venue/web/*", "apps/*", "../../apps/*"] },
+      ],
+    },
+  },
+  {
+    // The pure engine + catalog have no upward imports (may use contracts + each other).
+    files: ["packages/core/**/*.{ts,tsx}", "packages/catalog/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            "@venue/db",
+            "@venue/db/*",
+            "@venue/ai",
+            "@venue/ai/*",
+            "@venue/ui",
+            "@venue/ui/*",
+            "@venue/web",
+            "@venue/web/*",
+          ],
+        },
+      ],
+    },
+  },
 ];
