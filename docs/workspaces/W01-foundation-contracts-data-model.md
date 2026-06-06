@@ -1,5 +1,9 @@
 # W01 — Foundation: Contracts & Data Model Expansion ★
 
+> **STATUS — audited 2026-06-06.** ✅ **DONE** (shipped in I1 + skeleton). This brief's scope is built and on `main`.
+> **Evidence:** `packages/contracts/src/index.ts` (frozen types, Zod tool schemas, `EMBED_DIM=1536`); `packages/db/src/schema.ts` (14 `pgTable`s); `packages/db/drizzle/000{0,1,2}_*.sql` (migrations exist).
+> **Demo gap:** → M1 (1 optional `Cart.artistSlug?` field; `Cart` currently `{sku,qty}`-only). See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F.
+
 > **Wave 0 (run + merge FIRST).** Shared seam. · **Depends on:** nothing · **Blocks:** everyone.
 > This is the interface-first commit. Nothing else is collision-free until this lands on `main`.
 

@@ -1,5 +1,9 @@
 # W14 — Venue Image Studio (2D + 3D)
 
+> **STATUS — audited 2026-06-06.** ✨ **STRETCH → S1** (Computer-B upside; cherry-picked only if green). Not built yet — no `packages/media` exists.
+> **Already built:** not started.
+> See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part E STRETCH template. The core demo does not depend on this.
+
 > **Wave 3 (parallel).** · **Depends on:** W01 (contracts) · **Blocks:** W15 (toca uses the media adapter).
 > The generative-visual layer: async venue 2D floor/seating plans and 3D renders, behind one deterministic interface, never on the critical path.
 

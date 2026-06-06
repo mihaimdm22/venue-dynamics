@@ -1,5 +1,9 @@
 # W09 — RAG Ingestion, Vendors & Knowledge
 
+> **STATUS — audited 2026-06-06.** ⛔ **CUT from the demo MVP** (backlog; brief retained). `packages/ai/src/rag.ts` `searchKnowledge` is a no-op — returns `[]` unless a `RetrieverFn` is injected, and nothing in the app/agent injects one (grep confirms no caller wires it). No vendor/knowledge data is ingested. Deferred.
+> **Already built:** the retrieval seam (`ai/rag.ts`), an unused pgvector helper (`packages/db/src/vector.ts` `searchKnowledge`), `rag_chunks` table + HNSW index in schema, and `apps/scraper` (`ingest.ts`/`embed.ts`) which exists but is an explicit stub, not wired into web/ai.
+> See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F. Revisit post-demo.
+
 > **Wave 2 (parallel).** · **Depends on:** W01 (schema: `rag_chunks`, `vendors` tables) · **Blocks:** nothing (W05 calls `searchKnowledge`; W10/W12 consume imported data).
 > Grounds the conversation in real vendor/venue/artist data — RAG informs conversation, never prices (the deterministic engine stays sovereign).
 

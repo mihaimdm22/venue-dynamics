@@ -1,5 +1,9 @@
 # W03 — Pricing & Rules Engine
 
+> **STATUS — audited 2026-06-06.** 🔨 **MVP-ACTIVE → M1.** Foundation exists; the demo gap is the active task.
+> **Already built:** `packages/core/src/engine.ts` (individual R1–R13 + R10 discount order) + `money.ts` (integer bani + embedded VAT) shipped in I4. BUT `computeClassScale` (engine.ts:41–73) is a plain per-graduate multiplier — no threshold unlocks, no artist economics — and the canonical GC-R1 golden is missing: `engine.test.ts:19` asserts a _different_ class-scale `PKG_EXPERT + OUTDOOR` 42,000-RON case.
+> **Remaining for the demo (M1):** the hero class-flow math (threshold unlocks + artist economics in `computeClassScale`) + the real GC-R1 golden test. See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Parts B/C + the M1 prompt in Part E.
+
 > **Wave 1 (parallel).** · **Depends on:** W01 (contracts) · **Blocks:** W05 (agent tools call this).
 > The un-routable-around lane: nothing else can compensate for a wrong number.
 

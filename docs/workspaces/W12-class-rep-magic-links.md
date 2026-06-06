@@ -1,5 +1,9 @@
 # W12 — Class-Rep Magic Links
 
+> **STATUS — audited 2026-06-06.** ⛔ **CUT from the demo MVP** (backlog; brief retained). No tokenized magic-link mint/verify exists; reps cannot land pre-identified with class context. Deferred.
+> **Already built:** not started — no `(rep)` route group, no `apps/web/src/lib/links`, and no `RepToken`/`Tenant` types in `packages/contracts`.
+> See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F. Revisit post-demo.
+
 > **Wave 2 (parallel).** · **Depends on:** W01 (RepToken + Tenant types) · **Blocks:** nothing (W10 can surface generation; W09's imported class lists feed it).
 > Mint and verify pregenerated tokenized URLs per class rep so they land already identified, no login, and drop straight into the concierge with their class context.
 

@@ -1,5 +1,9 @@
 # W07 — Shareable Class Plan + QR
 
+> **STATUS — audited 2026-06-06.** 🔨 **MVP-ACTIVE → M4.** Foundation exists; the demo gap is the active task.
+> **Already built:** `packages/ui/src/class-plan-summary.tsx` (`ClassPlanSummary`) is the shared renderer, ready to reuse on the share page (I2).
+> **Remaining for the demo (M4):** `apps/web/src/app/order/[id]/page.tsx` is still a STUB and no QR component/library exists anywhere — render the real plan + QR via a stateless URL-encode. See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Parts B/C + the M4 prompt in Part E.
+
 > **Wave 1 (parallel).** · **Depends on:** W01 (contracts), W02 (design system + shell) · **Blocks:** nothing.
 > Wow #2 — a shareable, read-only class plan a parent committee can co-approve, with a single renderer that is the source of truth both in-chat and on the page.
 
