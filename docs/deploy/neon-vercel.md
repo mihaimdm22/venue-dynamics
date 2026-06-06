@@ -71,18 +71,25 @@ into the preview's environment. Each PR gets a throwaway DB seeded from the pare
 branch — no shared-state contamination between previews. The branch is removed when
 the preview is deleted.
 
-## 4. Migrations on deploy
+## 4. Migrations on deploy (automated)
 
-Migrations run via `drizzle-kit migrate` over **`DATABASE_URL_UNPOOLED`** (the
-direct, non-pooled connection — `neon-http` is unreliable for migrations). This is
-owned operationally by lane I1; wire it as a Vercel **build step** (or a one-shot
-deploy command) so each environment's schema is current before traffic hits it:
+`vercel.json`'s `buildCommand` runs migrations **before** the Next build, guarded so
+the keyless/DB-less demo still builds:
 
+```sh
+if [ -n "$DATABASE_URL_UNPOOLED" ] || [ -n "$DATABASE_URL" ]; then pnpm db:migrate; fi \
+  && pnpm turbo run build --filter=@venue/web
 ```
-pnpm db:migrate   # drizzle-kit migrate, reads DATABASE_URL_UNPOOLED
-```
 
-If a preview comes up with an empty schema, this step did not run.
+- DB env present (Production/Preview with Neon connected) → `pnpm db:migrate` applies
+  the journaled migrations over the **unpooled** connection (`runMigrations()` reads
+  `DATABASE_URL_UNPOOLED ?? DATABASE_URL` — `neon-http` is unreliable for migrations).
+  A migration **error fails the build** (fail fast — no half-migrated deploy).
+- No DB env (offline demo) → the migrate step is skipped and the app builds + boots on
+  the in-memory store.
+
+Run `pnpm db:seed` once manually (or from the Neon SQL console) if you want demo data;
+seeding is **not** part of the build.
 
 ## 5. Scraper cron (contract — not yet wired)
 
