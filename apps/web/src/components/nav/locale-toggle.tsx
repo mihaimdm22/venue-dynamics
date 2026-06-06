@@ -1,7 +1,7 @@
 "use client";
 
 import type { Locale } from "@venue/contracts";
-import { cn } from "@venue/ui";
+import { Button, cn } from "@venue/ui";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
@@ -29,21 +29,23 @@ export function LocaleToggle({ currentLocale }: { currentLocale: Locale }) {
       {LOCALES.map(({ code, label }) => {
         const active = code === currentLocale;
         return (
-          <button
+          <Button
             key={code}
             type="button"
+            variant="ghost"
             onClick={() => setLocale(code)}
             disabled={isPending}
             aria-pressed={active}
             className={cn(
-              // disabled:opacity-50 gives feedback during the router.refresh() transition.
-              "focus-visible:ring-ring focus-visible:ring-offset-background rounded px-2 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50",
+              "h-auto rounded px-2 py-1 text-xs font-medium",
               // Violet-600 (#4C3CD0) so white text passes WCAG-AA on the dark nav (7.33:1).
-              active ? "bg-violet-600 text-white" : "text-white/70 hover:text-white",
+              active
+                ? "bg-violet-600 text-white hover:bg-violet-600 hover:text-white"
+                : "text-white/70 hover:bg-transparent hover:text-white",
             )}
           >
             {label}
-          </button>
+          </Button>
         );
       })}
     </div>

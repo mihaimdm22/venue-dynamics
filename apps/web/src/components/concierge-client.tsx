@@ -1,7 +1,7 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import { ClassPlanSummary } from "@venue/ui";
+import { Button, Card, ClassPlanSummary, Input } from "@venue/ui";
 import { DefaultChatTransport } from "ai";
 import { useState } from "react";
 
@@ -29,23 +29,32 @@ export function ConciergeClient() {
 
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_360px]">
-      <section className="flex min-h-[60vh] flex-col rounded-xl border border-zinc-200 bg-white p-4">
+      <Card className="flex min-h-[60vh] flex-col p-4">
         <div className="flex-1 space-y-3 overflow-y-auto" role="log" aria-live="polite">
           {messages.length === 0 ? (
-            <div className="text-sm text-zinc-500">
+            <div className="text-muted-foreground text-sm">
               <p className="mb-3">
                 Tell me about your graduation — I&apos;ll build the whole package.
               </p>
               <div className="flex flex-wrap gap-2">
-                <button
-                  className="chip"
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full"
                   onClick={() => submit("Liceu, 150 graduates, expert outdoor")}
                 >
                   Book my whole promotion
-                </button>
-                <button className="chip" onClick={() => submit("Personalize my cap")}>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full"
+                  onClick={() => submit("Personalize my cap")}
+                >
                   Personalize my cap
-                </button>
+                </Button>
               </div>
             </div>
           ) : (
@@ -57,7 +66,9 @@ export function ConciergeClient() {
                   <span
                     className={
                       "inline-block rounded-2xl px-3 py-2 text-sm " +
-                      (m.role === "user" ? "bg-zinc-900 text-white" : "bg-zinc-100")
+                      (m.role === "user"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-foreground")
                     }
                   >
                     {text}
@@ -66,9 +77,9 @@ export function ConciergeClient() {
               );
             })
           )}
-          {busy ? <div className="text-xs text-zinc-400">thinking…</div> : null}
+          {busy ? <div className="text-muted-foreground text-xs">thinking…</div> : null}
           {status === "error" ? (
-            <div className="text-xs text-red-500">Something went wrong — try again.</div>
+            <div className="text-destructive text-xs">Something went wrong — try again.</div>
           ) : null}
         </div>
         <form
@@ -78,25 +89,25 @@ export function ConciergeClient() {
             submit(input);
           }}
         >
-          <input
-            className="flex-1 rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+          <Input
+            className="flex-1"
             placeholder="e.g. Liceu, 180 graduates, VIP outdoor + banquet"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={busy}
           />
-          <button className="rounded-lg bg-zinc-900 px-4 py-2 text-sm text-white" disabled={busy}>
+          <Button type="submit" disabled={busy}>
             Send
-          </button>
+          </Button>
         </form>
-      </section>
+      </Card>
       <aside>
         {summary ? (
           <ClassPlanSummary summary={summary} locale="en" />
         ) : (
-          <div className="rounded-xl border border-dashed border-zinc-300 p-6 text-center text-sm text-zinc-400">
+          <Card className="text-muted-foreground border-dashed p-6 text-center text-sm">
             Your class plan will build here.
-          </div>
+          </Card>
         )}
       </aside>
     </div>

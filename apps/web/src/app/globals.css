@@ -144,14 +144,3 @@
     outline-offset: 2px;
   }
 }
-
-/* Legacy chip used by concierge-client (kept until W06 rebrands it). */
-.chip {
-  border: 1px solid var(--apg-border);
-  border-radius: 9999px;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-}
-.chip:hover {
-  background: var(--apg-surface-muted);
-}
