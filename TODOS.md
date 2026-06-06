@@ -34,7 +34,7 @@ Done in I2: OpenRouter provider + Vercel AI SDK v6 agent (`streamText`, `stopWhe
 
 Fast-follows:
 
-- [ ] **Chat UI (W06):** replace `apps/web/src/components/concierge-client.tsx` with `useChat` + `DefaultChatTransport` consuming the `data-cart` part — live order-builder card, quick-reply chips, a11y (`role="log"`, `aria-live="polite"`). Then delete the route's legacy `{ message }` JSON branch in `packages/ai/src/concierge.ts`.
+- [x] **Chat UI** — `concierge-client.tsx` now uses `useChat` + `DefaultChatTransport` consuming the `data-cart` part (live cart card, quick-reply chips, `role="log"`/`aria-live`), verified end-to-end via `/browse`. _Done in this PR (pulled forward from W06)._ The route's legacy `{ message }` JSON branch is retained as a fallback — remove it once no client depends on it.
 - [ ] **Structured output (brief #6, unused today):** `generateText` + `Output.object(BookingSummary)` for the confirmation message; `Output.choice(['en','ro'])` for locale/persona detection.
 - [ ] **`confirmOrder` persistence:** on approval, write the booking to Neon (txDb), mint a `bookingRef`, render `/order/[id]` from the snapshot (today `confirmOrder` only returns the summary). _Overlaps Lane A "Persist bookings"._
 - [ ] **Engine drop-in (depends I4):** replace the local `optimizeForBudget` seam in `tools.ts` (ranks by package list price, ignores per-grad add-ons, silently installs the cheapest tier when nothing fits) with `engine.optimizeForBudget(cart, budget)` doing full-cart fitting + an over-budget violation. _Overlaps Lane A "budget pivot"._
