@@ -1,23 +1,157 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+/* Enables `dark:` variants when an ancestor has the `.dark` class (the nav scopes its own). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Apogee runtime tokens. Light is the default (body); `.dark` flips them for any
+   subtree that carries the class (the nav <header> + the mobile sheet). Mirrors
+   brand/color/apogee-colors.css.
+   --------------------------------------------------------------------------- */
 :root {
-  --brand: #0b2a4a;
+  --apg-violet-300: #9c8ff4;
+  --apg-violet-500: #5b4be6;
+  --apg-violet-600: #4c3cd0;
+  --apg-gold-400: #ffc15e;
+  --apg-gold-700: #a8650a;
+  --apg-coral-500: #ff6b6b;
+  --apg-slate-50: #f6f7fb;
+  --apg-slate-200: #d4d8e6;
+  --apg-slate-300: #aeb4cc;
+  --apg-slate-500: #5a6488;
+  --apg-slate-700: #2b3358;
+  --apg-slate-850: #161c3a;
+  --apg-ink-950: #0b1020;
+  --apg-success: #1fa971;
+  --apg-warning: #e8a33d;
+  --apg-error: #e5484d;
+
+  /* semantic (light, default) */
+  --apg-bg: #ffffff;
+  --apg-surface: #ffffff;
+  --apg-surface-muted: #f6f7fb;
+  --apg-fg: #0b1020;
+  --apg-fg-muted: #5a6488;
+  --apg-border: #d4d8e6;
+  --apg-brand: #5b4be6;
+  --apg-brand-strong: #4c3cd0;
+  --apg-accent: #ffc15e;
+  --apg-ring: #5b4be6;
+  --apg-on-brand: #ffffff;
+  --apg-on-accent: #0b1020;
+
+  --apg-grad-cosmos: linear-gradient(160deg, #0b1020 0%, #2e2470 60%, #4c3cd0 100%);
+  --apg-grad-glow: linear-gradient(135deg, #ffc15e 0%, #ff6b6b 100%);
+
+  --radius: 0.75rem; /* 12px — shadcn radius base */
 }
-html,
-body {
-  height: 100%;
+
+:root.dark,
+.dark {
+  --apg-bg: #0b1020;
+  --apg-surface: #161c3a;
+  --apg-surface-muted: #1e2547;
+  --apg-fg: #f6f7fb;
+  --apg-fg-muted: #aeb4cc;
+  --apg-border: #2b3358;
+  --apg-brand: #7c6cf0;
+  --apg-brand-strong: #5b4be6;
+  --apg-accent: #ffc15e;
+  --apg-ring: #9c8ff4;
+  --apg-on-brand: #ffffff;
+  --apg-on-accent: #0b1020;
 }
-body {
-  background: #fafafa;
-  color: #18181b;
-  -webkit-font-smoothing: antialiased;
+
+/* ---------------------------------------------------------------------------
+   @theme inline — maps Tailwind utility tokens to the runtime CSS vars above, so
+   utilities (bg-primary, border-border, font-display) follow light/dark. `inline`
+   keeps the utility referencing var(--apg-*) (the shadcn v4 dark-mode pattern).
+   --------------------------------------------------------------------------- */
+@theme inline {
+  /* fonts (picked up from next/font variables on <html>) */
+  --font-display: var(--apg-font-display), Georgia, "Times New Roman", serif;
+  --font-sans:
+    var(--apg-font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: var(--apg-font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* brand raw + semantic */
+  --color-violet-300: var(--apg-violet-300);
+  --color-violet-500: var(--apg-violet-500);
+  --color-violet-600: var(--apg-violet-600);
+  --color-gold-400: var(--apg-gold-400);
+  --color-gold-700: var(--apg-gold-700);
+  --color-coral-500: var(--apg-coral-500);
+  --color-ink: var(--apg-ink-950);
+  --color-brand: var(--apg-brand);
+  --color-brand-strong: var(--apg-brand-strong);
+  --color-accent-gold: var(--apg-accent);
+  --color-fg: var(--apg-fg);
+  --color-fg-muted: var(--apg-fg-muted);
+
+  /* shadcn semantic bridge → Apogee tokens */
+  --color-background: var(--apg-bg);
+  --color-foreground: var(--apg-fg);
+  --color-card: var(--apg-surface);
+  --color-card-foreground: var(--apg-fg);
+  --color-popover: var(--apg-surface);
+  --color-popover-foreground: var(--apg-fg);
+  --color-primary: var(--apg-brand);
+  --color-primary-foreground: var(--apg-on-brand);
+  --color-secondary: var(--apg-surface-muted);
+  --color-secondary-foreground: var(--apg-fg);
+  --color-muted: var(--apg-surface-muted);
+  --color-muted-foreground: var(--apg-fg-muted);
+  --color-accent: var(--apg-surface-muted);
+  --color-accent-foreground: var(--apg-fg);
+  --color-destructive: var(--apg-error);
+  --color-destructive-foreground: #ffffff;
+  --color-border: var(--apg-border);
+  --color-input: var(--apg-border);
+  --color-ring: var(--apg-ring);
+  /* on-* foregrounds + raw gold/coral utilities (button/badge use text-on-accent, bg-accent-gold) */
+  --color-on-accent: var(--apg-on-accent);
+  --color-on-brand: var(--apg-on-brand);
+  --color-coral: var(--apg-coral-500);
+
+  /* radius scale for shadcn rounded-* */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --background-image-apogee-cosmos: var(--apg-grad-cosmos);
+  --background-image-apogee-glow: var(--apg-grad-glow);
 }
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    height: 100%;
+  }
+  body {
+    min-height: 100%;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Visible keyboard focus everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--apg-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Legacy chip used by concierge-client (kept until W06 rebrands it). */
 .chip {
-  border: 1px solid #d4d4d8;
+  border: 1px solid var(--apg-border);
   border-radius: 9999px;
   padding: 0.25rem 0.75rem;
   font-size: 0.75rem;
 }
 .chip:hover {
-  background: #f4f4f5;
+  background: var(--apg-surface-muted);
 }
