@@ -1,0 +1,59 @@
+name: Deploy (Vercel)
+
+# Primary deploy path is Vercel's Git integration (connect the repo in the Vercel
+# dashboard → preview-per-PR + production-on-main, zero CI secrets). This workflow
+# is a CLI fallback that stays INERT unless VERCEL_TOKEN + VERCEL_PROJECT_ID secrets
+# are set. If you enable it, turn OFF Vercel's automatic Git deploys in the dashboard
+# first — otherwise both paths deploy the same PR/commit. See docs/deploy/neon-vercel.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  vercel:
+    name: Vercel deploy (CLI fallback)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      IS_PROD: ${{ github.ref == 'refs/heads/main' }}
+    steps:
+      - name: Check for Vercel credentials
+        id: creds
+        run: |
+          if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::VERCEL_TOKEN/VERCEL_PROJECT_ID not set — skipping CLI deploy (Git integration handles deploys)."
+          fi
+      - uses: actions/checkout@v6
+        if: steps.creds.outputs.enabled == 'true'
+      - uses: pnpm/action-setup@v6
+        if: steps.creds.outputs.enabled == 'true'
+      - uses: actions/setup-node@v6
+        if: steps.creds.outputs.enabled == 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Pull Vercel environment
+        if: steps.creds.outputs.enabled == 'true'
+        run: npx vercel@latest pull --yes --environment=${{ env.IS_PROD == 'true' && 'production' || 'preview' }} --token="$VERCEL_TOKEN"
+      - name: Build
+        if: steps.creds.outputs.enabled == 'true'
+        run: npx vercel@latest build ${{ env.IS_PROD == 'true' && '--prod' || '' }} --token="$VERCEL_TOKEN"
+      - name: Deploy
+        if: steps.creds.outputs.enabled == 'true'
+        run: npx vercel@latest deploy --prebuilt ${{ env.IS_PROD == 'true' && '--prod' || '' }} --token="$VERCEL_TOKEN"

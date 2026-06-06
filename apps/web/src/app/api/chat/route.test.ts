@@ -2,6 +2,12 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { POST } from "./route";
 
+/**
+ * Integration test of the concierge route handler (the live-demo critical path), exercised on the
+ * hermetic offline path — no provider key, so the deterministic engine drives the reply. Asserts the
+ * streaming UIMessage contract AND the legacy `{ chatId, message }` JSON contract the skeleton client
+ * still uses, plus input validation.
+ */
 const ENV = { ...process.env };
 beforeEach(() => {
   // Hermetic offline path: no provider key unless a test sets one.

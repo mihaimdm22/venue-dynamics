@@ -156,7 +156,12 @@ describe("Team", () => {
         member={{ initials: "AB", name: "Ana B", role: "Design", focus: "f", photo: "/p.png" }}
       />,
     );
-    expect(screen.getByRole("img", { name: "Ana B, Design" })).toHaveAttribute("src", "/p.png");
+    // next/image rewrites src to the optimizer URL (/_next/image?url=%2Fp.png&…); assert the
+    // supplied photo path survives in the encoded src rather than the raw value.
+    expect(screen.getByRole("img", { name: "Ana B, Design" })).toHaveAttribute(
+      "src",
+      expect.stringContaining("p.png"),
+    );
   });
 });
 

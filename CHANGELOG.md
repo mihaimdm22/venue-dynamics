@@ -3,6 +3,24 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.1.0] - 2026-06-06
+
+Platform + ops layer (lane I8) on top of the 1.0.0 build: Vercel deploy config, Next.js reliability surfaces, and observability. Merged onto the integrated `main`; no product logic changed.
+
+### Added
+
+- **`/api/health`** route: `{ status, db, version, region, ts }` — driver-level `select 1` DB ping (2.5s timeout + fetch abort, reads `process.env` directly so a malformed `DATABASE_URL` reports `db:"down"` instead of crashing); healthy stub (`db:"skipped"`) when unset; `503` on `down`. Ungated (middleware excludes `/api`).
+- **Next.js reliability surfaces** so the demo never white-screens: `error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx`.
+- **Observability**: `lib/request-log.ts` (`logRequest` + `withRequestLog`, which logs on the error path too) over the existing pino logger; `@vercel/analytics` + `@vercel/speed-insights` mounted in `layout.tsx`.
+- **Vercel deploy config**: `vercel.json` (nextjs, pnpm+turbo build, `fra1` region) + a secret-gated `deploy.yml` CLI fallback (inert unless `VERCEL_TOKEN`/`VERCEL_PROJECT_ID` are set; docs warn to disable Git auto-deploy if enabled, to avoid double deploys).
+- **Neon–Vercel deploy guide** (`docs/deploy/neon-vercel.md`): one-time setup, branch-per-preview DB, env var **names** anchored to `env.ts` (OpenRouter + Upstash), migrations-on-deploy, the scraper-cron contract, and an ops-surfaces table.
+- **Team hygiene**: `CONTRIBUTING.md`, `.vscode/{extensions,settings}.json`; extended `.gitattributes` + `CODEOWNERS` (frozen single-file fences).
+- Real tests for the health route, reliability pages, and the request-log util (node + jsdom), covered via the `src/**` coverage glob.
+
+### Changed
+
+- `turbo.json`: declared `VERCEL_*` in `globalEnv` for cache correctness.
+
 ## [1.0.0] - 2026-06-06
 
 **The complete Apogee build.** All eight Initial-8 lanes — I1 database, I2 AI concierge, I3 UI/design system, I4 pricing engine, I5 marketing landing, I6 security, I7 test harness — integrated on one branch, hardened, and green end to end: `pnpm verify` (typecheck 8/8, lint clean, **290 tests**), the **enforced** ≥90% real-coverage gate (98% stmts / 93% branch, measured across `src/**` including the db/PGlite suite), the production `next build`, and the full Playwright + axe e2e suite (15/15 chromium).
@@ -168,6 +186,7 @@ Initial monorepo skeleton for the Graduation Concierge (Apogee by Venew Dynamics
 - ESLint import boundary scoped to `packages/core`/`catalog` (no longer warns app imports).
 - `/api/chat` validates input; `env.ts` fails with a clear message; `vector.ts` validates dimension.
 
+[1.1.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.7.0...v1.0.0
 [0.7.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.5.0...v0.6.0

@@ -1,6 +1,8 @@
 import "./globals.css";
 
 import type { Locale } from "@venue/contracts";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
@@ -44,6 +46,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             layouts; the public marketing landing renders its own SiteHeader. Keeping it out of the
             root layout prevents a second navigation bar from stacking on top of the landing. */}
         <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

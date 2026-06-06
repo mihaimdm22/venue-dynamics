@@ -1,6 +1,7 @@
 # Code ownership — GitHub auto-requests these reviewers on matching PRs.
 # Solo repo today (one owner); the per-area lines document the lane → directory map
 # (mirrors .context/ownership.md) so the structure is explicit and ready for a team.
+# Enforcement requires branch protection → "Require review from Code Owners".
 
 *                       @mihaimdm22
 
@@ -13,4 +14,11 @@
 /packages/config/       @mihaimdm22   # shared eslint / tailwind config
 /apps/web/              @mihaimdm22   # Next.js app
 /apps/scraper/          @mihaimdm22   # ingestion
-/.github/               @mihaimdm22   # CI/CD
+/.github/               @mihaimdm22   # CI/CD + workflows (I8)
+
+# Frozen single-owner files — edits ripple across lanes; route through the owner.
+/apps/web/src/env.ts         @mihaimdm22   # env validation (I6)
+/apps/web/src/middleware.ts  @mihaimdm22   # security middleware (I6, FROZEN)
+/turbo.json                  @mihaimdm22
+/pnpm-lock.yaml              @mihaimdm22
+/vercel.json                 @mihaimdm22   # deploy config (I8)
