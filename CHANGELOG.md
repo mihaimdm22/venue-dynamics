@@ -3,6 +3,25 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.3.2] - 2026-06-06
+
+Insures the live two-sided demo and writes its narration. The marketing landing now passes the accessibility contrast gate on its own (no allowlisted exceptions), the demo has a written 90-second script with the exact pitch numbers, and the end-to-end test of the full upload→publish→quote→book→share loop is in place (staged off until the supply-side admin surfaces land).
+
+### Added
+
+- **`docs/DEMO-SCRIPT.md` — the 90-second pitch.** Beat-by-beat narration of the two-sided arc (upload PDF → live catalog → publish → director quoted → 150-grad plan → book → `/order` + QR) with the canonical GC-R1 numbers pinned to the engine: 150 grads EXPERT+outdoor+banquet+afterparty = **890 RON/grad → 133,500 RON**, **live band INCLUDED at ≥150** (the threshold-coach beat), **+Antonia €7,500 → 250 RON/grad → 1,140 RON/grad → 171,000 RON**, and the 200-grad bump to a national artist. Includes the pre-seed fallback note: the PGlite catalog is seeded from `knowledge/`, so a live PDF wobble on stage never blocks the director demo.
+- **`e2e/full-loop.spec.ts` — full two-sided loop e2e.** Drives admin extract → publish → director quote (the GC-R1 150-grad plan with the INCLUDED-band rule) → book → `/order` + QR, offline on the seeded PGlite with the chat model mocked at the edge (key-free). Guarded with `test.fixme` until the supply-side surfaces (F1/A1/A2/B1/B2/M1–M4) land — it compiles, ships, and documents the exact contract and the lane that unblocks each step.
+- **`GC_R1_FULL_SUMMARY` fixture** in `e2e/fixtures/mock-chat.ts` — the canonical 150-grad plan (133,500 RON, band INCLUDED) the deck pitches, distinct from the existing 42,000-RON demand-half demo cart.
+
+### Fixed
+
+- **Marketing landing passes the axe color-contrast gate.** Bumped the Apogee landing `--text-mute` token `#7d749b → #8a82a8` (token-only change), lifting it from 4.15:1 on `--surface` / 4.43:1 on `--bg-2` to ≈5.0:1 / ≈5.6:1. Clears all 9 previously-flagged nodes (small form labels, footer copy) at WCAG AA.
+
+### Changed
+
+- **`e2e/a11y.spec.ts` baseline is now empty.** Removed both `color-contrast` allowlist entries (`/` and `/concierge`) — the landing token fix above clears `/`, and the concierge empty-state hint already passes since it moved to `text-muted-foreground` (≈5.8:1). The gate still fails on any new serious/critical violation.
+- **`mockChat` is parameterized** (`opts.summary` / `opts.reply`) with defaults that reproduce the existing demo turn, so `demo.spec.ts` is unaffected while the full-loop spec can drive the canonical GC-R1 plan.
+
 ## [1.3.1] - 2026-06-06
 
 Points the live site at its production domain. The app is deployed at **https://www.sussur.online**, and the absolute links the outside world sees — social-preview (Open Graph / Twitter) images and canonical URLs — now resolve there. Brand collateral no longer shows the old `apogee.events` placeholder. The product name is unchanged (**Apogee by Venew Dynamics**); only the displayed domain moved.
