@@ -3,6 +3,7 @@
   "framework": "nextjs",
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm turbo run build --filter=@venue/web",
+  "outputDirectory": "apps/web/.next",
   "regions": ["fra1"],
   "github": { "silent": true }
 }
