@@ -1,8 +1,9 @@
-import { findItem } from "@venue/catalog";
+import { findArtist, findItem, THRESHOLDS } from "@venue/catalog";
 import {
   type BookingSummary,
   type Cart,
   type CartItem,
+  EUR_DISPLAY_RATE,
   type GownSize,
   type MutationResult,
   type SummaryLine,
@@ -36,8 +37,16 @@ export function computeSummary(cart: BookingCart, opts: EngineOptions = {}): Boo
 }
 
 // ---------------------------------------------------------------------------
-// Class-scale path (per-graduate multiplier) — preserved verbatim.
+// Class-scale path (per-graduate multiplier) — the class-rep HERO math.
+//   (1) catalog lines: priceBani × qty × classSize (per_graduate/per_attendee).
+//   (2) threshold unlocks (THRESHOLDS): live band INCLUDED ≥150, national artist
+//       INCLUDED ≥200 — surfaced as 0-marginal coach lines (the coach moment).
+//   (3) artist economics: a chosen `cart.artistSlug` (disjoint from the SKU catalog)
+//       priced as a per-graduate line, unless it IS the complimentary included act.
+// All money is integer bani; packages/core is the ONLY place prices are computed.
 // ---------------------------------------------------------------------------
+const LIVE_BAND_SLUG = "live-band"; // the one complimentary act with a concrete catalog slug
+
 function computeClassScale(cart: Cart): BookingSummary {
   const lines: SummaryLine[] = [];
   let subtotalBani = 0;
@@ -60,6 +69,41 @@ function computeClassScale(cart: Cart): BookingSummary {
     });
   }
 
+  // (2) threshold unlocks — read the real Star Global rules from @venue/catalog.
+  const liveBandIncluded = cart.classSize >= THRESHOLDS.liveBandIncludedMinGraduates;
+  const nationalArtistIncluded = cart.classSize >= THRESHOLDS.nationalArtistIncludedMinGraduates;
+
+  // (3) artist economics — a paid headliner line, OR the complimentary band at 0 bani.
+  const artistLine = artistEconomicsLine(cart, liveBandIncluded);
+  if (artistLine) {
+    lines.push(artistLine);
+    subtotalBani += artistLine.lineTotal.bani; // 0 for the included band; full fee otherwise
+  }
+
+  // Coach lines come last: 0-marginal "INCLUDED at N" benefits for the card / M2 to surface.
+  if (liveBandIncluded) {
+    lines.push(
+      includedLine(
+        cart.locale,
+        "LIVE_BAND_INCLUDED",
+        "THRESHOLD_LIVE_BAND_INCLUDED",
+        { en: "Live band (included)", ro: "Trupă live (inclus)" },
+        `Live band INCLUDED at ${THRESHOLDS.liveBandIncludedMinGraduates} graduates.`,
+      ),
+    );
+  }
+  if (nationalArtistIncluded) {
+    lines.push(
+      includedLine(
+        cart.locale,
+        "NATIONAL_ARTIST_INCLUDED",
+        "THRESHOLD_NATIONAL_ARTIST_INCLUDED",
+        { en: "National artist (included)", ro: "Artist național (inclus)" },
+        `National artist INCLUDED at ${THRESHOLDS.nationalArtistIncludedMinGraduates} graduates.`,
+      ),
+    );
+  }
+
   const totalBani = subtotalBani; // prices are VAT-inclusive
   const vatBani = totalBani - roundBani(totalBani / (1 + VAT_RATE / 100));
 
@@ -69,6 +113,71 @@ function computeClassScale(cart: Cart): BookingSummary {
     total: money(totalBani),
     vat: money(vatBani),
     perGraduate: cart.classSize > 0 ? money(roundBani(totalBani / cart.classSize)) : null,
+  };
+}
+
+/** A 0-bani "INCLUDED at N" coach line (the threshold unlock benefit; never negative, never hidden). */
+function includedLine(
+  locale: Cart["locale"],
+  sku: string,
+  rule: string,
+  label: { en: string; ro: string },
+  why: string,
+): SummaryLine {
+  return {
+    sku,
+    label: label[locale],
+    qty: 1,
+    unit: "per_booking",
+    unitPrice: money(0),
+    lineTotal: money(0),
+    why,
+    appliedRules: [rule],
+  };
+}
+
+/**
+ * Artist economics for the class-rep flow. The headliner is read from `cart.artistSlug`
+ * (artists are disjoint from the SKU catalog), priced per graduate:
+ *   costPerGradBani = roundBani(feeEurCents × EUR_DISPLAY_RATE / classSize)
+ * `feeEurCents × EUR_DISPLAY_RATE` is already integer bani (euro-cents × RON/EUR = RON×100).
+ * The chosen act is charged at its real fee UNLESS it is the one complimentary included act
+ * (the live band at ≥150) — named national headliners (Antonia, INNA) are always paid, which
+ * is exactly what the canonical GC-R1 171,000 / 550-per-grad numbers assert. Degrades to
+ * `null` (no line, no throw) for an unset / null / unknown slug or a non-positive class size.
+ */
+function artistEconomicsLine(cart: Cart, liveBandIncluded: boolean): SummaryLine | null {
+  const slug = cart.artistSlug;
+  if (!slug) return null;
+  const artist = findArtist(slug);
+  if (!artist) return null; // unknown slug → degrade, never throw
+  if (cart.classSize <= 0) return null; // no per-graduate scaling without a class
+
+  // The complimentary live band at ≥150 adds 0 marginal bani (it IS the included tier).
+  if (slug === LIVE_BAND_SLUG && liveBandIncluded) {
+    return {
+      sku: artist.slug,
+      label: artist.name,
+      qty: 1,
+      unit: "per_graduate",
+      unitPrice: money(0),
+      lineTotal: money(0),
+      why: `${artist.name} INCLUDED at ${THRESHOLDS.liveBandIncludedMinGraduates} graduates.`,
+      appliedRules: ["THRESHOLD_LIVE_BAND_INCLUDED"],
+    };
+  }
+
+  const feeBani = artist.feeEurCents * EUR_DISPLAY_RATE; // euro-cents × RON/EUR = integer bani
+  const costPerGradBani = roundBani(feeBani / cart.classSize);
+  return {
+    sku: artist.slug,
+    label: artist.name,
+    qty: 1,
+    unit: "per_graduate",
+    unitPrice: money(costPerGradBani),
+    lineTotal: money(costPerGradBani * cart.classSize),
+    why: `${artist.name}: ${formatMoney(feeBani)} fee ÷ ${cart.classSize} graduates = ${formatMoney(costPerGradBani)}/grad.`,
+    appliedRules: ["ARTIST_ECONOMICS"],
   };
 }
 
