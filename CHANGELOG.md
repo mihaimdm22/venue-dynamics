@@ -3,16 +3,28 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
-## [1.2.3] - 2026-06-06
+## [1.3.1] - 2026-06-06
 
-Points the live site at its production domain. The app is deployed at **https://www.sussur.online**, and the absolute links the outside world sees — social-preview (Open Graph / Twitter) images and canonical URLs — now resolve there instead of the old `apogee.events` placeholder. The product name is unchanged (**Apogee by Venew Dynamics**); only the displayed domain moved.
+Points the live site at its production domain. The app is deployed at **https://www.sussur.online**, and the absolute links the outside world sees — social-preview (Open Graph / Twitter) images and canonical URLs — now resolve there. Brand collateral no longer shows the old `apogee.events` placeholder. The product name is unchanged (**Apogee by Venew Dynamics**); only the displayed domain moved.
 
 ### Changed
 
-- **Canonical origin → `https://www.sussur.online`.** The root layout and landing-page `metadataBase` resolve against the real domain, read from `NEXT_PUBLIC_SITE_URL` (set in Vercel) with the production domain as a fallback. The origin is centralized in `apps/web/src/lib/site-url.ts` so it lives in one place, and it uses `||` (not `??`) so a present-but-empty `NEXT_PUBLIC_SITE_URL` falls back to the domain instead of crashing render with `new URL("")`.
+- **Canonical origin → `https://www.sussur.online`.** The root layout's `metadataBase` resolves against the real domain, read from `NEXT_PUBLIC_SITE_URL` (set in Vercel) with the production domain as a fallback, centralized in `apps/web/src/lib/site-url.ts` (uses `||`, not `??`, so a present-but-empty `NEXT_PUBLIC_SITE_URL` falls back to the domain instead of crashing render with `new URL("")`). The marketing landing inherits this base.
 - **Brand collateral shows the live domain.** Regenerated the Open Graph (`apogee-og.png`) and cover (`apogee-cover.png`) images from their SVG sources, and updated the brand guide, email signature, and media-kit fact sheet — all now read `sussur.online` instead of `apogee.events`.
 - `apps/web/src/env.ts` validates `NEXT_PUBLIC_SITE_URL` as a URL when set; `.env.example` and `docs/deploy/neon-vercel.md` document it (moved into the env-validated table).
 - `playwright.config.ts` passes `NEXT_PUBLIC_SITE_URL` = the local server URL during e2e, so the built app's metadata stays local in tests.
+
+## [1.3.0] - 2026-06-06
+
+The Apogee Neon React landing lands on `main`, and the navbar now stays fixed while scrolling.
+
+### Added
+
+- **Apogee Neon landing (React/Next) reaches `main`** — the full port from the `landing-react` line (detailed under [1.1.2] / [1.1.1] below): RO default with an EN toggle, all sections, mobile nav, and the packages scroll-freeze.
+
+### Fixed
+
+- **Navbar no longer unpins on scroll.** The conditional `className` template literals lost their leading space to `prettier-plugin-tailwindcss` (`` `nav${scrolled ? "is-scrolled" : ""}` `` formatted to `navis-scrolled`), so past 24px the header dropped `position: fixed`, fell back to static and scrolled away; the mobile burger menu never opened (`nav__linksis-open`) and the packages pin broke (`pkg__stageis-pinned`). Fix moves the separator space into the static template segment (`` `nav ${…}` ``) so the formatter preserves it. Also moved the ambient neon glow to a fixed `::before` layer (no main-thread repaint jitter on scroll) and held the nav at a constant height so only the background/blur fade in.
 
 ## [1.2.2] - 2026-06-06
 
@@ -50,6 +62,49 @@ Release version bump to **1.2.0**. No functional changes since 1.1.0 — this ma
 ### Changed
 
 - Bumped the project version `1.1.0` → `1.2.0` (`VERSION` and root `package.json`, in lockstep).
+
+## [1.1.2] - 2026-06-06
+
+Reimplement the Apogee Neon landing as a real Next.js page (replacing the static-HTML rewrite). Marketing surface only; same design, no product logic changed.
+
+### Changed
+
+- **Landing is now a React/Next page** (`apps/web/src/app/(marketing)/page.tsx` →
+  `components/apogee-landing.tsx` + scoped `apogee-landing.css`) instead of a static HTML file
+  served via rewrite. Faithful port of `brand/apogee-neon-rebrand.html`: RO default with an EN
+  navbar toggle, all sections, mobile nav. The packages section freezes centered in the viewport
+  ("Ceremony, handled") while the add-on rail translates inside a same-height framed window,
+  clipped top and bottom (pure-measure JS; degrades to a stacked column under 1080px or
+  reduced-motion). Marketing display face switched to **Sora** (`(marketing)/fonts.ts`) to match
+  the Midnight Neon brand.
+- **`/` now gets the full nonce CSP** like every other route. The `next.config.ts` `beforeFiles`
+  rewrite and the `middleware.ts` CSP exemption for the static landing are removed — the React
+  page needs no inline-script carve-out.
+
+### Removed
+
+- `apps/web/public/apogee-neon-rebrand.html` and `apps/web/public/themes/theme-a-midnight-neon.css`
+  (the static landing + theme, now superseded by the React implementation).
+
+## [1.1.1] - 2026-06-06
+
+Apogee Neon rebrand landing + the simplified hackathon MVP plan. Marketing surface only; no product logic changed.
+
+### Added
+
+- **Apogee Neon rebrand landing** served at `/` — the self-contained rebrand HTML
+  (`apps/web/public/apogee-neon-rebrand.html`) + Midnight Neon theme
+  (`apps/web/public/themes/theme-a-midnight-neon.css`), with a `beforeFiles` rewrite in
+  `next.config.ts` so it replaces the React `(marketing)` page. The packages section pins
+  ("Ceremony, handled" centered) while the clipped add-on rail scrolls with the page, no scrollbar.
+- **Simplified MVP plan + parallel lane prompts** (`docs/SIMPLIFIED-MVP-PLAN.md`,
+  `docs/LANE-PROMPTS.md`) — scopes the demo loop to 4 parallel workspaces.
+
+### Changed
+
+- **Middleware CSP** (`apps/web/src/middleware.ts`) — the static landing (`/`, the rebrand html,
+  `/themes/*`) is exempted from the nonce CSP so its inline script + Google-fonts `@import` run;
+  every functional route keeps the full CSP. Covered by a new middleware test.
 
 ## [1.1.0] - 2026-06-06
 

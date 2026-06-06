@@ -2,11 +2,13 @@
 // root layout). Mirrors brand/typography/next-font.ts: self-hosted via next/font to
 // avoid layout shift + external requests. The font CSS variables are applied to the
 // .apg-marketing wrapper in (marketing)/layout.tsx and consumed by marketing.css.
-import { Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
+import { Inter, JetBrains_Mono, Sora } from "next/font/google";
 
-export const display = Playfair_Display({
-  subsets: ["latin", "latin-ext"], // latin-ext = Romanian ș/ț
-  weight: ["400", "500", "600", "700"],
+// Midnight Neon display face (matches brand/apogee-neon-rebrand.html). Sora ships latin-ext
+// so Romanian diacritics (ă/â/î/ș/ț) render in headings on the RO-default landing.
+export const display = Sora({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "600", "700", "800"],
   variable: "--apg-font-display",
   display: "swap",
 });

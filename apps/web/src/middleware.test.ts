@@ -78,6 +78,16 @@ describe("middleware: public routes", () => {
   });
 });
 
+describe("middleware: landing route", () => {
+  // The landing ("/") is now a normal React route (the static-HTML rewrite + its CSP
+  // exemption are gone), so it gets the full nonce CSP like every other functional surface.
+  it("serves / with the full nonce CSP and security headers", async () => {
+    const res = await middleware(request("/"));
+    expect(res.status).not.toBe(401);
+    expectSecurityHeaders(res.headers);
+  });
+});
+
 describe("middleware: rate limiting /api/chat", () => {
   it("returns 429 + numeric Retry-After once the threshold is exceeded", async () => {
     const ip = "203.0.113.7"; // unique per test → isolated from the shared store

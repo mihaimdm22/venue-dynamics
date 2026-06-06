@@ -1,13 +1,20 @@
 import { expect, test } from "@playwright/test";
 
-/** Landing smoke: the page loads and every entry link resolves (no 404 during the demo). */
-test("landing renders the brand line", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Every event has a peak/i })).toBeVisible();
+/**
+ * Landing smoke against the Apogee Neon rebrand (now a React page at "/"). The copy defaults to
+ * Romanian; we pin `?lang=en` so assertions are deterministic English. The primary CTAs link
+ * into the app (/concierge).
+ */
+test("landing renders the hero", async ({ page }) => {
+  await page.goto("/?lang=en");
+  await expect(page.getByRole("heading", { name: /planned in one/i })).toBeVisible();
 });
 
-test("every entry link resolves (no dead nav)", async ({ page, request }) => {
-  await page.goto("/");
+test("landing links into the app (concierge reachable, no dead internal nav)", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/?lang=en");
   const links = page.getByRole("link");
   const count = await links.count();
   expect(count).toBeGreaterThan(0);
@@ -18,7 +25,6 @@ test("every entry link resolves (no dead nav)", async ({ page, request }) => {
     if (href && href.startsWith("/")) hrefs.add(href);
   }
   expect(hrefs).toContain("/concierge");
-  expect(hrefs).toContain("/admin");
 
   for (const href of hrefs) {
     const res = await request.get(href);
@@ -26,10 +32,10 @@ test("every entry link resolves (no dead nav)", async ({ page, request }) => {
   }
 });
 
-test("clicking 'Start planning' navigates to the concierge", async ({ page }) => {
-  await page.goto("/");
-  // The landing repeats the CTA (header + hero); either navigates to the concierge.
-  await page.getByRole("link", { name: "Start planning" }).first().click();
+test("clicking the primary CTA navigates to the concierge", async ({ page }) => {
+  await page.goto("/?lang=en");
+  // The landing repeats the "Start a plan" CTA (navbar + hero); both link to the concierge.
+  await page.getByRole("link", { name: "Start a plan" }).first().click();
   await expect(page).toHaveURL(/\/concierge$/);
   await expect(page.getByRole("heading", { name: "Graduation Concierge" })).toBeVisible();
 });
