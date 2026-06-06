@@ -1,0 +1,18 @@
+# Code owners. GitHub auto-requests review from these owners.
+# NOTE: enforcement requires branch protection → "Require review from Code Owners".
+# Per-lane GitHub handles aren't tracked in-repo yet, so everything routes to the
+# repo owner. Update the lane map below once handles are confirmed.
+
+# Default owner for everything.
+*                            @mihaimdm22
+
+# Frozen / shared surfaces — edits here ripple across all 8 lanes.
+# See CLAUDE.md + ARCHITECTURE.md.
+/packages/contracts/         @mihaimdm22
+/apps/web/src/env.ts         @mihaimdm22
+/apps/web/src/middleware.ts  @mihaimdm22
+/packages/db/                @mihaimdm22
+/turbo.json                  @mihaimdm22
+/pnpm-lock.yaml              @mihaimdm22
+/vercel.json                 @mihaimdm22
+/.github/                    @mihaimdm22

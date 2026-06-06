@@ -1,9 +1,25 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalEnv": ["NODE_ENV", "CI", "VERCEL", "VERCEL_ENV", "VERCEL_GIT_COMMIT_SHA", "VERCEL_REGION"],
   "tasks": {
-    "build": { "dependsOn": ["^build"], "outputs": [".next/**", "dist/**"] },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "dist/**"],
+      "env": [
+        "DATABASE_URL",
+        "DATABASE_URL_UNPOOLED",
+        "OPENAI_API_KEY",
+        "OPENAI_BASE_URL",
+        "AI_PROVIDER",
+        "AI_GATEWAY_API_KEY",
+        "EMBEDDING_API_KEY",
+        "APP_PASSWORD",
+        "NEXT_PUBLIC_DEFAULT_LOCALE"
+      ]
+    },
     "typecheck": { "dependsOn": ["^typecheck"] },
     "lint": {},
+    "test": { "outputs": ["coverage/**"] },
     "dev": { "cache": false, "persistent": true }
   }
 }
