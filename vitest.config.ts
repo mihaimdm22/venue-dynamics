@@ -61,12 +61,15 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "text-summary", "html", "lcov"],
       reportsDirectory: "./coverage",
-      // HONEST `include`: only files exercised by real tests. Each feature lane ADDS its own source
-      // dir here and writes real tests to clear the gate (TESTING.md §Growth).
+      // HONEST `include`: every source file exercised by a real test (TESTING.md §Growth — the gate
+      // is additive, never a place to hide untested code). Route-group dirs like `(marketing)` are
+      // literal parens that a glob treats as a group and never matches, so app pages are matched by
+      // name via `**/page.tsx` rather than per-path.
       include: [
         "packages/core/src/engine.ts",
         "packages/core/src/money.ts",
         "packages/catalog/src/index.ts",
+        "packages/ai/src/concierge.ts",
         "packages/ai/src/tools.ts",
         "packages/ai/src/prompts.ts",
         "packages/ai/src/provider.ts",
@@ -74,12 +77,16 @@ export default defineConfig({
         "packages/ui/src/class-plan-summary.tsx",
         "packages/ui/src/cn.ts",
         "apps/web/src/lib/store.ts",
+        "apps/web/src/lib/cart-stream.ts",
+        "apps/web/src/lib/security/headers.ts",
+        "apps/web/src/lib/security/rate-limit.ts",
         "apps/web/src/app/api/chat/route.ts",
         "apps/web/src/components/concierge-client.tsx",
-        "apps/web/src/app/(marketing)/page.tsx",
-        "apps/web/src/app/(admin)/admin/page.tsx",
-        "apps/web/src/app/(class)/concierge/page.tsx",
-        "apps/web/src/app/order/[id]/page.tsx",
+        "apps/web/src/components/shell/app-shell.tsx",
+        "apps/web/src/components/nav/app-nav.tsx",
+        "apps/web/src/components/nav/nav-links.tsx",
+        "apps/web/src/components/nav/locale-toggle.tsx",
+        "apps/web/src/app/**/page.tsx",
       ],
       // Documented exclusions (see TESTING.md §Exclusions — NOT a coverage cheat):
       //  - barrels (export-only) carry no behavior;        - generated drizzle SQL/meta;
