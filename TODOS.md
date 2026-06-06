@@ -20,7 +20,7 @@
 - [ ] **Enforce full import boundaries** (`import/no-restricted-paths` or `eslint-plugin-boundaries`): `ui↛db`, `ai↛apps`, `core↛*` already fenced. Protects the 4 parallel lanes from crossing wires.
 - [ ] **Turbo polish:** add a `test` task, declare `globalEnv`/`env` (cache correctness), and route `verify` through `turbo run typecheck lint test` for caching + parallelism.
 - [ ] **Team hygiene:** `.github/pull_request_template.md`, `CODEOWNERS` (map lanes→dirs), `CONTRIBUTING.md`, `.vscode/{extensions,settings}.json` (format-on-save + recommended extensions).
-- [ ] **DB ergonomics:** `db:reset` (drop→migrate→seed), a programmatic migrate for CI/deploy, seed the **real catalog** (replace `seed.ts` stub), document Neon branch-per-PR (Neon Vercel integration).
+- [x] **DB ergonomics:** `db:reset` (guarded drop→migrate→seed) + `db:reset:local`, a programmatic migrate for CI/deploy, seed the **real catalog v2** (replaced `seed.ts` stub) — done in **I1** (v0.2.0). _Neon branch-per-PR → I8._
 
 ### Tier 3 — later
 
