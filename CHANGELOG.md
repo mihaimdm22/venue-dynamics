@@ -3,6 +3,17 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.2.3] - 2026-06-06
+
+Points the live site at its production domain. The app is deployed at **https://www.sussur.online**, and the absolute links the outside world sees — social-preview (Open Graph / Twitter) images and canonical URLs — now resolve there instead of the old `apogee.events` placeholder. The product name is unchanged (**Apogee by Venew Dynamics**); only the displayed domain moved.
+
+### Changed
+
+- **Canonical origin → `https://www.sussur.online`.** The root layout and landing-page `metadataBase` resolve against the real domain, read from `NEXT_PUBLIC_SITE_URL` (set in Vercel) with the production domain as a fallback. The origin is centralized in `apps/web/src/lib/site-url.ts` so it lives in one place, and it uses `||` (not `??`) so a present-but-empty `NEXT_PUBLIC_SITE_URL` falls back to the domain instead of crashing render with `new URL("")`.
+- **Brand collateral shows the live domain.** Regenerated the Open Graph (`apogee-og.png`) and cover (`apogee-cover.png`) images from their SVG sources, and updated the brand guide, email signature, and media-kit fact sheet — all now read `sussur.online` instead of `apogee.events`.
+- `apps/web/src/env.ts` validates `NEXT_PUBLIC_SITE_URL` as a URL when set; `.env.example` and `docs/deploy/neon-vercel.md` document it (moved into the env-validated table).
+- `playwright.config.ts` passes `NEXT_PUBLIC_SITE_URL` = the local server URL during e2e, so the built app's metadata stays local in tests.
+
 ## [1.2.2] - 2026-06-06
 
 Hardening + CI speed-up. The deploy fix from 1.2.1 (#16) gets a regression test that locks in the Vercel `db:migrate` build command; the CI pipeline is parallelized so every PR stays fully gated but finishes faster. No product code changes.
