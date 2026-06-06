@@ -14,6 +14,11 @@ Points the live site at its production domain. The app is deployed at **https://
 - `apps/web/src/env.ts` validates `NEXT_PUBLIC_SITE_URL` as a URL when set; `.env.example` and `docs/deploy/neon-vercel.md` document it (moved into the env-validated table).
 - `playwright.config.ts` passes `NEXT_PUBLIC_SITE_URL` = the local server URL during e2e, so the built app's metadata stays local in tests.
 
+### Fixed
+
+- **Mobile nav Sheet now positions correctly.** Added a Tailwind `@source "../../../../packages/ui/src"` to `apps/web/src/app/globals.css`. The build runs from `apps/web`, so Tailwind v4 was not scanning the `@venue/ui` package (consumed as source) and never generated the Sheet's `inset-y-0 w-3/4 max-w-sm slide-in-from-right` classes — the sheet rendered unpositioned and its close button fell below the viewport (the `nav.spec` e2e timed out). All `@venue/ui` utility classes are now generated.
+- **Landing hero stats pass the a11y gate.** The hero stat block used `<dl>` with no `<dt>`/`<dd>` pairs, tripping axe's serious `definition-list` rule on `/`. Switched to a plain `<div>` (same `.hero__meta` styling, no visual change).
+
 ## [1.3.0] - 2026-06-06
 
 The Apogee Neon React landing lands on `main`, and the navbar now stays fixed while scrolling.

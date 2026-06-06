@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Scan the @venue/ui workspace package (consumed as source) so Tailwind generates the utility
+   classes its components use but apps/web never references directly — e.g. the Sheet's
+   `inset-y-0 w-3/4 max-w-sm slide-in-from-right`. Without this, the mobile-nav Sheet renders
+   unpositioned (its close button falls below the viewport). Path is relative to this file. */
+@source "../../../../packages/ui/src";
+
 /* Enables `dark:` variants when an ancestor has the `.dark` class (the nav scopes its own). */
 @custom-variant dark (&:where(.dark, .dark *));
 
