@@ -3,15 +3,53 @@ import "@testing-library/jest-dom/vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { BookingSummary } from "@venue/contracts";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConciergeClient } from "./concierge-client";
 
 /**
- * Cross-cutting test of the demo's chat client. fetch is mocked at the network edge (same boundary
- * the Playwright e2e mocks), so this is deterministic + key-free. We assert the real user flow:
- * type -> send -> the assistant reply + the engine summary card both render.
+ * Component test of the demo's chat client. The client was migrated to the AI SDK's streaming
+ * `useChat` hook (W06), so we mock at the HOOK boundary — driving `messages`/`status` directly and
+ * asserting the rendering + that the user's text reaches `sendMessage`. The wire-level streaming
+ * (transport, `data-cart` SSE parts) is covered by the route integration test + the Playwright e2e.
  */
+type ScriptMessage = {
+  id: string;
+  role: "user" | "assistant";
+  parts: { type: string; text?: string; data?: unknown }[];
+};
+
+const h = vi.hoisted(() => ({
+  sendSpy: vi.fn(),
+  ctl: { assistant: null as ScriptMessage | null, fail: false },
+}));
+
+vi.mock("@ai-sdk/react", async () => {
+  const { useState } = await vi.importActual<typeof import("react")>("react");
+  return {
+    useChat: () => {
+      const [messages, setMessages] = useState<ScriptMessage[]>([]);
+      const [status, setStatus] = useState<string>("ready");
+      return {
+        messages,
+        status,
+        sendMessage: (msg: { text: string }) => {
+          h.sendSpy(msg);
+          if (h.ctl.fail) {
+            setStatus("error");
+            return;
+          }
+          setMessages((prev) => [
+            ...prev,
+            { id: `u${prev.length}`, role: "user", parts: [{ type: "text", text: msg.text }] },
+            ...(h.ctl.assistant ? [h.ctl.assistant] : []),
+          ]);
+        },
+      };
+    },
+  };
+});
+
 const summary: BookingSummary = {
   lines: [
     {
@@ -30,7 +68,11 @@ const summary: BookingSummary = {
   perGraduate: { bani: 28_000, ron: 280, eur: 56 },
 };
 
-afterEach(() => vi.restoreAllMocks());
+beforeEach(() => {
+  h.sendSpy.mockClear();
+  h.ctl.assistant = null;
+  h.ctl.fail = false;
+});
 
 describe("ConciergeClient", () => {
   it("starts empty with the prompt + suggestion chips and no plan", () => {
@@ -40,14 +82,15 @@ describe("ConciergeClient", () => {
     expect(screen.getByText(/Your class plan will build here/i)).toBeInTheDocument();
   });
 
-  it("sends a typed message and renders the reply + the engine summary card", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      json: async () => ({
-        reply: "Here's your plan so far: 42,000 RON (280 RON/graduate).",
-        summary,
-      }),
-    });
-    vi.stubGlobal("fetch", fetchMock);
+  it("sends a typed message and renders the streamed reply + the engine summary card", async () => {
+    h.ctl.assistant = {
+      id: "a1",
+      role: "assistant",
+      parts: [
+        { type: "text", text: "Here's your plan so far: 42,000 RON (280 RON/graduate)." },
+        { type: "data-cart", data: summary },
+      ],
+    };
     const user = userEvent.setup();
 
     render(<ConciergeClient />);
@@ -58,47 +101,32 @@ describe("ConciergeClient", () => {
     await user.click(screen.getByRole("button", { name: "Send" }));
 
     expect(await screen.findByText(/Here's your plan so far: 42,000 RON/)).toBeInTheDocument();
-    // The shared ClassPlanSummary mounted with engine values.
+    // The shared ClassPlanSummary mounted with the streamed engine values.
     expect(await screen.findByText("Ceremony — Expert")).toBeInTheDocument();
     expect(screen.getByText("280 RON / graduate")).toBeInTheDocument();
 
-    // It POSTed the typed message to the chat endpoint.
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/api/chat",
-      expect.objectContaining({ method: "POST" }),
-    );
-    const firstCall = fetchMock.mock.calls[0];
-    expect(firstCall).toBeDefined();
-    const body = JSON.parse((firstCall![1] as RequestInit).body as string);
-    expect(body.message).toBe("Liceu, 150 graduates, expert outdoor");
+    // The typed message was handed to the streaming hook verbatim.
+    expect(h.sendSpy).toHaveBeenCalledWith({ text: "Liceu, 150 graduates, expert outdoor" });
   });
 
   it("a suggestion chip sends its preset message", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue({ json: async () => ({ reply: "Personalizing…", summary }) });
-    vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();
 
     render(<ConciergeClient />);
     await user.click(screen.getByRole("button", { name: "Personalize my cap" }));
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
-    const chipCall = fetchMock.mock.calls[0];
-    expect(chipCall).toBeDefined();
-    expect(JSON.parse((chipCall![1] as RequestInit).body as string).message).toBe(
-      "Personalize my cap",
-    );
+    await waitFor(() => expect(h.sendSpy).toHaveBeenCalledOnce());
+    expect(h.sendSpy).toHaveBeenCalledWith({ text: "Personalize my cap" });
   });
 
   it("shows a graceful error message when the request fails", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network")));
+    h.ctl.fail = true;
     const user = userEvent.setup();
 
     render(<ConciergeClient />);
     await user.type(screen.getByPlaceholderText(/Liceu, 180 graduates/i), "hi");
     await user.click(screen.getByRole("button", { name: "Send" }));
 
-    expect(await screen.findByText(/Something went wrong — retry\?/)).toBeInTheDocument();
+    expect(await screen.findByText(/Something went wrong — try again\./)).toBeInTheDocument();
   });
 });
