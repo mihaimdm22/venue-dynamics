@@ -3,6 +3,19 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [0.1.2] - 2026-06-06
+
+Pricing & rules engine (I4): the pure individual-graduate booking engine, correct to the bani.
+
+### Added
+
+- `packages/core` (individual booking flow): rules R1–R13 and the canonical R10 discount order — bundle pricing (Essentials/Classic/Grand), R5 group-guest tiers, R6 photo+video combo, R9 early-bird, embedded 21% VAT — plus `optimizeForBudget` value-ranked swaps and the `formatMoney` display helper (`"1.631,15 RON"` / `"326,23 EUR"`). 69 golden/rule/boundary tests including the canonical **163,115-bani** worked example; ≥90% real coverage on `packages/core`.
+- `applyMutation` mutation algebra (`add`/`remove`/`setQty`/`setBundle`/`setCeremonyDate`/`setGuestAge`/`confirm`) with R1 auto-add, R2/R3 cascade, R8 hard-block, R11 tier exclusivity, R13 confirm gate. New args are optional, so existing `applyMutation(cart)` callers are unchanged.
+
+### Notes
+
+- The individual-flow SKUs/bundles ship as **inline fixtures local to `packages/core`** so the package compiles and tests green on `main` alone; I1's catalog is a drop-in swap at merge. Local types + fixtures are logged for contract consolidation in `.context/contract-changes.md`. The class-scale per-graduate path is untouched.
+
 ## [0.1.1] - 2026-06-05
 
 Planning + workspace tooling for the parallel build-out (no runtime changes).
