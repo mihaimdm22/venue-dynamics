@@ -556,7 +556,7 @@ export function ApogeeLanding() {
               </Link>
               <T as="a" href="#how" className="btn btn--ghost btn--lg" k="hero.cta2" />
             </div>
-            <dl className="hero__meta">
+            <div className="hero__meta">
               <div>
                 <strong>100%</strong>
                 <T k="hero.stat1" />
@@ -569,7 +569,7 @@ export function ApogeeLanding() {
                 <strong>1 plan</strong>
                 <T k="hero.stat3" />
               </div>
-            </dl>
+            </div>
           </div>
         </section>
 
