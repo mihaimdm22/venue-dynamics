@@ -3,6 +3,18 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.2.2] - 2026-06-06
+
+Hardening for the deploy fix shipped in 1.2.1 (#16): a regression test that locks in the Vercel `db:migrate` build command, plus deploy-doc accuracy. No product code changes.
+
+### Added
+
+- `test/deploy-config.test.ts` — regression guard asserting `vercel.json`'s `buildCommand` runs the `@venue/db` migrate step in a CWD-independent way. The Vercel **Root Directory is `apps/web`**, so a bare root-script `pnpm db:migrate` is unresolvable there and fails the deploy (`ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL`, exit 254). The test rejects both that broken form and the wrong `migrate:kit` script, and checks migrate runs before the build. Wired into the `node` Vitest project via a `test/**` include.
+
+### Changed
+
+- `docs/deploy/neon-vercel.md`: §4 now explains _why_ migrations run via `pnpm --filter @venue/db migrate` (Root Directory = `apps/web`), and §2 corrects the `DATABASE_URL_UNPOOLED` note to name the actual migrator (`tsx src/migrate.ts`, not `drizzle-kit migrate`).
+
 ## [1.2.1] - 2026-06-06
 
 Planning release: the **two-sided MVP** plan (admin PDF-ingestion + authoring chat; class-director concierge) plus a full audit of the shipped app. Documentation only — no product code changes.
