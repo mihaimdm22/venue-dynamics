@@ -1,7 +1,7 @@
 import type { BookingSummary, Cart } from "@venue/contracts";
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV3 } from "ai/test";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { handleConciergeChat, offlineConciergeTurn } from "./concierge";
 
@@ -178,6 +178,49 @@ describe("handleConciergeChat (mock model)", () => {
     expect(res.status).toBe(200);
     await readParts(res);
     expect(s.peek("demo")?.items.some((i) => i.sku === "PKG_BASE")).toBe(true);
+  });
+
+  it("legacy contract: a single { message } returns JSON (back-compat for the skeleton client)", async () => {
+    const s = makeStore();
+    const res = await handleConciergeChat(
+      post({ chatId: "leg1", message: "VIP package for 100 graduates" }),
+      {
+        ...s,
+      },
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/json");
+    const data = (await res.json()) as { reply: string; summary: BookingSummary };
+    expect(typeof data.reply).toBe("string");
+    expect(data.summary.total.bani).toBe(2_600_000);
+    expect(data.summary.lines.some((l) => l.sku === "PKG_VIP")).toBe(true);
+    expect(s.peek("leg1")?.classSize).toBe(100); // persisted
+  });
+
+  it("rejects an oversized messages array (DoS guard) with 400", async () => {
+    const many = Array.from({ length: 51 }, () => userMsg("hi"));
+    const res = await handleConciergeChat(post({ chatId: "big", messages: many }), {
+      ...makeStore(),
+      model: scriptedModel("addItem", { sku: "PKG_BASE", qty: 1 }),
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("a saveCart failure is caught and reported, not swallowed (the turn still completes)", async () => {
+    const onError = vi.fn();
+    const s = makeStore();
+    const res = await handleConciergeChat(
+      post({ chatId: "err1", message: "base for 30 students" }),
+      {
+        loadCart: s.loadCart,
+        saveCart: () => {
+          throw new Error("db down");
+        },
+        onError,
+      },
+    );
+    expect(res.status).toBe(200); // turn still completes for the user
+    expect(onError).toHaveBeenCalledTimes(1);
   });
 });
 

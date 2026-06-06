@@ -14,6 +14,9 @@ const PKG_SKUS = CATALOG.filter((i) => i.tierGroup === "package").map((i) => i.s
 export const SKU = z.enum(SKUS);
 export const PKG = z.enum(PKG_SKUS);
 
+/** The package-tier SKUs, derived from the catalog — single source of truth for callers. */
+export const PACKAGE_SKUS: readonly string[] = PKG_SKUS;
+
 /** Exported so tests (and any caller) can validate against the exact tool contracts. */
 export const toolInput = {
   searchCatalog: z.object({ query: z.string().min(1) }),

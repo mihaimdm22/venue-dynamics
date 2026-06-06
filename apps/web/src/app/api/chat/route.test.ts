@@ -39,4 +39,14 @@ describe("chat route (integration, offline)", () => {
     const res = await POST(post("{}"));
     expect(res.status).toBe(400);
   });
+
+  it("serves the legacy { chatId, message } skeleton-client contract as JSON", async () => {
+    delete process.env.OPENROUTER_API_KEY;
+    const res = await POST(post({ chatId: "demo", message: "VIP package for 100 graduates" }));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/json");
+    const data = (await res.json()) as { reply: string; summary: { total: { bani: number } } };
+    expect(typeof data.reply).toBe("string");
+    expect(data.summary.total.bani).toBe(2_600_000);
+  });
 });
