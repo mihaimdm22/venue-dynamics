@@ -13,7 +13,7 @@
 - [ ] **Test setup beyond Node:** add `vitest.config.ts`/workspace (node env for `packages/*`, jsdom for `ui`/`web`), `@testing-library/react` + `@vitejs/plugin-react` + jsdom/happy-dom, and a coverage threshold gate (`pnpm coverage`). Unblocks component/route tests (today only the engine is testable).
 - [ ] **Next reliability files:** `app/error.tsx`, `app/global-error.tsx`, `app/not-found.tsx`, `app/loading.tsx`, `app/icon.tsx`, and a `/api/health` route (DB ping when configured). Stops white-screens on error during the demo.
 - [ ] **Initialize shadcn/ui** in `packages/ui` (`components.json`) + base primitives (Button, Card, Dialog, Input, Badge). Accelerates the chat/cart UI lane.
-- [ ] **Repo conventions:** `LICENSE` (hackathon requires OSS disclosure), `SECURITY.md`, `VERSION` + `CHANGELOG.md` (unblock `/ship`), `.gitattributes` (`* text=auto eol=lf`, mark `pnpm-lock.yaml` generated).
+- [ ] **Repo conventions:** ~~`LICENSE`~~ ✅ (MIT, I6), ~~`SECURITY.md`~~ ✅ (I6), `VERSION` + `CHANGELOG.md` (unblock `/ship`), `.gitattributes` (`* text=auto eol=lf`, mark `pnpm-lock.yaml` generated).
 
 ### Tier 2 — strong (medium value/effort)
 
@@ -50,4 +50,5 @@
 ## Decisions to confirm
 
 - Neon branch-per-Conductor-workspace vs shared dev DB.
-- Auth: minimal password (current) vs Clerk.
+- ~~Auth: minimal password (current) vs Clerk.~~ **RESOLVED (I6):** keep the minimal env/password
+  gate for the demo; documented Clerk/NextAuth upgrade path in `SECURITY.md` + `middleware.ts`.
