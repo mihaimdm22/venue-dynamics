@@ -98,4 +98,36 @@ describe("optimizeForBudget — deterministic value-ranked swaps", () => {
       expect.objectContaining({ from: "PHOTO_PREMIUM", to: "PHOTO_STANDARD", savedBani: 24_000 }),
     ]);
   });
+
+  it("a non-individual cart gets a no-swap result (the ladder is individual-only)", () => {
+    const classCart: BookingCart = {
+      chatId: "c",
+      persona: "class_rep",
+      classSize: 150,
+      outdoor: false,
+      ceremonyDateISO: null,
+      locale: "en",
+      items: [{ sku: "PKG_EXPERT", qty: 1 }],
+    };
+    const r = optimizeForBudget(classCart, 5_000_000, OPTS);
+    expect(r.swaps).toHaveLength(0); // ladder gated off for class_rep
+    expect(r.summary.total.bani).toBe(150 * 20_000); // real class total from @venue/catalog
+    expect(r.metBudget).toBe(true); // 3,000,000 <= 5,000,000
+  });
+
+  it("a NaN ceiling degrades to a no-swap result (no throw, nothing dropped)", () => {
+    const r = optimizeForBudget(
+      bcart([
+        { sku: "CEREMONY_TICKET", qty: 1 },
+        { sku: "GOWN_RENTAL", qty: 1 },
+        { sku: "PHOTO_PREMIUM", qty: 1 },
+        { sku: "VIDEO_FULL", qty: 1 },
+      ]),
+      Number.NaN,
+      OPTS,
+    );
+    expect(r.swaps).toHaveLength(0);
+    expect(r.metBudget).toBe(false);
+    expect(skus(r.cart)).toContain("VIDEO_FULL"); // ladder never ran
+  });
 });

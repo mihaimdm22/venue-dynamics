@@ -659,3 +659,132 @@ describe("engine — pre-landing review hardening", () => {
     expect(videos).toEqual(["VIDEO_FULL"]);
   });
 });
+
+// =====================================================================
+// Adversarial review: malformed / hostile cart hardening (money-path safety).
+describe("engine — malformed-input hardening", () => {
+  it("a negative qty never mints negative money — the bad line is dropped", () => {
+    const s = computeSummary(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "EXTRA_GUEST", qty: -5 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(lineOf(s.lines, "EXTRA_GUEST")).toBeUndefined();
+    expect(s.total.bani).toBe(15_000); // ceremony only, never negative
+  });
+
+  it("a NaN qty add is ignored (no NaN-poisoned total)", () => {
+    const r = applyMutation(
+      bcart({ items: [{ sku: "CEREMONY_TICKET", qty: 1 }] }),
+      { type: "add", sku: "EXTRA_GUEST", qty: Number.NaN },
+      OPTS,
+    );
+    expect(qtyOf(r.cart, "EXTRA_GUEST")).toBe(0);
+    expect(Number.isFinite(r.summary.total.bani)).toBe(true);
+  });
+
+  it("duplicate à-la-carte lines are coalesced so the R8 cap precheck stays correct", () => {
+    const r = applyMutation(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "EXTRA_GUEST", qty: 6 },
+          { sku: "EXTRA_GUEST", qty: 6 }, // raw duplicate line
+        ],
+      }),
+      { type: "setQty", sku: "EXTRA_GUEST", qty: 5 },
+      OPTS,
+    );
+    expect(r.cart.items.filter((i) => i.sku === "EXTRA_GUEST")).toHaveLength(1); // single line
+    expect(qtyOf(r.cart, "EXTRA_GUEST")).toBe(5);
+    expect(hasRule(r.violations, "GUEST_CAP")).toBe(false);
+  });
+
+  it("duplicate ceremony lines collapse to exactly one (no over-charge)", () => {
+    const r = applyMutation(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 3 },
+          { sku: "CEREMONY_TICKET", qty: 3 },
+        ],
+      }),
+      { type: "recompute" },
+      OPTS,
+    );
+    expect(r.cart.items.filter((i) => i.sku === "CEREMONY_TICKET")).toHaveLength(1);
+    expect(qtyOf(r.cart, "CEREMONY_TICKET")).toBe(1);
+    expect(r.summary.total.bani).toBe(15_000);
+  });
+
+  it("an invalid ceremony date degrades (no early-bird, no throw)", () => {
+    const s = computeSummary(
+      bcart({
+        ceremonyDateISO: "not-a-date",
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "PHOTO_BASIC", qty: 1 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(s.total.bani).toBe(33_000); // subtotal, no R9 applied
+  });
+
+  it("bookingRef is deterministic and disambiguates chatId/sku boundaries (no delimiter collision)", () => {
+    const ref = (over: Partial<BookingCart>): string | undefined =>
+      computeSummary(bcart({ confirmed: true, ...over }), OPTS).bookingRef;
+    // Same cart → same ref
+    const a = ref({ items: [{ sku: "CEREMONY_TICKET", qty: 1 }] });
+    const b = ref({ items: [{ sku: "CEREMONY_TICKET", qty: 1 }] });
+    expect(a).toBeDefined();
+    expect(a).toBe(b);
+    // The classic delimiter-collision pair must NOT collide
+    const x = ref({ chatId: "a:X", items: [{ sku: "Y", qty: 1 }] });
+    const y = ref({ chatId: "a", items: [{ sku: "X:Y", qty: 1 }] });
+    expect(x).not.toBe(y);
+  });
+});
+
+// =====================================================================
+// Money stays an integer bani regardless of qty (fractional / overflow / absurd).
+describe("engine — qty integrity (integer bani)", () => {
+  it("a fractional qty is dropped — money never goes fractional", () => {
+    const s = computeSummary(
+      bcart({
+        items: [
+          { sku: "CEREMONY_TICKET", qty: 1 },
+          { sku: "EXTRA_GUEST", qty: 2.5 },
+        ],
+      }),
+      OPTS,
+    );
+    expect(lineOf(s.lines, "EXTRA_GUEST")).toBeUndefined();
+    expect(s.total.bani).toBe(15_000);
+    expect(Number.isInteger(s.total.bani)).toBe(true);
+  });
+
+  it("a finite-but-huge qty is dropped — total never overflows to null/NaN", () => {
+    const s = computeSummary(bcart({ items: [{ sku: "CEREMONY_TICKET", qty: 1e308 }] }), OPTS);
+    expect(s.total.bani).toBe(0);
+    expect(Number.isFinite(s.total.bani)).toBe(true);
+    expect(Number.isFinite(s.vat.bani)).toBe(true);
+  });
+
+  it("add/setQty reject fractional and overflow qty (no-op)", () => {
+    const base = bcart({
+      items: [
+        { sku: "CEREMONY_TICKET", qty: 1 },
+        { sku: "EXTRA_GUEST", qty: 3 },
+      ],
+    });
+    const after = (m: Parameters<typeof applyMutation>[1]): number =>
+      qtyOf(applyMutation(base, m, OPTS).cart, "EXTRA_GUEST");
+    expect(after({ type: "add", sku: "EXTRA_GUEST", qty: 2.5 })).toBe(3); // fractional
+    expect(after({ type: "add", sku: "EXTRA_GUEST", qty: 100_000 })).toBe(3); // over MAX_QTY
+    expect(after({ type: "setQty", sku: "EXTRA_GUEST", qty: 4.5 })).toBe(3); // fractional
+  });
+});

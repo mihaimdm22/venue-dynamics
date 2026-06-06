@@ -2,6 +2,7 @@ import { findItem } from "@venue/catalog";
 import {
   type BookingSummary,
   type Cart,
+  type CartItem,
   type GownSize,
   type MutationResult,
   type SummaryLine,
@@ -137,6 +138,7 @@ function computeIndividual(cart: BookingCart, opts: EngineOptions): BookingSumma
   for (const [sku, qty] of agg) {
     const item = findFixtureItem(sku, items);
     if (!item) continue; // unknown SKU → degrade, never throw
+    if (!validQty(qty)) continue; // integer bani: drop fractional / overflow / absurd qty (no NaN/null money)
     const lineBani = item.priceBani * qty;
     if (item.tierGroup === "photo") hasAlacartePhoto = true;
     if (item.tierGroup === "video") {
@@ -193,7 +195,8 @@ function computeIndividual(cart: BookingCart, opts: EngineOptions): BookingSumma
   // (4) R9 early-bird −5% on the whole subtotal if ceremony is ≥30 days out (inclusive)
   let totalBani = subtotalAfterItems;
   if (cart.ceremonyDateISO) {
-    const days = Math.floor((Date.parse(cart.ceremonyDateISO) - now.getTime()) / MS_PER_DAY);
+    const parsed = Date.parse(cart.ceremonyDateISO);
+    const days = Number.isFinite(parsed) ? Math.floor((parsed - now.getTime()) / MS_PER_DAY) : -1;
     if (days >= EARLY_BIRD_MIN_DAYS)
       totalBani = subtotalAfterItems - roundBani(subtotalAfterItems * (EARLY_BIRD_PCT / 100));
   }
@@ -220,10 +223,17 @@ function r5Pct(guests: number): number {
 
 /** Deterministic booking reference (no Date/random — stable for snapshots). R13. */
 function bookingRef(cart: BookingCart): string {
-  const basis = cart.chatId + ":" + cart.items.map((i) => i.sku + i.qty).join(",");
-  let h = 0;
-  for (let i = 0; i < basis.length; i++) h = (h * 31 + basis.charCodeAt(i)) | 0;
-  return "GC-" + Math.abs(h).toString(36).toUpperCase().padStart(6, "0").slice(0, 6);
+  // JSON basis = unambiguous (no delimiter collisions); two independent hashes widen the namespace.
+  const basis = JSON.stringify([cart.chatId, cart.items.map((i) => [i.sku, i.qty])]);
+  let h1 = 0;
+  let h2 = 0x9e3779b1;
+  for (let i = 0; i < basis.length; i++) {
+    const c = basis.charCodeAt(i);
+    h1 = (h1 * 31 + c) | 0;
+    h2 = (h2 * 131 + c) | 0;
+  }
+  const ref = (Math.abs(h1).toString(36) + Math.abs(h2).toString(36)).toUpperCase();
+  return "GC-" + ref.slice(0, 10).padStart(10, "0");
 }
 
 // ---------------------------------------------------------------------------
@@ -348,6 +358,8 @@ function validateIndividual(cart: BookingCart, opts: EngineOptions): Violation[]
 // ---------------------------------------------------------------------------
 const GUEST_SKUS = ["EXTRA_GUEST", "GUEST_FRONT_ROW"];
 const GUEST_CAP = 10; // R8 max guests per graduate
+const MAX_QTY = 9999; // sane per-line ceiling: blocks fractional/overflow/absurd qty so money stays a safe integer
+const validQty = (q: number): boolean => Number.isSafeInteger(q) && q >= 1 && q <= MAX_QTY;
 const R6_COMBO_PCT = 12; // R6 photo+video combo, applied to the video line
 const EARLY_BIRD_PCT = 5; // R9 early-bird, applied to the subtotal
 const EARLY_BIRD_MIN_DAYS = 30; // R9 inclusive boundary (30 qualifies, 29 does not)
@@ -389,7 +401,9 @@ function applyIndividualMutation(
 ): MutationResult {
   const ctx = resolveCtx(opts);
   const why: string[] = [];
-  const next: BookingCart = { ...cart, items: cart.items.map((i) => ({ ...i })) };
+  // Coalesce to one line per sku first — a raw cart may carry duplicate lines, and the algebra
+  // (setQty/clampCeremony/cap precheck use `.find`, which only sees the first) assumes single lines.
+  const next: BookingCart = { ...cart, items: coalesceItems(cart.items) };
 
   switch (mutation.type) {
     case "add": {
@@ -401,6 +415,7 @@ function applyIndividualMutation(
       const item = findFixtureItem(mutation.sku, ctx.items);
       if (!item) break; // unknown SKU → no-op
       const qty = mutation.qty ?? 1;
+      if (!validQty(qty)) break; // reject fractional / non-positive / overflow qty
       if (GUEST_SKUS.includes(mutation.sku) && guestCount(next, ctx.bundles) + qty > GUEST_CAP) {
         return rejectCap(cart, opts); // R8 — original cart unchanged
       }
@@ -421,6 +436,7 @@ function applyIndividualMutation(
     }
     case "setQty": {
       if (findFixtureItem(mutation.sku, ctx.items) === undefined) break; // unknown SKU → no-op (no phantom lines)
+      if (!Number.isSafeInteger(mutation.qty) || mutation.qty > MAX_QTY) break; // reject fractional/NaN/overflow qty
       if (mutation.qty <= 0) {
         next.items = next.items.filter((ci) => ci.sku !== mutation.sku);
         cascadeRemove(next, mutation.sku, why);
@@ -459,6 +475,17 @@ function applyIndividualMutation(
 // ---- item helpers (mutate the cloned cart in place) ----
 function itemQty(cart: BookingCart, sku: string): number {
   return cart.items.filter((i) => i.sku === sku).reduce((s, i) => s + i.qty, 0);
+}
+
+/** Collapse duplicate-sku lines into one (summing qty); keeps the first line's `size`. */
+function coalesceItems(items: CartItem[]): CartItem[] {
+  const merged = new Map<string, CartItem>();
+  for (const ci of items) {
+    const existing = merged.get(ci.sku);
+    if (existing) existing.qty += ci.qty;
+    else merged.set(ci.sku, { ...ci });
+  }
+  return [...merged.values()];
 }
 
 function addItem(cart: BookingCart, sku: string, qty: number, size?: GownSize): void {
@@ -585,7 +612,9 @@ export function optimizeForBudget(
   const swaps: Swap[] = [];
   let summary = computeSummary(work, opts);
 
-  for (const step of SWAP_LADDER) {
+  // Only the individual flow (with a real ceiling) has value-ranked swappable SKUs; else no-swap result.
+  const ladder = cart.persona === "individual" && Number.isFinite(ceilingBani) ? SWAP_LADDER : [];
+  for (const step of ladder) {
     if (summary.total.bani <= ceilingBani) break;
     const before = summary.total.bani;
     if (!swapSku(work, step.from, step.to)) continue; // item not present → skip step
