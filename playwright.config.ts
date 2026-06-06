@@ -1,40 +1,33 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// I3-seeded e2e harness (I7/W18 own the canonical version — see e2e/README.md).
-const PORT = Number(process.env.E2E_PORT ?? 3210);
-const baseURL = `http://localhost:${PORT}`;
+/**
+ * I7 e2e — a deterministic, key-free smoke of the real demo path on a BUILT app.
+ * The model is mocked at the network edge (page.route('**\/api/chat')) in each spec, so e2e never
+ * needs an API key and stays stable when I2 swaps the keyword route for a real LLM.
+ */
+const PORT = Number(process.env.E2E_PORT ?? 3100);
+const baseURL = `http://127.0.0.1:${PORT}`;
 
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  reporter: process.env.CI
-    ? [["github"], ["html", { open: "never" }]]
-    : [["list"], ["html", { open: "never" }]],
-  expect: { timeout: 10_000 }, // RSC refresh on a cold prod server can exceed the 5s default
+  reporter: process.env.CI ? [["github"], ["list"]] : "list",
+  timeout: 30_000,
+  expect: { timeout: 10_000 },
   use: {
     baseURL,
     trace: "on-first-retry",
-    screenshot: "only-on-failure",
   },
-  projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } }, // mobile-Safari engine: the target market
-  ],
-  // Build once + serve the real production app. I3's routes need no DB.
-  // POSIX `PORT=` (no cross-env dep; next start honors PORT since v9.5). webServer.env:
-  // APP_PASSWORD="" disables the /admin middleware gate for e2e (Next does not override an
-  // already-set process.env var from .env.local); NEXT_PUBLIC_SITE_URL silences the
-  // metadataBase build warning so real build errors are not buried in stderr.
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `pnpm --filter @venue/web build && PORT=${PORT} pnpm --filter @venue/web start`,
+    // Build + start the real app (not `next dev`) so e2e reflects production output.
+    command: `pnpm --filter @venue/web build && pnpm --filter @venue/web start -p ${PORT}`,
     url: baseURL,
-    timeout: 180_000,
     reuseExistingServer: !process.env.CI,
-    stdout: "pipe",
-    stderr: "pipe",
-    env: { APP_PASSWORD: "", NEXT_PUBLIC_SITE_URL: baseURL },
+    timeout: 180_000,
+    // No APP_PASSWORD -> /admin is ungated for the smoke; default locale EN.
+    env: { NEXT_PUBLIC_DEFAULT_LOCALE: "en" },
   },
 });

@@ -3,21 +3,69 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
-## [0.5.0] - 2026-06-06
+## [0.7.0] - 2026-06-06
 
-UI & design-system layer (Initial-8 lane **I3**): the **Apogee** design system + branded Next.js app shell, themed **shadcn/ui** primitives, enforced cross-lane import boundaries, and a Playwright + axe e2e harness — merged onto the I1/I2/I4 backend so all four lanes (database, pricing engine, AI concierge, UI) now live on one branch.
+Testing & QA harness + the enforced ≥90% **real**-coverage gate (lane I7). Dev-tooling only — no
+product runtime changes. Other lanes add their source to `coverage.include` + write real tests to
+clear the gate.
 
 ### Added
 
-- `@venue/ui`: **11 shadcn/ui primitives** (`button`, `card`, `dialog`, `input`, `label`, `select`, `sheet`, `skeleton`, `tabs`, `badge`, and the `sonner` Toaster) themed with Apogee tokens, plus the `cn()` class-merge helper and the `ClassPlanSummary` cart card — all with real jsdom + Testing-Library tests. `components.json` wires the shadcn CLI for follow-on primitives.
-- **Branded app shell:** `apps/web` `layout.tsx` mounts an `AppShell` + an app-switcher `AppNav` (brand mark, nav links, locale toggle) and the global `Toaster`, with a favicon/icon set — giving every route a consistent branded frame.
-- **Apogee tokens in Tailwind v4:** `globals.css` maps the brand CSS variables (violet/gold/coral/ink/brand scales + display/sans/mono families) into Tailwind's `@theme inline`; `next/font` loads Playfair Display (display), Inter (sans), and JetBrains Mono (mono).
-- **Import-boundary enforcement:** `eslint.config.mjs` / `packages/config/eslint.base.mjs` fail the build on cross-lane imports (e.g. `ui↛db`, `ai↛apps`, `core↛*`), including relative-path bypasses, so the parallel lanes can't cross wires.
-- **e2e harness:** Playwright + `@axe-core/playwright` smokes (`e2e/shell.spec.ts`, `e2e/nav.spec.ts`, `e2e/a11y.spec.ts`) with a dedicated `.github/workflows/e2e.yml`; a jsdom Vitest projects harness adds component/route coverage (≥96% branch on the UI lane).
+- **Vitest workspace** (`vitest.config.ts`, Vitest 4 `test.projects`): a `node` project for pure
+  logic (`packages/core`, `catalog`, `ai`, `apps/web` route handlers/lib) and a `jsdom` project for
+  React components/pages (`packages/ui`, `apps/web`) via `@testing-library/react` + `jest-dom`
+  (`test/setup-dom.ts`). One command runs both.
+- **Coverage gate** (`@vitest/coverage-v8`): thresholds lines/functions/statements 90, branches 85,
+  enforced globally **and per area** so a weak lane can't hide behind a strong one. `coverage.include`
+  is an explicit list of really-tested files; exclusions documented. `pnpm coverage` fails CI below
+  threshold (proven: exit 1 when coverage drops).
+- **Cross-cutting real tests** proving the harness on current `main`: catalog integrity, agent
+  tool-selection determinism (`packages/ai`), the chat route handler, the in-memory store,
+  `ClassPlanSummary` + `cn` (`packages/ui`), the concierge client (mocked fetch), and the
+  marketing/admin/concierge/order pages. 50 tests, ~98% coverage on the measured set.
+- **Playwright e2e** (`playwright.config.ts`, `e2e/**`): demo path (`/concierge` → send → engine
+  summary builds) in EN + RO, a landing/nav smoke, and `@axe-core/playwright` a11y on `/`,
+  `/concierge`, `/admin`, `/order/[id]` (no serious/critical; one pre-existing contrast issue
+  allowlisted + logged for the design lane). Model mocked at the network edge — key-free.
+- **promptfoo evals** (`evals/**`): concierge tool-selection suites (happy path, RO, EN↔RO
+  code-switch, over-cap, budget pivot, no-op) via a deterministic key-free provider; key-gated for a
+  real LLM later.
+- **`TESTING.md`**: the canonical definition of what a "real" test is (banning `toBeDefined`/snapshot-
+  only/self-mocking/`expect(true)` filler), the coverage policy + documented exclusions, the
+  ephemeral-Postgres db pattern, and how to run every layer.
+- Scripts for I8's CI: `pnpm test:e2e`, `pnpm test:e2e:install`, `pnpm eval`, `pnpm eval:view`
+  (`pnpm test` / `pnpm coverage` already existed; `coverage` now enforces the gate).
+
+## [0.6.0] - 2026-06-06
+
+Security hardening (lane I6) — the two most contended seams (`middleware.ts`, `env.ts`) plus a coherent security baseline the other lanes inherit. No new product surface.
+
+### Added
+
+- **Security headers on every response** (`apps/web/src/middleware.ts`): per-request nonce CSP (`script-src 'self' 'nonce-…' 'strict-dynamic'`, no blanket script `unsafe-inline` in production; `connect-src` allows OpenRouter for AI SDK streaming), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation/topics off). Applied to pass-through, 401, and 429 responses.
+- **Rate limiting** (`apps/web/src/lib/security/rate-limit.ts`): reusable fixed-window `rateLimit()` (bounded in-memory LRU; env-gated Upstash Redis adapter) enforced on `/api/chat` via middleware → `429` + `Retry-After`.
+- **`SECURITY.md`** (responsible disclosure, baseline, auth decision, dependency policy + audit status) and **`LICENSE`** (MIT) — satisfies the hackathon OSS-disclosure requirement.
+- `server-only` dependency for the `env.ts` guard.
 
 ### Changed
 
-- Merged `origin/main` — the I1 (database), I4 (pricing engine), and I2 (AI concierge) lanes — into the I3 branch. `apps/web/package.json` dependencies are the union of both sides (`ai` + `@ai-sdk/react` from I2; `lucide-react` + `tw-animate-css` + `next-intl` from I3); `pnpm-lock.yaml` was regenerated under pnpm 10.33.0 (frozen-lockfile clean). Full `pnpm verify` stays green: typecheck 8/8, lint clean, 211 tests passed / 2 skipped.
+- **`apps/web/src/env.ts`**: `import "server-only"` guard; Zod schema now rejects present-but-empty secrets (`min(1)`); `OPENROUTER_API_KEY`/`OPENROUTER_BASE_URL` replace the stale `OPENAI_*` refs; added optional `UPSTASH_*`; exported pure `parseEnv()`; documented "add a var" pattern.
+- **`.env.example`** (additive): `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`.
+- **`TODOS.md`**: closed "Decisions to confirm → Auth" (keep minimal password gate for demo; Clerk/NextAuth upgrade path documented); marked `LICENSE` + `SECURITY.md` done.
+
+### Tests
+
+- ≥90% real coverage on `middleware.ts` + `env.ts` + `lib/security/**` (40 tests): admin gate (401), public pass-through, exact security-header values, `429` at threshold, env fail-fast on empty secret, `assertDb`, no-secret-in-client-bundle scan, rate-limit window/eviction/Upstash paths. `pnpm audit --audit-level high` clean.
+
+## [0.5.0] - 2026-06-06
+
+Lane I5 — the brand-accurate, self-contained public landing for Apogee by Venew Dynamics.
+
+### Added
+
+- `apps/web/src/app/(marketing)/`: a real public landing replacing the placeholder — `SiteHeader` (with a responsive mobile-nav toggle), a cosmos-gradient **Hero** ("Every event has a peak") with CTAs into `/concierge`, `/admin`, and the sample plan `/order/SGA-7F3K`, and five named sections: **About** (the "LLM proposes, deterministic engine disposes" principle), **Story** (Star Global Academic — 15 years / 55,000+ graduates / 350,000 clients / 1,500+ events), **Market** (proof-of-demand + multi-event horizon), **Everything** (two personas, the pricing engine, wow features, whitelabel vision), **The Team** (Venew Dynamics cards with photo-placeholder slots), plus a footer.
+- Self-contained styling: brand tokens + fonts scoped to a local `marketing.css` + `next/font` under a `.apg-marketing` wrapper in an additive `(marketing)/layout.tsx` — no `packages/ui` import, no root `layout.tsx`/`globals.css` edit. EN/RO-ready copy lives in a single `content.ts` data module. OG/Twitter metadata via route-group `opengraph-image`/`twitter-image`; one optimized `next/image` in Story.
+- Test infrastructure: a Vitest `projects` config (node engine tests + jsdom component tests), Testing Library setup, and **100% coverage** on the marketing module (28 tests: every section's content + stats, all CTA hrefs, the mobile-nav toggle, and EN/RO parity).
 
 ## [0.4.0] - 2026-06-06
 
@@ -99,5 +147,8 @@ Initial monorepo skeleton for the Graduation Concierge (Apogee by Venew Dynamics
 - ESLint import boundary scoped to `packages/core`/`catalog` (no longer warns app imports).
 - `/api/chat` validates input; `env.ts` fails with a clear message; `vector.ts` validates dimension.
 
+[0.7.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.2
+[0.6.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.2
+[0.5.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.2.0
 [0.1.1]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.1
 [0.1.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.0

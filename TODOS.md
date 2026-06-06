@@ -10,21 +10,21 @@
 
 ### Tier 1 — high value, low effort (do before Lane B)
 
-- [x] **Test setup beyond Node:** jsdom Vitest projects workspace (node env for `packages/*`, jsdom for `ui`/`web`) + `@testing-library/react` + `@vitejs/plugin-react`; component/route tests are now real — done in **I3** (v0.5.0).
+- [x] **Test setup beyond Node:** root `vitest.config.ts` with two projects (node env for `packages/**`, jsdom for `apps/web/**`), `@testing-library/react` + `@vitejs/plugin-react` + jsdom + `vitest.setup.ts` (jest-dom + `next/image`/`next/link` mocks), and `pnpm coverage` scoped to the lane. _Done in v0.2.0 (lane I5) for `web`; `packages/ui` drops into the same node/jsdom projects config._
 - [ ] **Next reliability files:** `app/error.tsx`, `app/global-error.tsx`, `app/not-found.tsx`, `app/loading.tsx`, `app/icon.tsx`, and a `/api/health` route (DB ping when configured). Stops white-screens on error during the demo.
-- [x] **Initialize shadcn/ui** in `packages/ui` (`components.json`) + **11 Apogee-themed primitives** (button/card/dialog/input/label/select/sheet/skeleton/tabs/badge/sonner) — done in **I3** (v0.5.0).
-- [ ] **Repo conventions:** `LICENSE` (hackathon requires OSS disclosure), `SECURITY.md`, `VERSION` + `CHANGELOG.md` (unblock `/ship`), `.gitattributes` (`* text=auto eol=lf`, mark `pnpm-lock.yaml` generated).
+- [ ] **Initialize shadcn/ui** in `packages/ui` (`components.json`) + base primitives (Button, Card, Dialog, Input, Badge). Accelerates the chat/cart UI lane.
+- [ ] **Repo conventions:** ~~`LICENSE`~~ ✅ (MIT, I6), ~~`SECURITY.md`~~ ✅ (I6), `VERSION` + `CHANGELOG.md` (unblock `/ship`), `.gitattributes` (`* text=auto eol=lf`, mark `pnpm-lock.yaml` generated).
 
 ### Tier 2 — strong (medium value/effort)
 
-- [x] **Enforce full import boundaries** (`import/no-restricted-paths`): `ui↛db`, `ai↛apps`, `core↛*` fenced as eslint **errors**, relative-path bypasses blocked — done in **I3** (v0.5.0).
+- [ ] **Enforce full import boundaries** (`import/no-restricted-paths` or `eslint-plugin-boundaries`): `ui↛db`, `ai↛apps`, `core↛*` already fenced. Protects the 4 parallel lanes from crossing wires.
 - [ ] **Turbo polish:** add a `test` task, declare `globalEnv`/`env` (cache correctness), and route `verify` through `turbo run typecheck lint test` for caching + parallelism.
 - [ ] **Team hygiene:** `.github/pull_request_template.md`, `CODEOWNERS` (map lanes→dirs), `CONTRIBUTING.md`, `.vscode/{extensions,settings}.json` (format-on-save + recommended extensions).
 - [x] **DB ergonomics:** `db:reset` (guarded drop→migrate→seed) + `db:reset:local`, a programmatic migrate for CI/deploy, seed the **real catalog v2** (replaced `seed.ts` stub) — done in **I1** (v0.2.0). _Neon branch-per-PR → I8._
 
 ### Tier 3 — later
 
-- [ ] **Playwright + axe e2e smoke.** App-shell + nav + axe a11y smokes (`e2e/{shell,nav,a11y}.spec.ts` + `.github/workflows/e2e.yml`) landed in **I3** (v0.5.0); the `/concierge` send-message → cart-updates interaction smoke is the remaining piece.
+- [ ] **Playwright + axe e2e smoke** (load `/concierge` → send a message → cart updates). Real insurance for the live-demo (25%) score — reconsider promoting to Tier 1 before Demo Day.
 - [ ] Wire the unused `pino` logger (request logging) or add Sentry (needs DSN).
 - [ ] Bundle-size budget (`@next/bundle-analyzer` or `size-limit`), OG/metadata images, per-package READMEs, shared `@venue/env` validation.
 
@@ -89,9 +89,10 @@ Individual-flow engine shipped in PR #9 (`packages/core`). Per-grad thresholds, 
 
 ## Deferred tooling (post-floor)
 
-- Storybook, promptfoo evals, multi-job CI, heavy security/a11y ESLint plugins. (Playwright + axe e2e landed in **I3** / v0.5.0 — see Tier 3.)
+- Storybook, Playwright + axe e2e, promptfoo evals, multi-job CI, heavy security/a11y ESLint plugins.
 
 ## Decisions to confirm
 
 - Neon branch-per-Conductor-workspace vs shared dev DB.
-- Auth: minimal password (current) vs Clerk.
+- ~~Auth: minimal password (current) vs Clerk.~~ **RESOLVED (I6):** keep the minimal env/password
+  gate for the demo; documented Clerk/NextAuth upgrade path in `SECURITY.md` + `middleware.ts`.

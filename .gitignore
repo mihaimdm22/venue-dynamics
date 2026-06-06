@@ -5,6 +5,12 @@ dist/
 out/
 coverage/
 *.tsbuildinfo
+
+# test artifacts (I7)
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
 .env
 .env.local
 .env.*.local
