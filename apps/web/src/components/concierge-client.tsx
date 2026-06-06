@@ -1,37 +1,30 @@
 "use client";
 
-import type { BookingSummary } from "@venue/contracts";
+import { useChat } from "@ai-sdk/react";
 import { ClassPlanSummary } from "@venue/ui";
+import { DefaultChatTransport } from "ai";
 import { useState } from "react";
 
-type Msg = { role: "user" | "assistant"; content: string };
-type Status = "idle" | "sending";
+import { latestCartSummary, messageText } from "@/lib/cart-stream";
+
+const CHAT_ID = "demo";
+
+// Stable transport: streams from the concierge route and threads the chat id as `chatId`.
+const transport = new DefaultChatTransport({
+  api: "/api/chat",
+  prepareSendMessagesRequest: ({ id, messages }) => ({ body: { chatId: id, messages } }),
+});
 
 export function ConciergeClient() {
-  const [messages, setMessages] = useState<Msg[]>([]);
-  const [summary, setSummary] = useState<BookingSummary | null>(null);
-  const [status, setStatus] = useState<Status>("idle");
+  const { messages, sendMessage, status } = useChat({ id: CHAT_ID, transport });
   const [input, setInput] = useState("");
+  const busy = status === "submitted" || status === "streaming";
+  const summary = latestCartSummary(messages);
 
-  async function send(text: string) {
-    if (!text.trim() || status === "sending") return;
-    setMessages((m) => [...m, { role: "user", content: text }]);
+  function submit(text: string) {
+    if (!text.trim() || busy) return;
+    void sendMessage({ text });
     setInput("");
-    setStatus("sending");
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ chatId: "demo", message: text }),
-      });
-      const data = (await res.json()) as { reply: string; summary: BookingSummary };
-      setMessages((m) => [...m, { role: "assistant", content: data.reply }]);
-      setSummary(data.summary);
-    } catch {
-      setMessages((m) => [...m, { role: "assistant", content: "Something went wrong — retry?" }]);
-    } finally {
-      setStatus("idle");
-    }
   }
 
   return (
@@ -46,36 +39,43 @@ export function ConciergeClient() {
               <div className="flex flex-wrap gap-2">
                 <button
                   className="chip"
-                  onClick={() => send("Liceu, 150 graduates, expert outdoor")}
+                  onClick={() => submit("Liceu, 150 graduates, expert outdoor")}
                 >
                   Book my whole promotion
                 </button>
-                <button className="chip" onClick={() => send("Personalize my cap")}>
+                <button className="chip" onClick={() => submit("Personalize my cap")}>
                   Personalize my cap
                 </button>
               </div>
             </div>
           ) : (
-            messages.map((m, i) => (
-              <div key={i} className={m.role === "user" ? "text-right" : "text-left"}>
-                <span
-                  className={
-                    "inline-block rounded-2xl px-3 py-2 text-sm " +
-                    (m.role === "user" ? "bg-zinc-900 text-white" : "bg-zinc-100")
-                  }
-                >
-                  {m.content}
-                </span>
-              </div>
-            ))
+            messages.map((m) => {
+              const text = messageText(m);
+              if (!text) return null;
+              return (
+                <div key={m.id} className={m.role === "user" ? "text-right" : "text-left"}>
+                  <span
+                    className={
+                      "inline-block rounded-2xl px-3 py-2 text-sm " +
+                      (m.role === "user" ? "bg-zinc-900 text-white" : "bg-zinc-100")
+                    }
+                  >
+                    {text}
+                  </span>
+                </div>
+              );
+            })
           )}
-          {status === "sending" ? <div className="text-xs text-zinc-400">thinking…</div> : null}
+          {busy ? <div className="text-xs text-zinc-400">thinking…</div> : null}
+          {status === "error" ? (
+            <div className="text-xs text-red-500">Something went wrong — try again.</div>
+          ) : null}
         </div>
         <form
           className="mt-3 flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            send(input);
+            submit(input);
           }}
         >
           <input
@@ -83,12 +83,9 @@ export function ConciergeClient() {
             placeholder="e.g. Liceu, 180 graduates, VIP outdoor + banquet"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            disabled={status === "sending"}
+            disabled={busy}
           />
-          <button
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm text-white"
-            disabled={status === "sending"}
-          >
+          <button className="rounded-lg bg-zinc-900 px-4 py-2 text-sm text-white" disabled={busy}>
             Send
           </button>
         </form>
