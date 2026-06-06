@@ -10,11 +10,15 @@
     "ws": "^8.21.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.1",
+    "@electric-sql/pglite-pgvector": "^0.0.2",
     "@types/node": "^25.9.1",
     "@types/ws": "^8.18.1",
+    "@vitest/coverage-v8": "^4.1.8",
     "drizzle-kit": "^0.31.10",
     "tsx": "^4.22.4",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
   },
   "exports": {
     ".": "./src/index.ts",
@@ -22,11 +26,16 @@
   },
   "private": true,
   "scripts": {
+    "coverage": "vitest run --coverage",
     "generate": "drizzle-kit generate",
-    "migrate": "drizzle-kit migrate",
+    "migrate": "tsx src/migrate.ts",
+    "migrate:kit": "drizzle-kit migrate",
     "push": "drizzle-kit push",
+    "reset": "tsx src/reset.ts",
+    "reset:local": "tsx src/local.ts",
     "seed": "tsx src/seed.ts",
     "studio": "drizzle-kit studio",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "type": "module",
