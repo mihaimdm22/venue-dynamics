@@ -1,6 +1,6 @@
 import { neon, neonConfig, Pool } from "@neondatabase/serverless";
 import { drizzle as drizzleHttp } from "drizzle-orm/neon-http";
-import { drizzle as drizzleServerless } from "drizzle-orm/neon-serverless";
+import { drizzle as drizzleServerless, type NeonDatabase } from "drizzle-orm/neon-serverless";
 import ws from "ws";
 
 import * as schema from "./schema";
@@ -39,6 +39,31 @@ export async function closeDb() {
   await _pool?.end();
   _pool = undefined;
   _tx = undefined;
+}
+
+/** The Drizzle transaction handle a transaction() callback receives. */
+export type DbTransaction = Parameters<
+  Parameters<NeonDatabase<typeof schema>["transaction"]>[0]
+>[0];
+
+/**
+ * Run work inside a DB transaction so a booking + N lines commit atomically (and roll
+ * back together on error). Uses the WebSocket Pool (txDb) by default; tests inject a
+ * PGlite-backed handle. The Pool holds one dedicated backend per transaction, so this
+ * is safe on Neon's pooled endpoint. NEVER pass db() — neon-http has no transactions.
+ */
+export async function transaction<T, TxArg = DbTransaction>(
+  fn: (tx: TxArg) => Promise<T>,
+  conn: { transaction: (fn: (tx: TxArg) => Promise<T>) => Promise<T> } = txDb() as unknown as {
+    transaction: (fn: (tx: TxArg) => Promise<T>) => Promise<T>;
+  },
+): Promise<T> {
+  if (typeof conn?.transaction !== "function") {
+    throw new Error(
+      "transaction() needs txDb() or a Pool-backed handle — db() (neon-http) has no transactions",
+    );
+  }
+  return conn.transaction(fn);
 }
 
 export { schema };
