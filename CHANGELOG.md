@@ -3,6 +3,22 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.3.2] - 2026-06-06
+
+The public landing now tells the **two-sided** story as one loop. It used to pitch only the buyer half ("book a graduation by chat"); the product is now supply **and** demand, so the page shows both. A new supply beat names the real feasibility mechanic — Star Global uploads one 2025 offer PDF, a multimodal extraction turns it into the packages/items/artists the engine can price, an admin refines it in chat, then publish makes it the live catalog the concierge quotes from. The primary CTAs now point at both sides (`/admin` to author, `/concierge` to book) plus the sample plan (`/order/SGA-7F3K`). English and Romanian both carry the new copy; the on-screen RO/EN toggle is unchanged (cutting it to English-only is C2's job).
+
+### Added
+
+- **Supply section (`#author`) on the landing** (`apogee-landing.tsx`): a four-step beat — _upload the offer PDF → multimodal extraction into packages/items/artists the engine prices → admin refines prices in plain chat → publish & deploy_ — with an `Open Star Global admin → /admin` CTA. Reuses the existing `.steps` layout, so no new structural CSS.
+- **Proof strip (`#proof`)** surfacing the real Star Global numbers (`15 / 55,000+ / 350,000 / 1,500+`, RO-formatted in RO) as the feasibility/impact proof. Numbers are reused, never invented — prices are still computed only in `packages/core`.
+- New `Catalog` nav + footer links to the supply section, and footer links to `/admin` and `/order/SGA-7F3K` so both app surfaces resolve from the page.
+- Real Testing-Library coverage for the supply beat (heading, mechanic copy, both-sided CTA hrefs, proof stats, RO parity) in `apogee-landing.test.tsx`.
+
+### Changed
+
+- **Hero frames the two-sided choice.** The primary `Start a plan → /concierge` is unchanged; the ghost CTA is now `Author a catalog → /admin`, and a tertiary `View a sample class plan → /order/SGA-7F3K` link sits beside them.
+- All new copy added to **both** the `ro` and `en` inline `I18N` dicts so EN/RO parity holds for C2's later i18n cut.
+
 ## [1.3.1] - 2026-06-06
 
 Points the live site at its production domain. The app is deployed at **https://www.sussur.online**, and the absolute links the outside world sees — social-preview (Open Graph / Twitter) images and canonical URLs — now resolve there. Brand collateral no longer shows the old `apogee.events` placeholder. The product name is unchanged (**Apogee by Venew Dynamics**); only the displayed domain moved.
