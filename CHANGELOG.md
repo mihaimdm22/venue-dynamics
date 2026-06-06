@@ -3,6 +3,21 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.2.2] - 2026-06-06
+
+Hardening + CI speed-up. The deploy fix from 1.2.1 (#16) gets a regression test that locks in the Vercel `db:migrate` build command; the CI pipeline is parallelized so every PR stays fully gated but finishes faster. No product code changes.
+
+### Added
+
+- `test/deploy-config.test.ts` — regression guard asserting `vercel.json`'s `buildCommand` runs the `@venue/db` migrate step in a CWD-independent way. The Vercel **Root Directory is `apps/web`**, so a bare root-script `pnpm db:migrate` is unresolvable there and fails the deploy (`ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL`, exit 254). The test rejects both that broken form and the wrong `migrate:kit` script, and checks migrate runs before the build. Wired into the `node` Vitest project via a `test/**` include.
+
+### Changed
+
+- `docs/deploy/neon-vercel.md`: §4 now explains _why_ migrations run via `pnpm --filter @venue/db migrate` (Root Directory = `apps/web`), and §2 corrects the `DATABASE_URL_UNPOOLED` note to name the actual migrator (`tsx src/migrate.ts`, not `drizzle-kit migrate`).
+- CI (`.github/workflows/ci.yml`): the single sequential `verify + build` job is split into **parallel** `lint` / `typecheck` / `test` / `build` jobs. Every check still runs on every PR — concurrently instead of serially, so wall-clock is the slowest job, not the sum.
+- CI (`codeql.yml`, `e2e.yml`): PRs/pushes run CodeQL's **default** query suite (fast); the weekly schedule keeps the exhaustive `security-extended` suite. e2e now caches the Playwright browser binaries.
+- `package.json` / `CLAUDE.md`: added `pnpm test:affected` (`vitest run --changed origin/main`) and a testing policy — iterate with affected tests, gate once with `pnpm verify` instead of re-running the whole suite every change.
+
 ## [1.2.1] - 2026-06-06
 
 Planning release: the **two-sided MVP** plan (admin PDF-ingestion + authoring chat; class-director concierge) plus a full audit of the shipped app. Documentation only — no product code changes.
