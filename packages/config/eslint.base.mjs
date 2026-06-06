@@ -53,6 +53,13 @@ export default [
             "@venue/core/*",
             "@venue/catalog",
             "@venue/catalog/*",
+            // also block a relative-path bypass into a sibling package's src/
+            // (e.g. ../../core/src/engine). `/src/` is required so this never
+            // collides with same-named npm packages like the "ai" SDK.
+            "**/db/src/**",
+            "**/ai/src/**",
+            "**/core/src/**",
+            "**/catalog/src/**",
           ],
         },
       ],
@@ -64,7 +71,9 @@ export default [
     rules: {
       "no-restricted-imports": [
         "error",
-        { patterns: ["@venue/web", "@venue/web/*", "apps/*", "../../apps/*"] },
+        {
+          patterns: ["@venue/web", "@venue/web/*", "apps/*", "../../apps/*", "**/web/src/**"],
+        },
       ],
     },
   },
@@ -84,6 +93,11 @@ export default [
             "@venue/ui/*",
             "@venue/web",
             "@venue/web/*",
+            // also block a relative-path bypass into a sibling package's src/
+            "**/db/src/**",
+            "**/ai/src/**",
+            "**/ui/src/**",
+            "**/web/src/**",
           ],
         },
       ],
