@@ -54,7 +54,11 @@ import { GC_R1_FULL_SUMMARY, mockChat } from "./fixtures/mock-chat";
  * M1's GC-R1 golden UNIT test, this e2e proves the surfaces connect.)
  */
 
-const ADMIN_OFFER_PDF = "knowledge/Oferta-festivitate-banchet-2025.pdf";
+// The festivitate+banchet offer. The repo ships the extracted text layer (`knowledge/*.txt`); the
+// original PDF is attached externally. A1 accepts the PDF on stage; this text file is the present,
+// committed stand-in so `setInputFiles` resolves when this spec is enabled. Swap to the .pdf path
+// if A1's upload requires the binary.
+const ADMIN_OFFER_PDF = "knowledge/Ofertă_festivitate_+_banchet_2025.txt";
 
 test.describe("full two-sided loop (offline, PGlite, key-free)", () => {
   test.fixme("admin extracts + publishes an offer, then the director is quoted + books it + gets a QR", async ({
