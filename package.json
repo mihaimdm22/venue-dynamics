@@ -1,12 +1,13 @@
 {
   "name": "venue-dynamics",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",
     "@commitlint/config-conventional": "^21.0.2",
     "@eslint/js": "^10.0.1",
     "@next/eslint-plugin-next": "^16.2.7",
     "@types/node": "^25.9.1",
+    "@vitejs/plugin-react": "^5.0.4",
     "@vitest/coverage-v8": "^4.1.8",
     "eslint": "^10.4.1",
     "eslint-plugin-jsx-a11y": "^6.10.2",

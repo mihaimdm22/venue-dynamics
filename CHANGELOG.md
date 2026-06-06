@@ -3,6 +3,16 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [0.5.0] - 2026-06-06
+
+Lane I5 — the brand-accurate, self-contained public landing for Apogee by Venew Dynamics.
+
+### Added
+
+- `apps/web/src/app/(marketing)/`: a real public landing replacing the placeholder — `SiteHeader` (with a responsive mobile-nav toggle), a cosmos-gradient **Hero** ("Every event has a peak") with CTAs into `/concierge`, `/admin`, and the sample plan `/order/SGA-7F3K`, and five named sections: **About** (the "LLM proposes, deterministic engine disposes" principle), **Story** (Star Global Academic — 15 years / 55,000+ graduates / 350,000 clients / 1,500+ events), **Market** (proof-of-demand + multi-event horizon), **Everything** (two personas, the pricing engine, wow features, whitelabel vision), **The Team** (Venew Dynamics cards with photo-placeholder slots), plus a footer.
+- Self-contained styling: brand tokens + fonts scoped to a local `marketing.css` + `next/font` under a `.apg-marketing` wrapper in an additive `(marketing)/layout.tsx` — no `packages/ui` import, no root `layout.tsx`/`globals.css` edit. EN/RO-ready copy lives in a single `content.ts` data module. OG/Twitter metadata via route-group `opengraph-image`/`twitter-image`; one optimized `next/image` in Story.
+- Test infrastructure: a Vitest `projects` config (node engine tests + jsdom component tests), Testing Library setup, and **100% coverage** on the marketing module (28 tests: every section's content + stats, all CTA hrefs, the mobile-nav toggle, and EN/RO parity).
+
 ## [0.4.0] - 2026-06-06
 
 AI concierge layer (Initial-8 lane **I2**): **OpenRouter** (and **LLMok**) through the **Vercel AI SDK v6** with a typed-tool agent loop wired to the existing pricing engine, a streaming chat route, and the live `useChat` order-builder UI.
@@ -83,5 +93,6 @@ Initial monorepo skeleton for the Graduation Concierge (Apogee by Venew Dynamics
 - ESLint import boundary scoped to `packages/core`/`catalog` (no longer warns app imports).
 - `/api/chat` validates input; `env.ts` fails with a clear message; `vector.ts` validates dimension.
 
+[0.2.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.2.0
 [0.1.1]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.1
 [0.1.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.0
