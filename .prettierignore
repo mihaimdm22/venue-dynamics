@@ -9,3 +9,5 @@ pnpm-lock.yaml
 packages/db/drizzle
 # Brand media kit — external design assets (hand-authored HTML/markdown), not source.
 brand
+# Vendored Apogee Neon rebrand landing (hand-authored static HTML), served as-is.
+apps/web/public/apogee-neon-rebrand.html

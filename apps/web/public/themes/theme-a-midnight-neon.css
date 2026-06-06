@@ -391,8 +391,10 @@ h6 {
   padding-top: 30px;
   max-width: 760px;
   flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
 }
-.hero__meta > div {
+.hero__meta > li {
   display: flex;
   flex-direction: column;
   gap: 4px;
