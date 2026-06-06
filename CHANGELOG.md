@@ -3,6 +3,55 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.3.0] - 2026-06-06
+
+The Apogee Neon React landing lands on `main`, and the navbar now stays fixed while scrolling.
+
+### Added
+
+- **Apogee Neon landing (React/Next) reaches `main`** — the full port from the `landing-react` line (detailed under [1.1.2] / [1.1.1] below): RO default with an EN toggle, all sections, mobile nav, and the packages scroll-freeze.
+
+### Fixed
+
+- **Navbar no longer unpins on scroll.** The conditional `className` template literals lost their leading space to `prettier-plugin-tailwindcss` (`` `nav${scrolled ? "is-scrolled" : ""}` `` formatted to `navis-scrolled`), so past 24px the header dropped `position: fixed`, fell back to static and scrolled away; the mobile burger menu never opened (`nav__linksis-open`) and the packages pin broke (`pkg__stageis-pinned`). Fix moves the separator space into the static template segment (`` `nav ${…}` ``) so the formatter preserves it. Also moved the ambient neon glow to a fixed `::before` layer (no main-thread repaint jitter on scroll) and held the nav at a constant height so only the background/blur fade in.
+
+## [1.2.2] - 2026-06-06
+
+Hardening + CI speed-up. The deploy fix from 1.2.1 (#16) gets a regression test that locks in the Vercel `db:migrate` build command; the CI pipeline is parallelized so every PR stays fully gated but finishes faster. No product code changes.
+
+### Added
+
+- `test/deploy-config.test.ts` — regression guard asserting `vercel.json`'s `buildCommand` runs the `@venue/db` migrate step in a CWD-independent way. The Vercel **Root Directory is `apps/web`**, so a bare root-script `pnpm db:migrate` is unresolvable there and fails the deploy (`ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL`, exit 254). The test rejects both that broken form and the wrong `migrate:kit` script, and checks migrate runs before the build. Wired into the `node` Vitest project via a `test/**` include.
+
+### Changed
+
+- `docs/deploy/neon-vercel.md`: §4 now explains _why_ migrations run via `pnpm --filter @venue/db migrate` (Root Directory = `apps/web`), and §2 corrects the `DATABASE_URL_UNPOOLED` note to name the actual migrator (`tsx src/migrate.ts`, not `drizzle-kit migrate`).
+- CI (`.github/workflows/ci.yml`): the single sequential `verify + build` job is split into **parallel** `lint` / `typecheck` / `test` / `build` jobs. Every check still runs on every PR — concurrently instead of serially, so wall-clock is the slowest job, not the sum.
+- CI (`codeql.yml`, `e2e.yml`): PRs/pushes run CodeQL's **default** query suite (fast); the weekly schedule keeps the exhaustive `security-extended` suite. e2e now caches the Playwright browser binaries.
+- `package.json` / `CLAUDE.md`: added `pnpm test:affected` (`vitest run --changed origin/main`) and a testing policy — iterate with affected tests, gate once with `pnpm verify` instead of re-running the whole suite every change.
+
+## [1.2.1] - 2026-06-06
+
+Planning release: the **two-sided MVP** plan (admin PDF-ingestion + authoring chat; class-director concierge) plus a full audit of the shipped app. Documentation only — no product code changes.
+
+### Added
+
+- `docs/superpowers/specs/2026-06-06-two-sided-admin-concierge-design.md` — the two-sided design spec: DB-backed catalog on PGlite (offline), multimodal PDF→catalog extraction, an admin authoring chat, and the director concierge reading the same catalog.
+- Nine dispatchable lane briefs in `docs/workspaces/`: `F1` DB-backed catalog, `A1` PDF extraction, `A2` admin authoring chat, `M1`–`M4` (engine hero math, director agent on the DB catalog, confirm + session cart, shareable plan + QR), `C1` landing, `C2` QA + demo script.
+
+### Changed
+
+- Rewrote `docs/workspaces/00-MASTER-PLAN.md` + `README.md` from the stale 21-workspace skeleton plan into the two-sided demo-MVP dispatch index: reality audit (I1–I8 shipped, app green/offline), two-computer run order, and the updated `W01–W21` disposition.
+- Audited and status-banner-stamped all `W01–W21` briefs (DONE / MVP-ACTIVE / CUT / STRETCH) against the real code; revived W09→A1 and W10→A2.
+
+## [1.2.0] - 2026-06-06
+
+Release version bump to **1.2.0**. No functional changes since 1.1.0 — this marks the 1.2.0 release line for the integrated Apogee build (lanes I1–I8).
+
+### Changed
+
+- Bumped the project version `1.1.0` → `1.2.0` (`VERSION` and root `package.json`, in lockstep).
+
 ## [1.1.2] - 2026-06-06
 
 Reimplement the Apogee Neon landing as a real Next.js page (replacing the static-HTML rewrite). Marketing surface only; same design, no product logic changed.
@@ -229,6 +278,7 @@ Initial monorepo skeleton for the Graduation Concierge (Apogee by Venew Dynamics
 - ESLint import boundary scoped to `packages/core`/`catalog` (no longer warns app imports).
 - `/api/chat` validates input; `env.ts` fails with a clear message; `vector.ts` validates dimension.
 
+[1.2.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.7.0...v1.0.0
 [0.7.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.6.0...v0.7.0

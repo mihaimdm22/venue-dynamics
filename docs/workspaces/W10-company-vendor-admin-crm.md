@@ -1,5 +1,9 @@
 # W10 — Company / Vendor Admin & CRM
 
+> **STATUS — audited 2026-06-06.** ⛔ **CUT from the demo MVP** (backlog; brief retained) — but a read-only admin already ships and is enough for the feasibility story. No CRUD, no leads, no bookings, no PDF upload, no self-serve. Full CRM deferred.
+> **Already built:** `apps/web/src/app/(admin)/admin/page.tsx` renders a live READ-ONLY catalog table off `@venue/catalog`; the route group is password-gated via `apps/web/src/middleware.ts` (`APP_PASSWORD` + `app_auth` cookie → 401).
+> See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F. Revisit post-demo.
+
 > **Wave 2 (parallel).** · **Depends on:** W01 (Vendor/Project/Lead types + schema), W02 (app shell + design system) · **Blocks:** nothing.
 > Makes the "edit one catalog file → deploy Monday" feasibility story real: Star Global self-serves, uploads offer PDFs, manages leads and projects.
 

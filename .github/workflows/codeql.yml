@@ -37,7 +37,10 @@ jobs:
       - uses: github/codeql-action/init@v3
         with:
           languages: javascript-typescript
-          queries: security-extended
+          # Fast default suite on PR/push (security-extended is ~2-3x slower and its SARIF
+          # isn't uploaded on this private repo anyway). The weekly schedule runs the
+          # exhaustive security-extended suite for deep coverage.
+          queries: ${{ github.event_name == 'schedule' && 'security-extended' || '' }}
       - uses: github/codeql-action/analyze@v3
         with:
           output: sarif-results

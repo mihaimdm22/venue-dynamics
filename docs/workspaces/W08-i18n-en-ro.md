@@ -1,5 +1,9 @@
 # W08 — i18n EN/RO
 
+> **STATUS — audited 2026-06-06.** ⛔ **CUT from the demo MVP** (backlog; brief retained). next-intl is wired (`apps/web/src/i18n/request.ts` + `locale` cookie) but only ~14 chrome strings are translated (`apps/web/messages/{en,ro}.json`); the landing ignores next-intl and renders `defaultLocale`/`"en"` (`(marketing)/page.tsx`). Demo removes the toggle (M9); full message coverage deferred.
+> **Already built:** `LocaleToggle` (cookie-based, app chrome only via `app-nav.tsx`), next-intl request config, EN/RO chrome JSON, and full RO landing copy already in `apps/web/src/app/(marketing)/content.ts` (`ro:` block) — unused by components.
+> See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F. Revisit post-demo.
+
 > **Wave 1 (parallel).** · **Depends on:** W01 (contracts) · **Blocks:** nothing (other UI lanes consume keys).
 > Full EN/RO message coverage at the render edge — display strings only, never prices.
 

@@ -1,5 +1,9 @@
 # W15 — Toca Designer + Live Preview
 
+> **STATUS — audited 2026-06-06.** ✨ **STRETCH → S2** (Computer-B upside; cherry-picked only if green). Not built yet — no `components/toca` and no `(class)/toca` route (though `TOCA_PRINT`/`TOCA_PAINTED` SKUs exist in `packages/catalog`, there is no designer UI/preview).
+> **Already built:** catalog SKUs only (`packages/catalog/src/items.ts`); no designer/preview UI.
+> See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part E STRETCH template. The core demo does not depend on this.
+
 > **Wave 3 (parallel).** · **Depends on:** W01 (contracts), W14 (media adapter) · **Blocks:** nothing.
 > The individual persona's 30-second visual delight: pick a toca template, see a live cached preview, add to plan at the catalog price.
 

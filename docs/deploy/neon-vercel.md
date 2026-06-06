@@ -37,7 +37,7 @@ demo boots without external services.
 | Name                         | Required?             | Purpose                                                                                       |
 | ---------------------------- | --------------------- | --------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`               | optional\*            | Pooled Neon connection (serverless reads). Injected by the Neon integration.                  |
-| `DATABASE_URL_UNPOOLED`      | optional\*            | Direct Neon connection for `drizzle-kit migrate` (§4).                                        |
+| `DATABASE_URL_UNPOOLED`      | optional\*            | Direct Neon connection for the migrate step — `tsx src/migrate.ts` (§4).                      |
 | `OPENROUTER_API_KEY`         | optional              | AI provider key (OpenRouter via the Vercel AI SDK). No key → deterministic offline concierge. |
 | `OPENROUTER_BASE_URL`        | optional              | AI provider base URL override.                                                                |
 | `EMBEDDING_API_KEY`          | optional              | Embeddings (RAG); frozen `EMBED_DIM`/`EMBED_MODEL`.                                           |
@@ -77,14 +77,20 @@ the preview is deleted.
 the keyless/DB-less demo still builds:
 
 ```sh
-if [ -n "$DATABASE_URL_UNPOOLED" ] || [ -n "$DATABASE_URL" ]; then pnpm db:migrate; fi \
+if [ -n "$DATABASE_URL_UNPOOLED" ] || [ -n "$DATABASE_URL" ]; then pnpm --filter @venue/db migrate; fi \
   && pnpm turbo run build --filter=@venue/web
 ```
 
-- DB env present (Production/Preview with Neon connected) → `pnpm db:migrate` applies
-  the journaled migrations over the **unpooled** connection (`runMigrations()` reads
-  `DATABASE_URL_UNPOOLED ?? DATABASE_URL` — `neon-http` is unreliable for migrations).
-  A migration **error fails the build** (fail fast — no half-migrated deploy).
+- DB env present (Production/Preview with Neon connected) → `pnpm --filter @venue/db migrate`
+  applies the journaled migrations over the **unpooled** connection (`runMigrations()`
+  reads `DATABASE_URL_UNPOOLED ?? DATABASE_URL` — `neon-http` is unreliable for migrations).
+  The package filter is **required**: this Vercel project sets **Root Directory = `apps/web`**,
+  so the build's CWD is `apps/web`. A bare `pnpm db:migrate` resolves a _root_ package.json
+  script and is unresolvable from `apps/web` — pnpm falls through to `pnpm exec` and dies with
+  `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL` (Command "db:migrate" not found, exit 254).
+  `--filter @venue/db migrate` (what the root `db:migrate` alias expands to) resolves the
+  package by name from any CWD. A migration **error fails the build** (fail fast — no
+  half-migrated deploy).
 - No DB env (offline demo) → the migrate step is skipped and the app builds + boots on
   the in-memory store.
 

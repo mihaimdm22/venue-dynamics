@@ -1,5 +1,9 @@
 # W06 — Chat UI & Generative Order Card
 
+> **STATUS — audited 2026-06-06.** ✅ **DONE** (shipped in I2, pulled forward). This brief's scope is built and on `main`.
+> **Evidence:** `apps/web/src/components/concierge-client.tsx` — `useChat` + `DefaultChatTransport` + live `ClassPlanSummary` from the `data-cart` stream part (via `lib/cart-stream`).
+> **Demo gap:** → M3 (confirm-flow handshake + per-session cart) — that gap is M3's; the chat UI itself is done. See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F.
+
 > **Wave 1 (parallel).** · **Depends on:** W01 (contracts), W02 (design system + shell) · **Blocks:** nothing (integrates with W05).
 > The live order-builder card is where correctness becomes self-evident to judges — the chat narrates deltas, the card is the source of truth.
 

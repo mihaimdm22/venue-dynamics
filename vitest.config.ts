@@ -44,6 +44,7 @@ export default defineConfig({
             "packages/catalog/**/*.test.ts",
             "packages/ai/**/*.test.ts",
             "apps/web/**/*.test.ts",
+            "test/**/*.test.ts", // repo-level guards (deploy config, etc.) — not coverage-counted (test/** excluded)
           ],
         },
       },

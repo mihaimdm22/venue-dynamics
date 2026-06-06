@@ -1,5 +1,9 @@
 # W11 — Booking & Availability System
 
+> **STATUS — audited 2026-06-06.** ⛔ **CUT from the demo MVP** (backlog; brief retained). No availability/lifecycle engine and no transactional persistence exist; double-booking prevention is unimplemented. Deferred.
+> **Already built:** not started — no `packages/booking`, no `Booking`/`BookingSlot` schema or `txDb` driver in the repo.
+> See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F. Revisit post-demo.
+
 > **Wave 2 (parallel).** · **Depends on:** W01 (Booking/BookingSlot base schema + txDb driver) · **Blocks:** nothing.
 > A pure availability + lifecycle engine plus transactional persistence — one booking source of truth, double-booking structurally prevented.
 

@@ -1,5 +1,9 @@
 # W20 — Performance, DB Indexes & Persistence
 
+> **STATUS — audited 2026-06-06.** ✅ **DONE** (shipped in I1/I8). This brief's scope is built and on `main`.
+> **Evidence:** `packages/db/src/schema.ts` (`rag_chunks_embedding_idx` HNSW `vector_cosine_ops`), `packages/db/src/client.ts` (driver split: `db()` neon-http reads / `txDb()` WebSocket `Pool` writes + `transaction()` guard).
+> **Demo gap:** none. See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F.
+
 > **Wave 4 (parallel).** · **Depends on:** W01 (contracts, schema, base migrations) · **Blocks:** nothing.
 > This lane tunes the hot paths and consolidates persistence so the demo never stalls and the "single vector db / single booking store" concern is resolved.
 

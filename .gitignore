@@ -16,6 +16,9 @@ playwright/.cache/
 .env.*.local
 .DS_Store
 
+# Vercel CLI (local link/pull — writes project settings + .env secrets)
+.vercel/
+
 # conductor / gstack (local, not versioned)
 .gstack/
 .context/

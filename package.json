@@ -1,6 +1,6 @@
 {
   "name": "venue-dynamics",
-  "version": "1.1.2",
+  "version": "1.3.0",
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",
     "@commitlint/cli": "^21.0.2",
@@ -84,6 +84,7 @@
     "prepare": "husky",
     "syncpack": "syncpack lint",
     "test": "vitest run",
+    "test:affected": "vitest run --changed origin/main",
     "test:e2e:install": "playwright install --with-deps chromium",
     "test:watch": "vitest",
     "typecheck": "turbo run typecheck",

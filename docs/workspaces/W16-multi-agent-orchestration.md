@@ -1,5 +1,9 @@
 # W16 — Multi-Agent Orchestration
 
+> **STATUS — audited 2026-06-06.** ⛔ **CUT from the demo MVP** (backlog; brief retained). Single-agent W05 concierge is the safe default; fan-out/gather adds no demo value yet.
+> **Already built:** not started — no `packages/orchestrator` exists.
+> See [`00-MASTER-PLAN.md`](./00-MASTER-PLAN.md) Part F. Revisit post-demo.
+
 > **Wave 3 (parallel).** · **Depends on:** W01 (contracts), W05 (concierge agent interface) · **Blocks:** nothing.
 > A deterministic fan-out/gather harness that W05's concierge can opt into, leaving single-agent as the default safe path.
 
