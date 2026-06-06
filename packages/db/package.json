@@ -26,7 +26,6 @@
   },
   "private": true,
   "scripts": {
-    "coverage": "vitest run --coverage",
     "generate": "drizzle-kit generate",
     "migrate": "tsx src/migrate.ts",
     "migrate:kit": "drizzle-kit migrate",
@@ -35,7 +34,6 @@
     "reset:local": "tsx src/local.ts",
     "seed": "tsx src/seed.ts",
     "studio": "drizzle-kit studio",
-    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "type": "module",

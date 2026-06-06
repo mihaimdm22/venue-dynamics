@@ -1,5 +1,14 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalEnv": [
+    "NODE_ENV",
+    "NEXT_PUBLIC_DEFAULT_LOCALE",
+    "NEXT_PUBLIC_SITE_URL",
+    "DATABASE_URL",
+    "DATABASE_URL_UNPOOLED",
+    "OPENROUTER_API_KEY",
+    "APP_PASSWORD"
+  ],
   "tasks": {
     "build": { "dependsOn": ["^build"], "outputs": [".next/**", "dist/**"] },
     "typecheck": { "dependsOn": ["^typecheck"] },

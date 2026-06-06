@@ -2,8 +2,9 @@ import type { Page } from "@playwright/test";
 
 /**
  * Mock the concierge model at the NETWORK EDGE so e2e is deterministic + key-free.
- * Returns an engine-shaped payload (the same shape POST /api/chat returns), so the UI renders
- * exactly as in production — this stays valid when I2 swaps the keyword route for a real LLM.
+ * The client is `useChat` (AI SDK), so the route returns a UI-message STREAM (SSE), not JSON —
+ * we emit the exact frames the real route writes on its offline turn (a stable `data-cart` part
+ * + the streamed reply text), so the UI reconciles exactly as in production.
  */
 export const GC_R1_SUMMARY = {
   lines: [
@@ -34,14 +35,26 @@ export const GC_R1_SUMMARY = {
 
 export async function mockChat(page: Page): Promise<void> {
   await page.route("**/api/chat", async (route) => {
+    const reply = "Here's your plan so far: 42,000 RON (280 RON/graduate).";
+    // The AI SDK v6 UI-message-stream wire format: one `data: <json>` SSE frame per part. We
+    // mirror the route's offline turn — overwrite the stable `data-cart` card, then stream text.
+    const frames = [
+      { type: "start" },
+      { type: "data-cart", id: "cart", data: GC_R1_SUMMARY },
+      { type: "text-start", id: "t0" },
+      { type: "text-delta", id: "t0", delta: reply },
+      { type: "text-end", id: "t0" },
+      { type: "finish" },
+    ];
+    const body = frames.map((f) => `data: ${JSON.stringify(f)}\n\n`).join("") + "data: [DONE]\n\n";
     await route.fulfill({
       status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        reply: "Here's your plan so far: 42,000 RON (280 RON/graduate).",
-        summary: GC_R1_SUMMARY,
-        violations: [],
-      }),
+      headers: {
+        "content-type": "text/event-stream; charset=utf-8",
+        "x-vercel-ai-ui-message-stream": "v1",
+        "cache-control": "no-cache",
+      },
+      body,
     });
   });
 }

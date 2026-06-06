@@ -3,9 +3,7 @@ import { expect, test } from "@playwright/test";
 /** Landing smoke: the page loads and every entry link resolves (no 404 during the demo). */
 test("landing renders the brand line", async ({ page }) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: /Keep Calm & Graduate Like a Star/i }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Every event has a peak/i })).toBeVisible();
 });
 
 test("every entry link resolves (no dead nav)", async ({ page, request }) => {
@@ -30,7 +28,8 @@ test("every entry link resolves (no dead nav)", async ({ page, request }) => {
 
 test("clicking 'Start planning' navigates to the concierge", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Start planning" }).click();
+  // The landing repeats the CTA (header + hero); either navigates to the concierge.
+  await page.getByRole("link", { name: "Start planning" }).first().click();
   await expect(page).toHaveURL(/\/concierge$/);
   await expect(page.getByRole("heading", { name: "Graduation Concierge" })).toBeVisible();
 });

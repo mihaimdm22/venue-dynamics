@@ -97,18 +97,18 @@ package.json (root)       (MODIFY — add db:reset alias only)
 
 ### Per-grad / per-class extras — add to `CATALOG` (§0.5 C2)
 
-| sku (new unless noted)  | EN                              | RO                           |  bani | unit         | optIn |
-| ----------------------- | ------------------------------- | ---------------------------- | ----: | ------------ | ----- |
-| TOCA_PRINT _(exists)_   | Personalized cap (print)        | Tocă personalizată (print)   |  9000 | per_graduate | true  |
-| TOCA_PAINTED _(exists)_ | Personalized cap (hand-painted) | Tocă personalizată (pictată) | 20000 | per_graduate | true  |
-| CAP_CUSTOM_GRAPHIC      | Custom cap graphic              | Capac custom graphic         | 10000 | per_graduate | true  |
-| TEACHER_FLOWERS         | Teacher bouquets                | Buchete flori diriginți      | 10000 | per_booking  | true  |
-| CANDY_BAR               | Candy bar                       | Candy bar                    |  5000 | per_graduate | true  |
-| GOWN_PRODUCTION         | Gown production (kept)          | Producție robă (kept)        |  7000 | per_graduate | true  |
-| LED_SCREEN              | LED screen                      | Ecran LED                    |  3000 | per_graduate | true  |
-| FIREWORKS_CONFETTI      | Daily fireworks/confetti        | Artificii/confetti           |  3000 | per_graduate | true  |
-| PROSECCO_COFFEE         | Prosecco stand & coffee bike    | Prosecco & coffee bike       |  4000 | per_graduate | true  |
-| CHIAVARI_CHAIR          | Chiavari companion chair        | Scaun chiavari               |  1500 | per_attendee | true  |
+| sku (new unless noted)   | EN                              | RO                           |  bani | unit         | optIn |
+| ------------------------ | ------------------------------- | ---------------------------- | ----: | ------------ | ----- |
+| TOCA*PRINT *(exists)\_   | Personalized cap (print)        | Tocă personalizată (print)   |  9000 | per_graduate | true  |
+| TOCA*PAINTED *(exists)\_ | Personalized cap (hand-painted) | Tocă personalizată (pictată) | 20000 | per_graduate | true  |
+| CAP_CUSTOM_GRAPHIC       | Custom cap graphic              | Capac custom graphic         | 10000 | per_graduate | true  |
+| TEACHER_FLOWERS          | Teacher bouquets                | Buchete flori diriginți      | 10000 | per_booking  | true  |
+| CANDY_BAR                | Candy bar                       | Candy bar                    |  5000 | per_graduate | true  |
+| GOWN_PRODUCTION          | Gown production (kept)          | Producție robă (kept)        |  7000 | per_graduate | true  |
+| LED_SCREEN               | LED screen                      | Ecran LED                    |  3000 | per_graduate | true  |
+| FIREWORKS_CONFETTI       | Daily fireworks/confetti        | Artificii/confetti           |  3000 | per_graduate | true  |
+| PROSECCO_COFFEE          | Prosecco stand & coffee bike    | Prosecco & coffee bike       |  4000 | per_graduate | true  |
+| CHIAVARI_CHAIR           | Chiavari companion chair        | Scaun chiavari               |  1500 | per_attendee | true  |
 
 Existing preserved SKUs unchanged: `OUTDOOR` 8000, `BANQUET` 56000 (per_attendee, min 100), `AFTERPARTY` 5000, `ALBUM_I` 11000, `ALBUM_II` 14000.
 
@@ -171,7 +171,7 @@ Public/free (9): Ovidius Park, Santa Maria Bay, Parcul Tăbăcăriei, Faleza Caz
 
 ### Artist roster — `ARTISTS` (Forward Music Agency; `knowledge/FWD_OFERTA_ARTISTI…txt` + §0.5 C6). `feeEurBani` = euro-cents.
 
-National headliners: INNA 2_200_000 (rider: 1 suite, 1 sng+7 dbl, transport 2 EUR/km +VAT); Carla's Dreams 1_200_000 _(band 12–15k)_; The Motans 1_200_000 _(12–15k)_; Irina Rimes 1_200_000 _(12–15k)_; Parazitii 1_200_000; Grasu XXL 1_000_000; Puya 1_000_000; Minelli 900_000; Killa Fonic (band) 900_000; Iuliana Beregoi 850_000 _(§0.5 C6)_; Alexandra Stan 800_000; Erika 800_000; Antonia 750_000; Alina Eremia 750_000; Nicole Cherry 750_000; Guess Who 700_000; La Familia 700_000; Mira 650_000; Satra B.E.N.Z. 650_000; Feli 600_000; Rares Band 600_000; Randi 590_000; Killa Fonic (DJ set) 590_000; Emaa 550_000; Ami 550_000.
+National headliners: INNA 2*200_000 (rider: 1 suite, 1 sng+7 dbl, transport 2 EUR/km +VAT); Carla's Dreams 1_200_000 *(band 12–15k)_; The Motans 1_200_000 _(12–15k)_; Irina Rimes 1_200_000 _(12–15k)_; Parazitii 1_200_000; Grasu XXL 1_000_000; Puya 1_000_000; Minelli 900_000; Killa Fonic (band) 900_000; Iuliana Beregoi 850_000 _(§0.5 C6)\_; Alexandra Stan 800_000; Erika 800_000; Antonia 750_000; Alina Eremia 750_000; Nicole Cherry 750_000; Guess Who 700_000; La Familia 700_000; Mira 650_000; Satra B.E.N.Z. 650_000; Feli 600_000; Rares Band 600_000; Randi 590_000; Killa Fonic (DJ set) 590_000; Emaa 550_000; Ami 550_000.
 
 Mid/DJ/band: Speak 500_000; Stefania 500_000; Rares DJ 500_000; Satoshi Band 500_000; Vescan 450_000; Live Band 450_000; Andrei Ursu (WRS) 400_000; Holy Molly 400_000; Majii 400_000; Florian Rus 350_000; Olivia Addams 350_000; Satoshi DJ 350_000; Dara 300_000; Bitza 300_000; Eva Timush 300_000; Adi Istrate 280_000; Yuka Band 280_000; Yuka DJ 230_000; Tobi Ibitoye 200_000; Dayana 200_000; Faust 200_000; Dangerosu 200_000; Raku 200_000.
 

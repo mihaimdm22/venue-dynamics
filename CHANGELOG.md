@@ -3,6 +3,27 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.0.0] - 2026-06-06
+
+**The complete Apogee build.** All eight Initial-8 lanes — I1 database, I2 AI concierge, I3 UI/design system, I4 pricing engine, I5 marketing landing, I6 security, I7 test harness — integrated on one branch, hardened, and green end to end: `pnpm verify` (typecheck 8/8, lint clean, **290 tests**), the **enforced** ≥90% real-coverage gate (98% stmts / 93% branch, measured across `src/**` including the db/PGlite suite), the production `next build`, and the full Playwright + axe e2e suite (15/15 chromium).
+
+### Added
+
+- **I3 — UI & design system** (folded into 1.0.0: its parallel `0.5.0` collided with I5's, so the lane lands here): the **Apogee** design system — **11 shadcn/ui primitives** themed with Apogee tokens (`button`/`card`/`dialog`/`input`/`label`/`select`/`sheet`/`skeleton`/`tabs`/`badge`/`sonner`), the `cn()` class-merge helper, and the `ClassPlanSummary` cart card; a branded app shell (`AppShell` + app-switcher `AppNav` + locale toggle + global `Toaster`) on the app surfaces; Apogee tokens wired into Tailwind v4 `@theme inline` + `next/font` (Playfair Display / Inter / JetBrains Mono); eslint import boundaries enforced as errors (`ui↛db`, `ai↛apps`, `core↛*`, relative-path bypasses blocked).
+
+### Changed
+
+- **Integrated I5 + I6 + I7 onto the I3 branch.** Repaired corruption that earlier "accept both" merges had landed on `main`: two test files concatenated in `packages/ai/src/tools.test.ts` and `apps/web/src/app/api/chat/route.test.ts`, and a triple-stacked `vitest.config.ts` — rebuilt into one coherent Vitest 4 workspace + the I7 coverage gate. Reconciled parallel-lane drift (the real `useChat` streaming concierge vs a stale fetch/JSON test; the real hero heading vs a stale motto assertion).
+- **Scoped the app-switcher shell to the app routes** so the public landing (`/`) no longer renders two stacked navigation bars: `AppShell` moved into the `(class)`/`(admin)`/`order` route-group layouts; the marketing landing keeps only its own `SiteHeader`. Verified single banner on `/` by Playwright.
+- **Adopted the `@venue/ui` shadcn primitives across the product + marketing UI:** the concierge chat (`Input` / `Button` / `Card`, retiring the legacy `.chip` global), the marketing CTAs (`Button asChild`, so the links stay `<a>` for the navbar + e2e), the persona/engine/feature/team/market surfaces (`Card`), the persona/horizon labels (`Badge`), the locale toggle + mobile hamburger (`Button`), and the shared `ClassPlanSummary` (`Card`) — routed through the design system and its tokens instead of raw elements + hardcoded `zinc-*`.
+- **Made the coverage gate honest _and enforced_.** `verify` (and CI + the pre-push hook) now run `pnpm coverage`, so the ≥90% gate actually gates — previously it only computed under `pnpm coverage`, which nothing invoked. `coverage.include` is now `src/**` per package (not a hand-list that omitted ~28 already-tested files), and the `packages/db` PGlite suite runs in the one command. **48 files / 290 tests, 98% stmts / 93% branch, every per-area threshold met.**
+- **Workflows & tooling to industry standard:** CI now gates `coverage` + `format:check` + `typecheck:e2e`; CodeQL runs on PRs; the e2e job is chromium-only; turbo declares `globalEnv` (cache correctness); Node is pinned via `.nvmrc` in every workflow. Added `.gitattributes`, `CODEOWNERS`, a PR template, and a broadened `.prettierignore`.
+
+### Notes
+
+- **Production resilience:** the app boots with **zero external services** — no AI key → deterministic offline concierge (never white-screens), no `DATABASE_URL` → guarded `assertDb()`, no Upstash → in-memory rate limiter. Confirmed by the production build + the offline demo path in e2e (EN + RO: "150 graduates, expert outdoor" → 42,000 RON / 280 per graduate).
+- **Tracked follow-ups (non-blocking):** Next 16's `middleware`→`proxy` file-convention rename (deprecation warning only, build is green); a dedicated color-contrast pass on the marketing landing + the `/concierge` empty-state hint (both baselined + logged in the axe gate, not silently ignored); two UI elements deliberately left non-primitive — the marketing mobile drawer stays an accessible inline disclosure (vs the `Sheet` modal) and the About pull-quote keeps its semantic `<figure>`/`<blockquote>`.
+
 ## [0.7.0] - 2026-06-06
 
 Testing & QA harness + the enforced ≥90% **real**-coverage gate (lane I7). Dev-tooling only — no
@@ -35,6 +56,7 @@ clear the gate.
   ephemeral-Postgres db pattern, and how to run every layer.
 - Scripts for I8's CI: `pnpm test:e2e`, `pnpm test:e2e:install`, `pnpm eval`, `pnpm eval:view`
   (`pnpm test` / `pnpm coverage` already existed; `coverage` now enforces the gate).
+
 ## [0.6.0] - 2026-06-06
 
 Security hardening (lane I6) — the two most contended seams (`middleware.ts`, `env.ts`) plus a coherent security baseline the other lanes inherit. No new product surface.
@@ -138,16 +160,20 @@ Initial monorepo skeleton for the Graduation Concierge (Apogee by Venew Dynamics
 - CI (cost-optimized): verify + build + gitleaks; CodeQL (main + weekly); Dependabot. Security headers.
 - Apogee brand + media kit under `brand/`.
 
-### Fixed (pre-landing review)
+### Fixed
 
-- Admin gate no longer redirects to a nonexistent `/admin/login` (returns 401).
+- Pre-landing review: admin gate no longer redirects to a nonexistent `/admin/login` (returns 401).
 - `txDb()` wires `neonConfig.webSocketConstructor` (was guaranteed to throw on Node).
 - `db:migrate` now creates a real schema (journaled migration + extension ordering).
 - ESLint import boundary scoped to `packages/core`/`catalog` (no longer warns app imports).
 - `/api/chat` validates input; `env.ts` fails with a clear message; `vector.ts` validates dimension.
 
-[0.7.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.2
-[0.6.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.2
-[0.5.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.2.0
-[0.1.1]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.1
+[1.0.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.7.0...v1.0.0
+[0.7.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.1.1...v0.2.0
+[0.1.1]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.0

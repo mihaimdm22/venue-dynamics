@@ -48,7 +48,7 @@ Built for **Hack A Ton 2026** by **Venew Dynamics**, on real **Star Global Acade
 
 Booking a graduation is a mess of PDFs, WhatsApp threads, and "which package was that again?" **Apogee's Graduation Concierge** replaces the back-and-forth with one conversation. A class representative describes their cohort and budget; the concierge proposes packages, photo and album options, an optional banquet, and personalized caps — adjusting live as they swap things in and out — and ends with a shareable, confirmed plan and a QR code.
 
-The hard constraint that shapes the whole codebase: **money is never hallucinated.** The language model decides *what* to put in the cart by selecting catalog SKUs through typed tools. A pure TypeScript engine in [`packages/core`](packages/core) decides *what it costs*. Every price, total, VAT split, and per-graduate figure comes from that engine and nowhere else.
+The hard constraint that shapes the whole codebase: **money is never hallucinated.** The language model decides _what_ to put in the cart by selecting catalog SKUs through typed tools. A pure TypeScript engine in [`packages/core`](packages/core) decides _what it costs_. Every price, total, VAT split, and per-graduate figure comes from that engine and nowhere else.
 
 > This repository is the **monorepo skeleton (v0.1.0)**. The pricing engine, contracts, database schema, i18n, brand system, and tooling are real and tested. The concierge endpoint currently ships a deterministic keyword parser as a stand-in for the live AI agent — see [Project status & roadmap](#project-status--roadmap).
 
@@ -87,13 +87,13 @@ The model can only ever **select** from the catalog (`addItem({ sku, qty })`, `s
 
 ## Screens
 
-| Route | Group | What it does |
-| --- | --- | --- |
-| `/` | `(marketing)` | Landing entry point. |
-| `/concierge` | `(class)` | The chat + live class-plan cart. The product's center of gravity. |
-| `/order/[id]` | — | Confirmed, shareable plan with QR. Renders from the stored engine summary. |
-| `/admin` | `(admin)` | Minimal bookings table, gated by `APP_PASSWORD` (returns `401` when unset/incorrect). |
-| `/api/chat` | — | The concierge endpoint: validates input, drives the engine, returns `{ reply, summary, violations }`. |
+| Route         | Group         | What it does                                                                                          |
+| ------------- | ------------- | ----------------------------------------------------------------------------------------------------- |
+| `/`           | `(marketing)` | Landing entry point.                                                                                  |
+| `/concierge`  | `(class)`     | The chat + live class-plan cart. The product's center of gravity.                                     |
+| `/order/[id]` | —             | Confirmed, shareable plan with QR. Renders from the stored engine summary.                            |
+| `/admin`      | `(admin)`     | Minimal bookings table, gated by `APP_PASSWORD` (returns `401` when unset/incorrect).                 |
+| `/api/chat`   | —             | The concierge endpoint: validates input, drives the engine, returns `{ reply, summary, violations }`. |
 
 > No screenshots yet — the UI is at skeleton stage. Run the app locally to see the live concierge (see [Getting started](#getting-started)).
 
@@ -101,18 +101,18 @@ The model can only ever **select** from the catalog (`addItem({ sku, qty })`, `s
 
 ## Tech stack
 
-| Layer | Choice |
-| --- | --- |
-| Framework | **Next.js 16** (App Router) · **React 19** |
-| Language | **TypeScript** (strict), **Zod 4** for all I/O validation |
-| Styling | **Tailwind CSS v4** + shared preset, Apogee design tokens |
-| AI | **AI SDK** (provider-agnostic), OpenAI-compatible endpoint (LLMok) |
-| Data | **Neon Postgres** + **Drizzle ORM** + **pgvector** (RAG) |
-| i18n | **next-intl** (EN/RO) |
-| Logging | **pino** |
-| Monorepo | **pnpm** workspaces + **Turborepo** |
-| Tooling | ESLint (flat) · Prettier · Vitest · Husky · commitlint · knip · syncpack |
-| Runtime | **Node ≥ 22**, **pnpm ≥ 10** (`pnpm@10.33.0`) |
+| Layer     | Choice                                                                   |
+| --------- | ------------------------------------------------------------------------ |
+| Framework | **Next.js 16** (App Router) · **React 19**                               |
+| Language  | **TypeScript** (strict), **Zod 4** for all I/O validation                |
+| Styling   | **Tailwind CSS v4** + shared preset, Apogee design tokens                |
+| AI        | **AI SDK** (provider-agnostic), OpenAI-compatible endpoint (LLMok)       |
+| Data      | **Neon Postgres** + **Drizzle ORM** + **pgvector** (RAG)                 |
+| i18n      | **next-intl** (EN/RO)                                                    |
+| Logging   | **pino**                                                                 |
+| Monorepo  | **pnpm** workspaces + **Turborepo**                                      |
+| Tooling   | ESLint (flat) · Prettier · Vitest · Husky · commitlint · knip · syncpack |
+| Runtime   | **Node ≥ 22**, **pnpm ≥ 10** (`pnpm@10.33.0`)                            |
 
 ---
 
@@ -149,7 +149,7 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full rationale and [`DESIGN.md`
 
 - **Node ≥ 22** (CI runs on Node 24) — an `.nvmrc` is provided.
 - **pnpm ≥ 10** — this repo is pnpm-only (`only-allow` blocks npm/yarn).
-- *(Optional)* A **Neon** Postgres database and an **AI provider** key — only needed once you wire the database/LLM. The concierge runs against the in-memory store without them.
+- _(Optional)_ A **Neon** Postgres database and an **AI provider** key — only needed once you wire the database/LLM. The concierge runs against the in-memory store without them.
 
 ### Install & run
 
@@ -178,17 +178,17 @@ pnpm db:studio                    # open Drizzle Studio
 
 Copy [`.env.example`](.env.example) to `.env.local` and fill in what you need. The app validates env at startup ([`apps/web/src/env.ts`](apps/web/src/env.ts)) and fails fast with a clear message if something required is missing.
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `DATABASE_URL` | For persistence | Pooled Neon connection (app reads + transactional writes). |
-| `DATABASE_URL_UNPOOLED` | For migrations | Direct Neon connection used by `drizzle-kit`. |
-| `AI_PROVIDER` | For live agent | Provider id (e.g. `openai-compatible`). |
-| `OPENAI_API_KEY` | For live agent | API key for the OpenAI-compatible provider. |
-| `OPENAI_BASE_URL` | For live agent | Provider base URL (default: LLMok, `https://api.llmok.app/v1`). |
-| `AI_GATEWAY_API_KEY` | Optional | AI Gateway key, if routing through a gateway. |
-| `EMBEDDING_API_KEY` | For RAG | Embeddings key. Model/dim are **frozen** in `contracts` (`text-embedding-3-small`, 1536). |
-| `APP_PASSWORD` | For admin | Minimal demo auth for `/admin`. |
-| `NEXT_PUBLIC_DEFAULT_LOCALE` | Optional | Default UI locale (`en` or `ro`). |
+| Variable                     | Required        | Purpose                                                                                   |
+| ---------------------------- | --------------- | ----------------------------------------------------------------------------------------- |
+| `DATABASE_URL`               | For persistence | Pooled Neon connection (app reads + transactional writes).                                |
+| `DATABASE_URL_UNPOOLED`      | For migrations  | Direct Neon connection used by `drizzle-kit`.                                             |
+| `AI_PROVIDER`                | For live agent  | Provider id (e.g. `openai-compatible`).                                                   |
+| `OPENAI_API_KEY`             | For live agent  | API key for the OpenAI-compatible provider.                                               |
+| `OPENAI_BASE_URL`            | For live agent  | Provider base URL (default: LLMok, `https://api.llmok.app/v1`).                           |
+| `AI_GATEWAY_API_KEY`         | Optional        | AI Gateway key, if routing through a gateway.                                             |
+| `EMBEDDING_API_KEY`          | For RAG         | Embeddings key. Model/dim are **frozen** in `contracts` (`text-embedding-3-small`, 1536). |
+| `APP_PASSWORD`               | For admin       | Minimal demo auth for `/admin`.                                                           |
+| `NEXT_PUBLIC_DEFAULT_LOCALE` | Optional        | Default UI locale (`en` or `ro`).                                                         |
 
 > **Never commit secrets.** `.env.local` is gitignored, `gitleaks` runs in CI, and `eslint-plugin-no-secrets` lints the source.
 
@@ -223,22 +223,22 @@ Copy [`.env.example`](.env.example) to `.env.local` and fill in what you need. T
 
 Run from the repo root. Package-scoped scripts use `pnpm --filter`.
 
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | Run all dev tasks (Turborepo). |
-| `pnpm build` | Build all packages/apps. |
-| `pnpm verify` | `typecheck` + `lint` + `test` — the pre-push / CI gate. |
-| `pnpm doctor` | Environment preflight ([`scripts/doctor.ts`](scripts/doctor.ts)). |
-| `pnpm test` / `pnpm test:watch` | Run Vitest (once / watch). |
-| `pnpm coverage` | Vitest with V8 coverage. |
-| `pnpm typecheck` | `tsc --noEmit` across the graph. |
-| `pnpm lint` / `pnpm lint:fix` | ESLint (flat config). |
-| `pnpm format` / `pnpm format:check` | Prettier write / check. |
-| `pnpm knip` | Find unused files, deps, and exports. |
-| `pnpm syncpack` | Lint dependency-version consistency across the workspace. |
-| `pnpm audit` | Production dependency audit (non-blocking). |
-| `pnpm db:generate · db:migrate · db:push · db:seed · db:studio` | Drizzle/Neon database tasks. |
-| `pnpm ingest` / `pnpm embed-knowledge` | Scraper: ingest documents / embed into `rag_chunks`. |
+| Command                                                         | What it does                                                      |
+| --------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `pnpm dev`                                                      | Run all dev tasks (Turborepo).                                    |
+| `pnpm build`                                                    | Build all packages/apps.                                          |
+| `pnpm verify`                                                   | `typecheck` + `lint` + `test` — the pre-push / CI gate.           |
+| `pnpm doctor`                                                   | Environment preflight ([`scripts/doctor.ts`](scripts/doctor.ts)). |
+| `pnpm test` / `pnpm test:watch`                                 | Run Vitest (once / watch).                                        |
+| `pnpm coverage`                                                 | Vitest with V8 coverage.                                          |
+| `pnpm typecheck`                                                | `tsc --noEmit` across the graph.                                  |
+| `pnpm lint` / `pnpm lint:fix`                                   | ESLint (flat config).                                             |
+| `pnpm format` / `pnpm format:check`                             | Prettier write / check.                                           |
+| `pnpm knip`                                                     | Find unused files, deps, and exports.                             |
+| `pnpm syncpack`                                                 | Lint dependency-version consistency across the workspace.         |
+| `pnpm audit`                                                    | Production dependency audit (non-blocking).                       |
+| `pnpm db:generate · db:migrate · db:push · db:seed · db:studio` | Drizzle/Neon database tasks.                                      |
+| `pnpm ingest` / `pnpm embed-knowledge`                          | Scraper: ingest documents / embed into `rag_chunks`.              |
 
 ---
 
@@ -250,36 +250,40 @@ Run from the repo root. Package-scoped scripts use `pnpm --filter`.
 
 ```ts
 // packages/contracts
-export const EUR_DISPLAY_RATE = 5.0;  // 1 EUR = 5.00 RON (display only)
-export const VAT_RATE = 21;           // prices are VAT-inclusive
+export const EUR_DISPLAY_RATE = 5.0; // 1 EUR = 5.00 RON (display only)
+export const VAT_RATE = 21; // prices are VAT-inclusive
 
-export interface Money { bani: number; ron: number; eur: number; }
+export interface Money {
+  bani: number;
+  ron: number;
+  eur: number;
+}
 ```
 
 The engine is the **only** place prices are computed:
 
 ```ts
 // packages/core
-const summary = computeSummary(cart);   // pure: (cart) -> BookingSummary
-const violations = validate(cart);      // e.g. MIN_PARTICIPANTS, localized
+const summary = computeSummary(cart); // pure: (cart) -> BookingSummary
+const violations = validate(cart); // e.g. MIN_PARTICIPANTS, localized
 ```
 
 ### Catalog (source of truth)
 
 The real Star Global Academic 2025 catalog lives in [`packages/catalog`](packages/catalog/src/index.ts). Adopt the product for a different venue by editing that one file.
 
-| SKU | Item | Unit | Price (RON) | Min. graduates |
-| --- | --- | --- | ---: | ---: |
-| `PKG_BASE` | Ceremony — Base | per graduate | 100 | 25 |
-| `PKG_EXPERT` | Ceremony — Expert | per graduate | 200 | 20 |
-| `PKG_VIP` | Ceremony — VIP | per graduate | 260 | 20 |
-| `OUTDOOR` | Outdoor add-on | per graduate | 80 | — |
-| `TOCA_PRINT` | Personalized cap (print) | per graduate | 90 | — |
-| `TOCA_PAINTED` | Personalized cap (hand-painted) | per graduate | 200 | — |
-| `ALBUM_I` | Album — Offer I (20×20) | per graduate | 110 | 20 |
-| `ALBUM_II` | Album — Offer II (20×30) | per graduate | 140 | 20 |
-| `BANQUET` | Banquet | per attendee | 560 | 100 |
-| `AFTERPARTY` | Afterparty at sunrise | per graduate | 50 | — |
+| SKU            | Item                            | Unit         | Price (RON) | Min. graduates |
+| -------------- | ------------------------------- | ------------ | ----------: | -------------: |
+| `PKG_BASE`     | Ceremony — Base                 | per graduate |         100 |             25 |
+| `PKG_EXPERT`   | Ceremony — Expert               | per graduate |         200 |             20 |
+| `PKG_VIP`      | Ceremony — VIP                  | per graduate |         260 |             20 |
+| `OUTDOOR`      | Outdoor add-on                  | per graduate |          80 |              — |
+| `TOCA_PRINT`   | Personalized cap (print)        | per graduate |          90 |              — |
+| `TOCA_PAINTED` | Personalized cap (hand-painted) | per graduate |         200 |              — |
+| `ALBUM_I`      | Album — Offer I (20×20)         | per graduate |         110 |             20 |
+| `ALBUM_II`     | Album — Offer II (20×30)        | per graduate |         140 |             20 |
+| `BANQUET`      | Banquet                         | per attendee |         560 |            100 |
+| `AFTERPARTY`   | Afterparty at sunrise           | per graduate |          50 |              — |
 
 **Threshold unlocks:** live band included at **150** graduates, national artist at **200**.
 
@@ -356,7 +360,7 @@ EN/RO via `next-intl`, strings in [`apps/web/messages/`](apps/web/messages). The
 
 **Current: skeleton `v0.1.0`.** What's real and tested: the pricing/rules engine, frozen contracts, the catalog, the Drizzle/Neon/pgvector schema and migration, i18n, the full tooling/CI/security setup, and the Apogee brand system.
 
-The concierge endpoint ([`apps/web/src/app/api/chat/route.ts`](apps/web/src/app/api/chat/route.ts)) currently ships a **deterministic keyword parser** that drives the *same* engine and tool contract the live agent will use. Swapping in the AI agent is a body change, not an architecture change.
+The concierge endpoint ([`apps/web/src/app/api/chat/route.ts`](apps/web/src/app/api/chat/route.ts)) currently ships a **deterministic keyword parser** that drives the _same_ engine and tool contract the live agent will use. Swapping in the AI agent is a body change, not an architecture change.
 
 **Next:**
 
@@ -392,5 +396,5 @@ Private — all rights reserved. This is an internal Hack A Ton 2026 project (`"
 - **Apogee** by **Venew Dynamics** — _Every event has a peak._ Brand & media kit under [`brand/`](brand).
 - Catalog and offer data: **Star Global Academic** (2025) — _"Keep Calm & Graduate Like a Star."_
 - Built for **Hack A Ton 2026**.
-</content>
-</invoke>
+  </content>
+  </invoke>

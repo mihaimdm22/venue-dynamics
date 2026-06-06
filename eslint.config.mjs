@@ -18,14 +18,9 @@ export default [
     ],
   },
   ...base,
-  {
-    // Architecture boundary: the PURE engine + catalog must not reach DB/AI/UI/apps.
-    // (Apps are the composition root and may import anything.)
-    files: ["packages/core/**/*.ts", "packages/catalog/**/*.ts"],
-    rules: {
-      "no-restricted-imports": ["warn", { patterns: ["@venue/db", "@venue/ai", "@venue/ui"] }],
-    },
-  },
+  // NOTE: import boundaries (ui↛db/ai/core/catalog, ai↛apps, core/catalog↛upward) are
+  // enforced as ERRORS in packages/config/eslint.base.mjs. The old core/catalog `warn`
+  // block was removed from here so it doesn't override base's `error` for those files.
   {
     files: ["apps/web/**/*.{ts,tsx}"],
     plugins: { "@next/next": nextPlugin, "react-hooks": reactHooks, "jsx-a11y": jsxA11y },

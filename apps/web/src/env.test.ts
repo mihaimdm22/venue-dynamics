@@ -48,7 +48,7 @@ describe("env: parseEnv schema", () => {
   it("no longer carries the stale OPENAI_* fields", () => {
     const env = parseEnv({ OPENAI_API_KEY: "leftover" }) as Record<string, unknown>;
     expect(env.OPENAI_API_KEY).toBeUndefined();
-    expect("OPENROUTER_API_KEY" in env || true).toBe(true);
+    expect(env.OPENROUTER_API_KEY).toBeUndefined();
   });
 });
 

@@ -1,0 +1,14 @@
+# Normalize line endings to LF across platforms.
+* text=auto eol=lf
+
+# Generated / vendored — don't diff in PRs, mark as generated for language stats,
+# and treat the lockfile as binary-ish so merges don't try to 3-way it line by line.
+pnpm-lock.yaml -diff linguist-generated merge=binary
+packages/db/drizzle/** linguist-generated
+brand/** linguist-vendored
+
+# Binary assets.
+*.png binary
+*.ico binary
+*.webp binary
+*.woff2 binary
