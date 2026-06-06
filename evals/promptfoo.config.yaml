@@ -1,0 +1,81 @@
+# I7 concierge tool-selection evals.
+#
+# Runs KEY-FREE in CI via the deterministic provider (evals/provider.js) that mirrors the keyword
+# tool-selection on `main`. Each test asserts the agent SELECTS the right tools/SKUs — never that it
+# computes a price (the engine owns numbers). When I2 lands the real LLM, add a key-gated provider
+# (e.g. `openai:gpt-4o-mini`) alongside this one and keep the assertions. Run: `pnpm eval`.
+description: Graduation Concierge — tool selection (happy path, RO, code-switch, over-cap, budget)
+
+providers:
+  - id: file://./provider.mjs
+    label: keyword-concierge
+
+prompts:
+  - "{{message}}"
+
+defaultTest:
+  # Provider returns JSON; every test parses it. Guard that contract once here.
+  assert:
+    - type: is-json
+
+tests:
+  - description: happy path (EN) — Expert + outdoor at 150 graduates
+    vars:
+      message: "Liceu, 150 graduates, expert outdoor"
+    assert:
+      - type: javascript
+        value: |
+          const o = JSON.parse(output);
+          return o.classSize === 150
+            && o.skus.includes('PKG_EXPERT')
+            && o.skus.includes('OUTDOOR')
+            && o.tools.some(t => t.name === 'setClassSize' && t.args.classSize === 150);
+
+  - description: Romanian — VIP package at 200 absolvenți
+    vars:
+      message: "Liceu, 200 absolvenți, pachet VIP"
+    assert:
+      - type: javascript
+        value: |
+          const o = JSON.parse(output);
+          return o.classSize === 200 && o.skus.includes('PKG_VIP') && !o.skus.includes('PKG_EXPERT');
+
+  - description: EN↔RO code-switch — mixed sentence still resolves the package + size
+    vars:
+      message: "Vreau the expert package pentru 180 students, outdoor"
+    assert:
+      - type: javascript
+        value: |
+          const o = JSON.parse(output);
+          return o.classSize === 180 && o.skus.includes('PKG_EXPERT') && o.outdoor === true;
+
+  - description: over-cap add-ons — base package with album + banquet for a big class
+    vars:
+      message: "basic package, 220 students, with album and banquet"
+    assert:
+      - type: javascript
+        value: |
+          const o = JSON.parse(output);
+          return o.skus.includes('PKG_BASE')
+            && o.skus.includes('ALBUM_I')
+            && o.skus.includes('BANQUET')
+            && o.classSize === 220;
+
+  - description: budget pivot — user asks to economize; agent keeps one package (no double pkg)
+    vars:
+      message: "VIP but keep it affordable, 160 graduates"
+    assert:
+      - type: javascript
+        value: |
+          const o = JSON.parse(output);
+          const pkgs = o.skus.filter(s => s.startsWith('PKG_'));
+          return pkgs.length === 1 && pkgs[0] === 'PKG_VIP' && o.classSize === 160;
+
+  - description: nothing to select — vague greeting picks no package
+    vars:
+      message: "hello, can you help?"
+    assert:
+      - type: javascript
+        value: |
+          const o = JSON.parse(output);
+          return o.skus.length === 0 && o.classSize === null && o.tools.length === 0;

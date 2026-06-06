@@ -3,6 +3,38 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [0.7.0] - 2026-06-06
+
+Testing & QA harness + the enforced ≥90% **real**-coverage gate (lane I7). Dev-tooling only — no
+product runtime changes. Other lanes add their source to `coverage.include` + write real tests to
+clear the gate.
+
+### Added
+
+- **Vitest workspace** (`vitest.config.ts`, Vitest 4 `test.projects`): a `node` project for pure
+  logic (`packages/core`, `catalog`, `ai`, `apps/web` route handlers/lib) and a `jsdom` project for
+  React components/pages (`packages/ui`, `apps/web`) via `@testing-library/react` + `jest-dom`
+  (`test/setup-dom.ts`). One command runs both.
+- **Coverage gate** (`@vitest/coverage-v8`): thresholds lines/functions/statements 90, branches 85,
+  enforced globally **and per area** so a weak lane can't hide behind a strong one. `coverage.include`
+  is an explicit list of really-tested files; exclusions documented. `pnpm coverage` fails CI below
+  threshold (proven: exit 1 when coverage drops).
+- **Cross-cutting real tests** proving the harness on current `main`: catalog integrity, agent
+  tool-selection determinism (`packages/ai`), the chat route handler, the in-memory store,
+  `ClassPlanSummary` + `cn` (`packages/ui`), the concierge client (mocked fetch), and the
+  marketing/admin/concierge/order pages. 50 tests, ~98% coverage on the measured set.
+- **Playwright e2e** (`playwright.config.ts`, `e2e/**`): demo path (`/concierge` → send → engine
+  summary builds) in EN + RO, a landing/nav smoke, and `@axe-core/playwright` a11y on `/`,
+  `/concierge`, `/admin`, `/order/[id]` (no serious/critical; one pre-existing contrast issue
+  allowlisted + logged for the design lane). Model mocked at the network edge — key-free.
+- **promptfoo evals** (`evals/**`): concierge tool-selection suites (happy path, RO, EN↔RO
+  code-switch, over-cap, budget pivot, no-op) via a deterministic key-free provider; key-gated for a
+  real LLM later.
+- **`TESTING.md`**: the canonical definition of what a "real" test is (banning `toBeDefined`/snapshot-
+  only/self-mocking/`expect(true)` filler), the coverage policy + documented exclusions, the
+  ephemeral-Postgres db pattern, and how to run every layer.
+- Scripts for I8's CI: `pnpm test:e2e`, `pnpm test:e2e:install`, `pnpm eval`, `pnpm eval:view`
+  (`pnpm test` / `pnpm coverage` already existed; `coverage` now enforces the gate).
 ## [0.6.0] - 2026-06-06
 
 Security hardening (lane I6) — the two most contended seams (`middleware.ts`, `env.ts`) plus a coherent security baseline the other lanes inherit. No new product surface.
@@ -114,6 +146,7 @@ Initial monorepo skeleton for the Graduation Concierge (Apogee by Venew Dynamics
 - ESLint import boundary scoped to `packages/core`/`catalog` (no longer warns app imports).
 - `/api/chat` validates input; `env.ts` fails with a clear message; `vector.ts` validates dimension.
 
+[0.7.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.2
 [0.6.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.2
 [0.5.0]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.2.0
 [0.1.1]: https://github.com/mihaimdm22/venue-dynamics/releases/tag/v0.1.1
