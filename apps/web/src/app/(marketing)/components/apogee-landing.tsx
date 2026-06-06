@@ -33,6 +33,7 @@ const I18N: Record<Lang, Record<string, string>> = {
     "a11y.skip": "Sari la conținut",
     "brand.sub": "Concierge&nbsp;de&nbsp;Absolvire",
     "nav.how": "Cum funcționează",
+    "nav.catalog": "Catalog",
     "nav.packages": "Pachete",
     "nav.why": "De ce Apogee",
     "nav.faq": "Întrebări",
@@ -44,10 +45,42 @@ const I18N: Record<Lang, Record<string, string>> = {
     "hero.subtitle":
       "Spune-i lui Apogee „suntem 180 de absolvenți în iunie, buget aproximativ 250 RON de persoană”. Îți propune pachete, fotografii, albume, un banchet opțional și toci personalizate — recalculând prețul în timp real pe măsură ce adaugi sau scoți lucruri — și se încheie cu un plan de clasă confirmat, ușor de distribuit, și un cod QR.",
     "hero.cta1": "Începe un plan",
-    "hero.cta2": '<span class="play-ico" aria-hidden="true">▶</span> Vezi cum funcționează',
+    "hero.cta2": "Creează un catalog",
+    "hero.sample": "Vezi un plan exemplu de clasă →",
     "hero.stat1": "prețuri calculate de motor",
     "hero.stat2": "concierge bilingv",
     "hero.stat3": "partajabil · confirmare QR",
+    "author.eyebrow": "Ofertă · creează catalogul",
+    "author.title": 'Dintr-un PDF la un <span class="accent">catalog viu</span>',
+    "author.lede":
+      "Aceasta este cealaltă jumătate a buclei. Star Global își încarcă oferta PDF din 2025, iar catalogul devine viu — exact catalogul din care citează concierge-ul de mai jos. Furnizorii creează; șefii de promoție rezervă; motorul calculează prețul pentru ambii.",
+    "author.s1.no": "Pasul 01",
+    "author.s1.title": "Încarcă PDF-ul cu oferta",
+    "author.s1.desc":
+      "Star Global încarcă oferta lor de festivitate și banchet 2025 — un document real, text sau scanat.",
+    "author.s2.no": "Pasul 02",
+    "author.s2.title": "Extracție multimodală",
+    "author.s2.desc":
+      "Un model multimodal citește PDF-ul și îl transformă în pachete, articole și artiști structurați, pe care motorul îi poate calcula — fără să fixeze el vreun preț.",
+    "author.s3.no": "Pasul 03",
+    "author.s3.title": "Ajustează în chat",
+    "author.s3.desc":
+      "Un administrator verifică extracția și ajustează ofertele și prețurile direct în chat — „setează EXPERT la 200 RON / absolvent” — și confirmă fiecare schimbare.",
+    "author.s4.no": "Pasul 04",
+    "author.s4.title": "Publică și lansează",
+    "author.s4.desc":
+      "Publică, iar catalogul viu este cel din care citează concierge-ul fiecărui șef de promoție — aceleași cifre, de la cap la coadă.",
+    "author.cta": "Deschide administrarea Star Global",
+    "proof.eyebrow": "De ce este fezabil",
+    "proof.title": 'Construit pe operațiunea reală <span class="accent">Star Global</span>',
+    "proof.s1.num": "15",
+    "proof.s1.lbl": "ani de activitate",
+    "proof.s2.num": "55.000+",
+    "proof.s2.lbl": "absolvenți sărbătoriți",
+    "proof.s3.num": "350.000",
+    "proof.s3.lbl": "clienți serviți",
+    "proof.s4.num": "1.500+",
+    "proof.s4.lbl": "evenimente produse",
     "how.eyebrow": "Cum funcționează",
     "how.title": 'Modelul propune.<br /><span class="accent">Motorul decide.</span>',
     "how.lede":
@@ -158,6 +191,8 @@ const I18N: Record<Lang, Record<string, string>> = {
       "Rezervare conversațională pentru evenimente de absolvire. Modelul propune; un motor determinist calculează fiecare preț. De la Venue Dynamics.",
     "footer.product": "Produs",
     "footer.company": "Companie",
+    "footer.admin": "Administrare Star Global",
+    "footer.sample": "Plan exemplu",
     "footer.languages": "Limbi",
     "footer.lang.en": "Engleză",
     "footer.tag": "Rebranding concept.",
@@ -167,6 +202,7 @@ const I18N: Record<Lang, Record<string, string>> = {
     "a11y.skip": "Skip to content",
     "brand.sub": "Graduation&nbsp;Concierge",
     "nav.how": "How it works",
+    "nav.catalog": "Catalog",
     "nav.packages": "Packages",
     "nav.why": "Why Apogee",
     "nav.faq": "FAQ",
@@ -177,10 +213,42 @@ const I18N: Record<Lang, Record<string, string>> = {
     "hero.subtitle":
       'Tell Apogee "we\'re 180 students graduating in June, budget around 250 RON each." It proposes packages, photos, albums, an optional banquet and personalized caps — re-pricing live as you swap things in and out — and ends with a shareable, confirmed class plan and a QR code.',
     "hero.cta1": "Start a plan",
-    "hero.cta2": '<span class="play-ico" aria-hidden="true">▶</span> See how it works',
+    "hero.cta2": "Author a catalog",
+    "hero.sample": "View a sample class plan →",
     "hero.stat1": "prices engine-computed",
     "hero.stat2": "bilingual concierge",
     "hero.stat3": "shareable · QR confirm",
+    "author.eyebrow": "Supply · author the catalog",
+    "author.title": 'From one PDF to a <span class="accent">live catalog</span>',
+    "author.lede":
+      "This is the other half of the loop. Star Global uploads their 2025 offer PDF and the catalog goes live — the very catalog the concierge below quotes from. Suppliers author; directors book; the engine prices both.",
+    "author.s1.no": "Step 01",
+    "author.s1.title": "Upload the offer PDF",
+    "author.s1.desc":
+      "Star Global drops in their 2025 festivity &amp; banquet offer — a real document, text or scan.",
+    "author.s2.no": "Step 02",
+    "author.s2.title": "Multimodal extraction",
+    "author.s2.desc":
+      "A multimodal model reads the PDF and turns it into structured packages, items and artists the engine can price — it never sets a price itself.",
+    "author.s3.no": "Step 03",
+    "author.s3.title": "Refine it in chat",
+    "author.s3.desc":
+      "An admin reviews the extraction and tweaks offers and prices in plain chat — “set EXPERT to 200 RON / graduate” — and confirms each change.",
+    "author.s4.no": "Step 04",
+    "author.s4.title": "Publish &amp; deploy",
+    "author.s4.desc":
+      "Publish, and the live catalog is what every director’s concierge quotes from — the same numbers, end to end.",
+    "author.cta": "Open Star Global admin",
+    "proof.eyebrow": "Why this is feasible",
+    "proof.title": 'Built on <span class="accent">Star Global’s</span> real operation',
+    "proof.s1.num": "15",
+    "proof.s1.lbl": "years of operation",
+    "proof.s2.num": "55,000+",
+    "proof.s2.lbl": "graduates celebrated",
+    "proof.s3.num": "350,000",
+    "proof.s3.lbl": "clients served",
+    "proof.s4.num": "1,500+",
+    "proof.s4.lbl": "events produced",
     "how.eyebrow": "How it works",
     "how.title": 'The model proposes.<br /><span class="accent">The engine disposes.</span>',
     "how.lede":
@@ -287,6 +355,8 @@ const I18N: Record<Lang, Record<string, string>> = {
       "Conversational booking for academic celebrations. The model proposes; a deterministic engine prices every number. By Venue Dynamics.",
     "footer.product": "Product",
     "footer.company": "Company",
+    "footer.admin": "Star Global admin",
+    "footer.sample": "Sample plan",
     "footer.languages": "Languages",
     "footer.lang.en": "English",
     "footer.tag": "Concept rebrand.",
@@ -497,6 +567,9 @@ export function ApogeeLanding() {
             id="navLinks"
             aria-label="Principal"
           >
+            <a href="#author" onClick={closeMenu}>
+              <T k="nav.catalog" />
+            </a>
             <a href="#how" onClick={closeMenu}>
               <T k="nav.how" />
             </a>
@@ -554,7 +627,12 @@ export function ApogeeLanding() {
               <Link href="/concierge" className="btn btn--primary btn--lg">
                 {t("hero.cta1")}
               </Link>
-              <T as="a" href="#how" className="btn btn--ghost btn--lg" k="hero.cta2" />
+              <Link href="/admin" className="btn btn--ghost btn--lg">
+                {t("hero.cta2")}
+              </Link>
+              <Link href="/order/SGA-7F3K" className="hero__sample">
+                {t("hero.sample")}
+              </Link>
             </div>
             <div className="hero__meta">
               <div>
@@ -573,7 +651,80 @@ export function ApogeeLanding() {
           </div>
         </section>
 
-        {/* ============== HOW IT WORKS ============== */}
+        {/* ============== AUTHOR — supply side (PDF → live catalog → deploy) ============== */}
+        <section className="section" id="author">
+          <div className="container">
+            <div className="section__head">
+              <div>
+                <T as="p" className="eyebrow" k="author.eyebrow" />
+                <T as="h2" className="section__title" k="author.title" />
+              </div>
+              <T as="p" className="section__lede" k="author.lede" />
+            </div>
+
+            <ol className="steps">
+              <li className="step" data-n="01">
+                <T as="span" className="step__no" k="author.s1.no" />
+                <T as="h3" k="author.s1.title" />
+                <T as="p" k="author.s1.desc" />
+              </li>
+              <li className="step" data-n="02">
+                <T as="span" className="step__no" k="author.s2.no" />
+                <T as="h3" k="author.s2.title" />
+                <T as="p" k="author.s2.desc" />
+              </li>
+              <li className="step" data-n="03">
+                <T as="span" className="step__no" k="author.s3.no" />
+                <T as="h3" k="author.s3.title" />
+                <T as="p" k="author.s3.desc" />
+              </li>
+              <li className="step step--apex" data-n="04">
+                <T as="span" className="step__no" k="author.s4.no" />
+                <T as="h3" k="author.s4.title" />
+                <T as="p" k="author.s4.desc" />
+              </li>
+            </ol>
+
+            <div className="author__cta">
+              <Link href="/admin" className="btn btn--primary btn--lg">
+                {t("author.cta")}
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* ============== PROOF — real Star Global stats (reused, never invented) ============== */}
+        <section className="strip" id="proof">
+          <div className="container">
+            <T as="p" className="eyebrow center" k="proof.eyebrow" />
+            <T
+              as="h2"
+              className="section__title center"
+              style={{ marginBottom: 54 }}
+              k="proof.title"
+            />
+            <div className="proof__grid">
+              <div className="proof__item">
+                <T as="span" className="proof__num" k="proof.s1.num" />
+                <T as="span" className="proof__lbl" k="proof.s1.lbl" />
+              </div>
+              <div className="proof__item">
+                <T as="span" className="proof__num" k="proof.s2.num" />
+                <T as="span" className="proof__lbl" k="proof.s2.lbl" />
+              </div>
+              <div className="proof__item">
+                <T as="span" className="proof__num" k="proof.s3.num" />
+                <T as="span" className="proof__lbl" k="proof.s3.lbl" />
+              </div>
+              <div className="proof__item">
+                <T as="span" className="proof__num" k="proof.s4.num" />
+                <T as="span" className="proof__lbl" k="proof.s4.lbl" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ============== HOW IT WORKS — demand side (book by chat) ============== */}
         <section className="section" id="how">
           <div className="container">
             <div className="section__head">
@@ -900,6 +1051,11 @@ export function ApogeeLanding() {
             <T as="h6" k="footer.product" />
             <ul>
               <li>
+                <a href="#author">
+                  <T k="nav.catalog" />
+                </a>
+              </li>
+              <li>
                 <a href="#how">
                   <T k="nav.how" />
                 </a>
@@ -927,6 +1083,12 @@ export function ApogeeLanding() {
               <li>Venue Dynamics</li>
               <li>Hack A Ton 2026</li>
               <li>Star Global Academic</li>
+              <li>
+                <Link href="/admin">{t("footer.admin")}</Link>
+              </li>
+              <li>
+                <Link href="/order/SGA-7F3K">{t("footer.sample")}</Link>
+              </li>
               <li>
                 <a href="#contact">
                   <T k="nav.contact" />

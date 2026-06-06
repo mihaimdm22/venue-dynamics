@@ -463,6 +463,25 @@ html:has(.apg-landing) {
   text-transform: uppercase;
   color: var(--text-mute);
 }
+/* Tertiary hero link — the sample class plan, sat inline beside the two CTAs. */
+.apg-landing .hero__sample {
+  align-self: center;
+  color: var(--text-dim);
+  font-family: var(--ff-display);
+  font-weight: 600;
+  font-size: 14px;
+  border-bottom: 1px solid transparent;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+.apg-landing .hero__sample:hover {
+  color: var(--magenta);
+  border-bottom-color: var(--magenta);
+}
+.apg-landing .author__cta {
+  margin-top: 44px;
+}
 
 .apg-landing .section {
   padding: var(--section-y) 0;
@@ -717,6 +736,34 @@ html:has(.apg-landing) {
   margin: 0;
 }
 
+/* Proof stats — the real Star Global numbers, in a 4-up band (reuses .strip). */
+.apg-landing .proof__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 36px;
+}
+.apg-landing .proof__item {
+  text-align: center;
+}
+.apg-landing .proof__num {
+  display: block;
+  font-family: var(--ff-display);
+  font-size: clamp(38px, 5vw, 58px);
+  font-weight: 800;
+  line-height: 1;
+  background: var(--grad-apex);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 10px;
+}
+.apg-landing .proof__lbl {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+
 .apg-landing .band {
   padding: clamp(64px, 9vw, 120px) 0;
   background:
@@ -936,7 +983,8 @@ html:has(.apg-landing) {
   .apg-landing .pkg__window {
     overflow: visible;
   }
-  .apg-landing .strip__grid {
+  .apg-landing .strip__grid,
+  .apg-landing .proof__grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 32px;
   }
@@ -1001,7 +1049,8 @@ html:has(.apg-landing) {
   }
 }
 @media (max-width: 520px) {
-  .apg-landing .strip__grid {
+  .apg-landing .strip__grid,
+  .apg-landing .proof__grid {
     grid-template-columns: 1fr;
   }
   .apg-landing .form__row {

@@ -52,6 +52,60 @@ describe("ApogeeLanding interactions", () => {
     expect(burger).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("tells the supply half of the loop: PDF -> live catalog -> deploy", () => {
+    localStorage.setItem("apg-lang", "en");
+    render(<ApogeeLanding />);
+    expect(
+      screen.getByRole("heading", { name: /from one pdf to a live catalog/i }),
+    ).toBeInTheDocument();
+    // Names the real mechanic: a multimodal extraction into the shapes the engine prices.
+    expect(screen.getByRole("heading", { name: /multimodal extraction/i })).toBeInTheDocument();
+    expect(screen.getByText(/packages, items and artists/i)).toBeInTheDocument();
+    // An admin refines it in chat, then publishes/deploys.
+    expect(screen.getByText(/in plain chat/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /publish & deploy/i })).toBeInTheDocument();
+  });
+
+  it("points the primary CTAs at BOTH sides plus the sample plan", () => {
+    localStorage.setItem("apg-lang", "en");
+    render(<ApogeeLanding />);
+    // Author (supply) -> /admin, framed in the hero and in the supply section.
+    expect(screen.getByRole("link", { name: "Author a catalog" })).toHaveAttribute(
+      "href",
+      "/admin",
+    );
+    expect(screen.getByRole("link", { name: "Open Star Global admin" })).toHaveAttribute(
+      "href",
+      "/admin",
+    );
+    // Book (demand) -> /concierge (unchanged, still wired everywhere).
+    expect(screen.getAllByRole("link", { name: "Start a plan" })[0]).toHaveAttribute(
+      "href",
+      "/concierge",
+    );
+    // Sample class plan -> /order/SGA-7F3K.
+    expect(screen.getByRole("link", { name: /sample class plan/i })).toHaveAttribute(
+      "href",
+      "/order/SGA-7F3K",
+    );
+  });
+
+  it("surfaces the real Star Global proof stats (engine-priced, never invented)", () => {
+    localStorage.setItem("apg-lang", "en");
+    render(<ApogeeLanding />);
+    expect(screen.getByText("15")).toBeInTheDocument();
+    expect(screen.getByText("55,000+")).toBeInTheDocument();
+    expect(screen.getByText("350,000")).toBeInTheDocument();
+    expect(screen.getByText("1,500+")).toBeInTheDocument();
+  });
+
+  it("keeps the supply copy in Romanian too (parity for C2's i18n cut)", () => {
+    render(<ApogeeLanding />); // RO is the default surface
+    expect(screen.getByRole("heading", { name: /catalog viu/i })).toBeInTheDocument();
+    // RO number grouping on the proof stats (comma -> dot).
+    expect(screen.getByText("55.000+")).toBeInTheDocument();
+  });
+
   it("pins the packages window on a wide viewport (scroll-freeze path)", () => {
     // The freeze only engages when matchMedia + ResizeObserver exist and the rail is taller
     // than the feature card. jsdom lacks both APIs and reports 0 heights, so stub them.
