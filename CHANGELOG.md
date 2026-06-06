@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versioning is [SemVer](https://semver.org).
 
+## [1.2.0] - 2026-06-06
+
+Release version bump to **1.2.0**. No functional changes since 1.1.0 — this marks the 1.2.0 release line for the integrated Apogee build (lanes I1–I8).
+
+### Changed
+
+- Bumped the project version `1.1.0` → `1.2.0` (`VERSION` and root `package.json`, in lockstep).
+
 ## [1.1.0] - 2026-06-06
 
 Platform + ops layer (lane I8) on top of the 1.0.0 build: Vercel deploy config, Next.js reliability surfaces, and observability. Merged onto the integrated `main`; no product logic changed.
@@ -186,6 +194,7 @@ Initial monorepo skeleton for the Graduation Concierge (Apogee by Venew Dynamics
 - ESLint import boundary scoped to `packages/core`/`catalog` (no longer warns app imports).
 - `/api/chat` validates input; `env.ts` fails with a clear message; `vector.ts` validates dimension.
 
+[1.2.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.7.0...v1.0.0
 [0.7.0]: https://github.com/mihaimdm22/venue-dynamics/compare/v0.6.0...v0.7.0
