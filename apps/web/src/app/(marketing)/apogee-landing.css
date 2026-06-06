@@ -16,7 +16,10 @@
   --line-2: rgba(255, 255, 255, 0.14);
   --text: #f5f1ff;
   --text-dim: #bcb2da;
-  --text-mute: #7d749b;
+  /* Lightened from #7d749b for WCAG AA: #7d749b was 4.15:1 on --surface and 4.43:1 on --bg-2
+     (axe color-contrast, 9 nodes — small labels/footer copy). #8a82a8 is ≈5.0:1 on --surface,
+     ≈5.6:1 on --bg-2, preserving the muted purple-gray. Token-only change (C2 a11y baseline). */
+  --text-mute: #8a82a8;
   --magenta: #ff2d87;
   --violet: #b026ff;
   --gold: #ffd24a;

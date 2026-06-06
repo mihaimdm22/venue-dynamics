@@ -7,19 +7,19 @@ import { mockChat } from "./fixtures/mock-chat";
  * Automated accessibility gate: no serious/critical axe violations on the demo surfaces.
  * (serious/critical are the user-blocking tiers; minor/moderate are tracked, not gated.)
  *
- * KNOWN BASELINE: a few serious issues already exist on `main` in PRODUCT source this lane (I7) must
- * not edit — they belong to the design-system / theme lane (I3). They are allowlisted PER RULE PER
- * SURFACE below (not blanket-ignored) and logged on every run so they stay visible. The gate still
- * FAILS on any NEW serious/critical violation, and on any rule not in the baseline. Shrink this list
- * to nothing as I3 fixes the tokens. See TESTING.md §a11y.
+ * KNOWN BASELINE: the per-rule-per-surface allowlist for pre-existing serious/critical issues in
+ * source this lane (C2/I7) must not restyle. It is logged on every run (never blanket-ignored), and
+ * the gate still FAILS on any NEW serious/critical violation or any rule not in the baseline.
+ *
+ * EMPTY as of the C2 contrast pass (2026-06-06): both prior `color-contrast` entries are resolved.
+ *   - `/concierge`: the empty-state hint moved off `text-zinc-400` to `text-muted-foreground`
+ *     (`--apg-fg-muted #5a6488` on white ≈ 5.8:1) — axe reports no color-contrast violation.
+ *   - `/` (marketing): the landing `--text-mute` token was bumped #7d749b → #8a82a8 (≥4.5:1 on
+ *     `--surface`/`--bg-2`), clearing all 9 flagged nodes (form labels, footer copy).
+ * Keep this object as the seam for any future pre-existing issue; do not re-add a rule to pass.
+ * See TESTING.md §a11y.
  */
-const KNOWN_BASELINE: Record<string, string[]> = {
-  // Empty-state / hint text uses `text-zinc-400` (#9f9fa9 on #fafafa ≈ 2.5:1, needs 4.5:1).
-  "/concierge": ["color-contrast"],
-  // Marketing landing has muted/accent copy below 4.5:1 (design-token issue, I3/I5 owned).
-  // Logged + tracked for a dedicated contrast pass; the gate still fails on any NEW rule.
-  "/": ["color-contrast"],
-};
+const KNOWN_BASELINE: Record<string, string[]> = {};
 
 const SURFACES = [
   { name: "landing", path: "/" },
