@@ -3,7 +3,7 @@
   "framework": "nextjs",
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "if [ -n \"$DATABASE_URL_UNPOOLED\" ] || [ -n \"$DATABASE_URL\" ]; then pnpm db:migrate; fi && pnpm turbo run build --filter=@venue/web",
-  "outputDirectory": "apps/web/.next",
+  "outputDirectory": ".next",
   "regions": ["fra1"],
   "github": { "silent": true }
 }
