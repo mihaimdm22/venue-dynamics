@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { SITE_URL } from "@/lib/site-url";
+
 import { About } from "./components/about";
 import { Everything } from "./components/everything";
 import { Hero } from "./components/hero";
@@ -13,9 +15,8 @@ import { defaultLocale, marketingContent } from "./content";
 const { meta } = marketingContent[defaultLocale];
 
 export const metadata: Metadata = {
-  // Placeholder canonical origin (see brand/media-kit/fact-sheet.md) so OG/Twitter
-  // image URLs resolve absolutely. Swap to the real domain at launch.
-  metadataBase: new URL("https://apogee.events"),
+  // Canonical public origin for absolute OG/Twitter/canonical URLs (see lib/site-url).
+  metadataBase: new URL(SITE_URL),
   title: meta.title,
   description: meta.description,
   openGraph: {

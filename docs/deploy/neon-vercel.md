@@ -34,18 +34,19 @@ with `Invalid environment variables` if a **boot-gating** var is malformed.
 A present-but-empty required secret (`KEY=""`) fails the build; everything is `.optional()` so the
 demo boots without external services.
 
-| Name                         | Required?             | Purpose                                                                                       |
-| ---------------------------- | --------------------- | --------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`               | optional\*            | Pooled Neon connection (serverless reads). Injected by the Neon integration.                  |
-| `DATABASE_URL_UNPOOLED`      | optional\*            | Direct Neon connection for the migrate step — `tsx src/migrate.ts` (§4).                      |
-| `OPENROUTER_API_KEY`         | optional              | AI provider key (OpenRouter via the Vercel AI SDK). No key → deterministic offline concierge. |
-| `OPENROUTER_BASE_URL`        | optional              | AI provider base URL override.                                                                |
-| `EMBEDDING_API_KEY`          | optional              | Embeddings (RAG); frozen `EMBED_DIM`/`EMBED_MODEL`.                                           |
-| `APP_PASSWORD`               | optional              | Minimal demo auth for the `(admin)` area.                                                     |
-| `UPSTASH_REDIS_REST_URL`     | optional              | Rate-limit backend (in-memory limiter used when absent).                                      |
-| `UPSTASH_REDIS_REST_TOKEN`   | optional              | Rate-limit backend token.                                                                     |
-| `NEXT_PUBLIC_DEFAULT_LOCALE` | default `en`          | `en` \| `ro`. Inlined at build time.                                                          |
-| `NODE_ENV`                   | default `development` | `development` \| `test` \| `production`.                                                      |
+| Name                         | Required?             | Purpose                                                                                                                                                |
+| ---------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`               | optional\*            | Pooled Neon connection (serverless reads). Injected by the Neon integration.                                                                           |
+| `DATABASE_URL_UNPOOLED`      | optional\*            | Direct Neon connection for the migrate step — `tsx src/migrate.ts` (§4).                                                                               |
+| `OPENROUTER_API_KEY`         | optional              | AI provider key (OpenRouter via the Vercel AI SDK). No key → deterministic offline concierge.                                                          |
+| `OPENROUTER_BASE_URL`        | optional              | AI provider base URL override.                                                                                                                         |
+| `EMBEDDING_API_KEY`          | optional              | Embeddings (RAG); frozen `EMBED_DIM`/`EMBED_MODEL`.                                                                                                    |
+| `APP_PASSWORD`               | optional              | Minimal demo auth for the `(admin)` area.                                                                                                              |
+| `UPSTASH_REDIS_REST_URL`     | optional              | Rate-limit backend (in-memory limiter used when absent).                                                                                               |
+| `UPSTASH_REDIS_REST_TOKEN`   | optional              | Rate-limit backend token.                                                                                                                              |
+| `NEXT_PUBLIC_DEFAULT_LOCALE` | default `en`          | `en` \| `ro`. Inlined at build time.                                                                                                                   |
+| `NEXT_PUBLIC_SITE_URL`       | optional              | Absolute origin for OG/social/canonical URLs; consumed via `lib/site-url.ts` (`metadataBase`), validated as a URL here. Falls back to the prod domain. |
+| `NODE_ENV`                   | default `development` | `development` \| `test` \| `production`.                                                                                                               |
 
 \* Optional in the validator (the demo can run on the in-memory store), but
 **required for a DB-backed deploy**. With no `DATABASE_URL`, `/api/health` reports
@@ -53,13 +54,12 @@ demo boots without external services.
 
 ### Consumed by code, NOT validated by `env.ts`
 
-| Name                                               | Owner | Note                                                                                            |
-| -------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                             | I8    | Absolute origin for OG/social image URLs (`layout.tsx` `metadataBase`); set to the real domain. |
-| `AI_PROVIDER`                                      | I2    | `openrouter` (default) \| `llmok` — provider selector read by `@venue/ai`.                      |
-| `OPENROUTER_MODEL` / `OPENROUTER_FALLBACK_MODELS`  | I2    | Model id + fallbacks (see `.env.example`).                                                      |
-| `LLMOK_API_KEY` / `LLMOK_BASE_URL` / `LLMOK_MODEL` | I2    | Alternative OpenAI-compatible provider (when `AI_PROVIDER=llmok`).                              |
-| `LOG_LEVEL`                                        | I8    | pino level (`info` default); read from `process.env` in `lib/logger.ts`.                        |
+| Name                                               | Owner | Note                                                                       |
+| -------------------------------------------------- | ----- | -------------------------------------------------------------------------- |
+| `AI_PROVIDER`                                      | I2    | `openrouter` (default) \| `llmok` — provider selector read by `@venue/ai`. |
+| `OPENROUTER_MODEL` / `OPENROUTER_FALLBACK_MODELS`  | I2    | Model id + fallbacks (see `.env.example`).                                 |
+| `LLMOK_API_KEY` / `LLMOK_BASE_URL` / `LLMOK_MODEL` | I2    | Alternative OpenAI-compatible provider (when `AI_PROVIDER=llmok`).         |
+| `LOG_LEVEL`                                        | I8    | pino level (`info` default); read from `process.env` in `lib/logger.ts`.   |
 
 > `env.ts` (lane I6) is the source of truth — re-sync this table when its schema changes.
 

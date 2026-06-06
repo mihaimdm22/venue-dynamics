@@ -42,6 +42,10 @@ export const envSchema = z.object({
 
   // ── Client-exposed (safe) ──
   NEXT_PUBLIC_DEFAULT_LOCALE: z.enum(["en", "ro"]).default("en"),
+  // Canonical public origin for absolute metadata URLs (OG/Twitter/canonical). Consumed via
+  // `lib/site-url.ts` (raw process.env, kept out of the server-only graph); validated here as a
+  // URL at server boot when present.
+  NEXT_PUBLIC_SITE_URL: z.string().url().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

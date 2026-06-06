@@ -28,6 +28,8 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
     // No APP_PASSWORD -> /admin is ungated for the smoke; default locale EN.
-    env: { NEXT_PUBLIC_DEFAULT_LOCALE: "en" },
+    // NEXT_PUBLIC_SITE_URL -> baseURL so the built app's metadataBase resolves to the local
+    // server (not the prod domain) during e2e.
+    env: { NEXT_PUBLIC_DEFAULT_LOCALE: "en", NEXT_PUBLIC_SITE_URL: baseURL },
   },
 });
