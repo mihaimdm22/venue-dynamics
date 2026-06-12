@@ -7,7 +7,7 @@
     "@venue/catalog": "workspace:*",
     "@venue/contracts": "workspace:*",
     "@venue/core": "workspace:*",
-    "ai": "^6.0.197",
+    "ai": "^6.0.203",
     "zod": "^4.4.3"
   },
   "devDependencies": {
