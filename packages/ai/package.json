@@ -2,7 +2,7 @@
   "name": "@venue/ai",
   "version": "0.0.0",
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^2.0.48",
+    "@ai-sdk/openai-compatible": "^2.0.50",
     "@openrouter/ai-sdk-provider": "^2.9.0",
     "@venue/catalog": "workspace:*",
     "@venue/contracts": "workspace:*",
