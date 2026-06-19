@@ -39,7 +39,7 @@ jobs:
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "::notice::VERCEL_TOKEN/VERCEL_PROJECT_ID not set — skipping CLI deploy (Git integration handles deploys)."
           fi
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         if: steps.creds.outputs.enabled == 'true'
       - uses: pnpm/action-setup@v6
         if: steps.creds.outputs.enabled == 'true'
